@@ -1,0 +1,15 @@
+{
+  "source_commit": "e7695294236b9dd21b1209478f69aa248f099fdc",
+  "source_file_count": 109,
+  "public_source_commit": "3e019698800ccd2d593543e82e416597b77026d3",
+  "original_run_number": 203,
+  "original_run_id": 47043129720,
+  "original_job_id": 144036203051,
+  "original_artifact_id": 15693455220,
+  "original_artifact_sha256": "c40b587ab41fff552c54c9b1d6c45806a28ed920b990dab47016c7d236744724",
+  "original_artifact_expiry": "2027-03-03T05:30:52Z",
+  "lean": "4.28.0",
+  "networkx": "3.6.1",
+  "canonical_certificate_json_sha256": "a52e208dfcc95aed0ad7bfd2f6e4a4775553263144f48235e123696defbc3bac",
+  "note": "Original execution used official Mathlib cache but rebuilt project. Verification extract consists of selected unchanged timestamped lines, not all 236 original artifact files. The public workflow adaptation is not yet rerun."
+}
