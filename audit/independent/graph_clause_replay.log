@@ -1,0 +1,85 @@
+PASS core=01 c=08 {'tree': 40}
+PASS core=01 c=09 {'tree': 57}
+PASS core=01 c=10 {'tree': 63}
+PASS core=01 c=11 {'tree': 64}
+PASS core=01 c=12 {'tree': 66}
+PASS core=01 c=13 {'tree': 65}
+PASS core=02 c=08 {'tree': 40}
+PASS core=02 c=09 {'tree': 63}
+PASS core=02 c=10 {'tree': 62}
+PASS core=02 c=11 {'tree': 66}
+PASS core=02 c=12 {'tree': 66}
+PASS core=02 c=13 {'tree': 65}
+PASS core=03 c=08 {'tree': 40}
+PASS core=03 c=09 {'tree': 58}
+PASS core=03 c=10 {'tree': 65}
+PASS core=03 c=11 {'tree': 66}
+PASS core=03 c=12 {'tree': 66}
+PASS core=03 c=13 {'tree': 65}
+PASS core=04 c=08 {'tree': 65, 'cycle': 12}
+PASS core=04 c=09 {'tree': 75, 'cycle': 12}
+PASS core=04 c=10 {'tree': 63, 'cycle': 10}
+PASS core=04 c=11 {'tree': 65, 'cycle': 4}
+PASS core=04 c=12 {'tree': 54}
+PASS core=04 c=13 {'tree': 52}
+PASS core=05 c=08 {'tree': 67, 'cycle': 4}
+PASS core=05 c=09 {'tree': 64}
+PASS core=05 c=10 {'tree': 67}
+PASS core=05 c=11 {'tree': 61}
+PASS core=05 c=12 {'tree': 56, 'cycle': 1}
+PASS core=05 c=13 {'tree': 58}
+PASS core=06 c=08 {'tree': 51, 'cycle': 39}
+PASS core=06 c=09 {'tree': 55, 'cycle': 33}
+PASS core=06 c=10 {'tree': 38, 'cycle': 13}
+PASS core=06 c=11 {'tree': 48, 'cycle': 9}
+PASS core=06 c=12 {'tree': 75, 'cycle': 5}
+PASS core=06 c=13 {'tree': 73}
+PASS core=07 c=08 {'tree': 1175, 'cycle': 1315}
+PASS core=07 c=09 {'tree': 252, 'cycle': 57}
+PASS core=07 c=10 {'tree': 60, 'cycle': 10}
+PASS core=07 c=11 {'tree': 91, 'cycle': 7}
+PASS core=07 c=12 {'tree': 122, 'cycle': 4}
+PASS core=07 c=13 {'tree': 141}
+PASS core=08 c=08 {'tree': 45, 'cycle': 8}
+PASS core=08 c=09 {'tree': 75, 'cycle': 12}
+PASS core=08 c=10 {'tree': 63, 'cycle': 10}
+PASS core=08 c=11 {'tree': 65, 'cycle': 4}
+PASS core=08 c=12 {'tree': 54}
+PASS core=08 c=13 {'tree': 52}
+PASS core=09 c=08 {'tree': 120}
+PASS core=09 c=09 {'tree': 153}
+PASS core=09 c=10 {'tree': 150}
+PASS core=09 c=11 {'tree': 146}
+PASS core=09 c=12 {'tree': 142}
+PASS core=09 c=13 {'tree': 139}
+PASS core=10 c=08 {'tree': 202, 'cycle': 1237}
+PASS core=10 c=09 {'tree': 253, 'cycle': 466}
+PASS core=10 c=10 {'tree': 157, 'cycle': 71}
+PASS core=10 c=11 {'tree': 74, 'cycle': 15}
+PASS core=10 c=12 {'tree': 52, 'cycle': 5}
+PASS core=10 c=13 {'tree': 59}
+PASS core=11 c=08 {'tree': 40, 'cycle': 4}
+PASS core=11 c=09 {'tree': 50}
+PASS core=11 c=10 {'tree': 56}
+PASS core=11 c=11 {'tree': 61}
+PASS core=11 c=12 {'tree': 56, 'cycle': 1}
+PASS core=11 c=13 {'tree': 58}
+PASS core=12 c=08 {'tree': 984, 'cycle': 28}
+PASS core=12 c=09 {'tree': 22, 'cycle': 16}
+PASS core=12 c=10 {'tree': 29, 'cycle': 15}
+PASS core=12 c=11 {'tree': 36, 'cycle': 10}
+PASS core=12 c=12 {'tree': 44, 'cycle': 5}
+PASS core=12 c=13 {'tree': 50}
+PASS core=13 c=08 {'tree': 124, 'cycle': 24}
+PASS core=13 c=09 {'tree': 21, 'cycle': 16}
+PASS core=13 c=10 {'tree': 32, 'cycle': 15}
+PASS core=13 c=11 {'tree': 38, 'cycle': 10}
+PASS core=13 c=12 {'tree': 46, 'cycle': 6}
+PASS core=13 c=13 {'tree': 50}
+PASS core=14 c=08 {'tree': 637, 'cycle': 5871}
+PASS core=14 c=09 {'tree': 159, 'cycle': 562}
+PASS core=14 c=10 {'tree': 52, 'cycle': 28}
+PASS core=14 c=11 {'tree': 64, 'cycle': 6}
+PASS core=14 c=12 {'tree': 95, 'cycle': 1}
+PASS core=14 c=13 {'tree': 124}
+PASS 84/84 graph cases; used clause witnesses {'tree': 8934, 'cycle': 9981} total 18915
