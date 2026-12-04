@@ -1,0 +1,21 @@
+def Erdos580.Statement : ℕ → Prop :=
+fun n =>
+  ∀ (G : SimpleGraph (Fin n)),
+    (n + 1) / 2 ≤ (Erdos580.high G ((n + 1) / 2)).card →
+      ∀ (k : ℕ), 1 ≤ k → k ≤ n / 2 → ∀ (T : SimpleGraph (Fin k)), T.IsTree → Erdos580.Contains G T
+def Erdos580.Target27 : Prop :=
+∀ (n : ℕ), 1 ≤ n → n ≤ 27 → Erdos580.Statement n
+def Erdos580.high.{u_1} : {V : Type u_1} → [Fintype V] → [DecidableEq V] → SimpleGraph V → ℕ → Finset V :=
+fun {V} [Fintype V] [DecidableEq V] G k => {v | k ≤ (Erdos580.neighbors G v).card}
+def Erdos580.neighbors.{u_1} : {V : Type u_1} → [Fintype V] → [DecidableEq V] → SimpleGraph V → V → Finset V :=
+fun {V} [Fintype V] [DecidableEq V] G v => {w | G.Adj v w}
+def Erdos580.Contains.{u_1, u_2} : {V : Type u_1} → {W : Type u_2} → SimpleGraph V → SimpleGraph W → Prop :=
+fun {V} {W} G T => ∃ f, Function.Injective f ∧ ∀ ⦃u v : W⦄, T.Adj u v → G.Adj (f u) (f v)
+Erdos580.target27 : Erdos580.Target27
+'Erdos548.tree_free_edge_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos580.target27' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]
+'literal_vertex580_through27' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]

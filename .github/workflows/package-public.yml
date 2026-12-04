@@ -1,0 +1,59 @@
+name: Publish manuscript and certificate data (no Lean build)
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/package-public.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: target27-public-packaging
+  cancel-in-progress: false
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Recreate exact certificate data and check its semantics
+        run: |
+          set -euo pipefail
+          mkdir -p audit/packaging
+          python3 -m pip install networkx==3.6.1
+          python3 scripts/parallel_regenerate.py | tee audit/packaging/regeneration.log
+          python3 audit/independent/replay_certificates.py | tee audit/packaging/replay.log
+          python3 audit/independent/verify_graph_clauses.py | tee audit/packaging/graph-clauses.log
+      - name: Compile exact revision 8 LaTeX
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-fonts-recommended lmodern
+          cd manuscript
+          for i in 1 2; do
+            pdflatex -halt-on-error -interaction=nonstopmode erdos580_revision8_review.tex > /tmp/target27-latex.log || { cat /tmp/target27-latex.log; exit 1; }
+          done
+          test -s erdos580_revision8_review.pdf
+          cp /tmp/target27-latex.log ../audit/packaging/latex.log
+      - name: Publish generated files without changing the certified Lean sources
+        run: |
+          set -euo pipefail
+          sha256sum manuscript/erdos580_revision8_review.tex manuscript/erdos580_revision8_review.pdf certificates26.json.gz audit/independent/independent_graph_witnesses.json.gz > audit/packaging/SHA256SUMS
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add manuscript/erdos580_revision8_review.pdf certificates26.json.gz audit/independent/independent_graph_witnesses.json.gz audit/packaging/
+          if ! git diff --cached --quiet; then
+            git commit -m 'Publish regenerated certificate archive and revision 8 PDF'
+            git push origin HEAD:main
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target27-public-packaging
+          path: |
+            manuscript/erdos580_revision8_review.pdf
+            certificates26.json.gz
+            audit/independent/independent_graph_witnesses.json.gz
+            audit/packaging/
