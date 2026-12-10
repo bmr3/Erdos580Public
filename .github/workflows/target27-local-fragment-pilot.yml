@@ -1,0 +1,94 @@
+name: Target27 local clause fragment pilot
+on:
+  push:
+    branches: [target35-kernel]
+    paths:
+      - '.github/workflows/target27-local-fragment-pilot.yml'
+      - 'tools/target27_local_fragment.py'
+      - 'lean/Target35Kernel/LocalRefutation.lean'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: target27-local-fragment-pilot-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        case: [Case_7_8]
+    defaults:
+      run:
+        shell: bash
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48456595887
+          github-token: ${{ github.token }}
+          name: target27-kernel-inputs
+          path: lean
+      - name: Verify exact generated inputs
+        run: sha256sum -c generated.sha256
+      - name: Install Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Get pinned dependencies
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 8f9d9cff6bd728b17a24e163c9402775d9e6a365
+          test "$(git -C .lake/packages/Erdos548 rev-parse HEAD)" = 4d1fc53e731c1bf68538543c47634ee761459ee9
+          lake exe cache get
+          lean --version
+      - name: Build only the certificate dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p kernel-reports .lake/build/lib/lean/Generated
+          lake build Erdos580.CycleRelabel 2>&1 | tee kernel-reports/prerequisites.log
+      - name: Compile semantic fragment rules and generate the real pilot
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/Target35Kernel
+          lake env lean -o .lake/build/lib/lean/Target35Kernel/FragmentedRefutation.olean Target35Kernel/FragmentedRefutation.lean | tee kernel-reports/fragment-rules.log
+          lake env lean -o .lake/build/lib/lean/Target35Kernel/LocalRefutation.olean Target35Kernel/LocalRefutation.lean | tee kernel-reports/local-rules.log
+          python3 ../tools/target27_local_fragment.py
+      - name: Check 128 real fragments and reusable clause membership
+        run: |
+          set -euo pipefail
+          timeout 900 lake env lean --tstack=262144 Generated/LocalFragmentPilot.lean | tee kernel-reports/local-pilot.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          rules=Path("kernel-reports/local-rules.log").read_text()
+          log=Path("kernel-reports/local-pilot.log").read_text()
+          src=Path("Generated/LocalFragmentPilot.lean").read_text()
+          allowed={"propext","Classical.choice","Quot.sound"}
+          def check(s,n):
+              m=re.search(r"'"+re.escape(n)+r"' (?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])",s,re.S)
+              assert m,n
+              assert {a.strip() for a in (m.group(1) or "").split(",") if a.strip()} <= allowed,n
+          for n in ("noCompletion_of_local_check","local_subset_cons","local_subset_nil","row_mem_of_index","numeric_clause_mem"):
+              check(rules,"Erdos580.Refutation."+n)
+          names=re.findall(r"(?m)^#print axioms ((?:fragment\d+|clause\d+_mem))$",src)
+          assert sum(n.startswith("fragment") for n in names)==128
+          for n in names:
+              check(log,"Case_7_8."+n)
+          print("PASS: 128 real fragments and",len(names)-128,"cached membership declarations; full certificate not claimed")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target27-local-fragment-pilot
+          path: |
+            lean/kernel-reports/
+            lean/Generated/LocalFragmentPilot.lean
+          include-hidden-files: true
+          retention-days: 30
