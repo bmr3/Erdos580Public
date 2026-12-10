@@ -1223,15 +1223,17 @@ def checkUpper {c : Nat}
     (rules : List (List (Fin c) × List (Fin c)))
     (A : List (Fin c)) (D : Nat) (chosen : List (Fin c)) :
     List (Fin c) → Bool
-  | rest =>
+  | [] =>
     if A.length < chosen.length then true
-    else if chosen.length + rest.length ≤ D then true
+    else if chosen.length ≤ D then true
+    else pairBlocked rules A chosen
+  | a :: as =>
+    if A.length < chosen.length then true
+    else if chosen.length + (a :: as).length ≤ D then true
     else if pairBlocked rules A chosen then true
-    else match rest with
-      | [] => false
-      | a :: as => checkUpper rules A D chosen as &&
+    else checkUpper rules A D chosen as &&
           checkUpper rules A D (chosen ++ [a]) as
-termination_by rest => rest.length
+termination_by structural rest => rest
 
 theorem filter_length_le_plain {α : Type} (p : α → Bool) (xs : List α) :
     (xs.filter p).length ≤ xs.length := by
