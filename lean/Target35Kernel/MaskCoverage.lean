@@ -5,7 +5,7 @@ namespace Erdos580.Target35Kernel
 /-- A certified reference bound is a property of the actual host,
 not of the Python generator or its claimed representative. -/
 def GoodRef17 (A : List (Fin 17)) : Prop :=
-  ∀ {V : Type} (H : HamiltonHost17 V) (s t : V) (q : Fin 17 → Bool),
+  ∀ (V : Type) (H : HamiltonHost17 V) (s t : V) (q : Fin 17 → Bool),
     s ≠ t → (∀ a, H.lab a ≠ s) → (∀ a, H.lab a ≠ t) →
     (∀ a ∈ A, H.adj s (H.lab a)) →
     (∀ a, q a = true → H.adj t (H.lab a)) →
@@ -88,7 +88,7 @@ theorem goodRef_of_orbit (A R : List (Fin 17)) (z : Fin 17) (flip : Bool)
   have hsub : ∀ a ∈ R, H.adj s (H.lab (p a)) := by
     intro a ha
     exact hA _ (of_decide_eq_true (List.all_eq_true.mp hh.2 a ha))
-  have hb := hR (relabelHost17 H p (dihedral17_checked z flip)) s t
+  have hb := hR V (relabelHost17 H p (dihedral17_checked z flip)) s t
     (fun a => q (p a)) hst (fun a => hs _) (fun a => ht _) hsub
     (fun a ha => hq _ ha)
   have hc := relabel_count_le17 p (inverseDihedral17 z flip)
@@ -226,7 +226,7 @@ theorem real13970_all_reference_exclusion {V : Type}
   have hb : ∀ x ∈ ds, x ≤ 15-A.length := by
     intro x hx
     obtain ⟨t, hmem, he⟩ := List.mem_map.mp hx
-    have hbound := hgood H s t (q t) (hst t hmem) hs (ht t hmem)
+    have hbound := hgood V H s t (q t) (hst t hmem) hs (ht t hmem)
       (fun a ha => hp a (List.mem_filter.mp ha).2) (hq t hmem)
     omega
   have hsum' := sum_le_length_mul ds (15-A.length) hb
