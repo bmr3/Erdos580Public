@@ -206,6 +206,12 @@ def checkOmitted {n : Nat} (T : Sum Bool (Fin n) → Sum Bool (Fin n) → Bool) 
   [false, true].all fun a => [false, true].all fun b =>
     decide (T (.inl a) (.inl b) = false)
 
+theorem andTrueParts (a b : Bool) (h : (a && b) = true) :
+    a = true ∧ b = true := by
+  cases a <;> cases b <;> simp_all
+
+#print axioms andTrueParts
+
 theorem checkPlaced_sound {n k : Nat}
     (T : Sum Bool (Fin n) → Sum Bool (Fin n) → Bool)
     (H : Fin k → Fin k → Bool) (f : Fin n → Fin k)
@@ -217,9 +223,9 @@ theorem checkPlaced_sound {n k : Nat}
       b (List.mem_finRange b)
   constructor
   · intro a b he
-    exact (of_decide_eq_true (Bool.and_eq_true.mp (hh a b)).1) he
+    exact (of_decide_eq_true (andTrueParts _ _ (hh a b)).1) he
   · intro a b he
-    exact (of_decide_eq_true (Bool.and_eq_true.mp (hh a b)).2) he
+    exact (of_decide_eq_true (andTrueParts _ _ (hh a b)).2) he
 
 theorem checkRequirements_sound {n k : Nat}
     (T : Sum Bool (Fin n) → Sum Bool (Fin n) → Bool)
