@@ -1967,10 +1967,165 @@ theorem real13970_canonical_pair_bound {V : Type}
       · exact h0
       · exact h1
   have hbound := checked_complement_bound _ p (witnessFuel17 h.val) hcover havoid
-  omega
+  by_cases hlarge : 17 < ((List.finRange 17).filter p).length + witnessFuel17 h.val + 1
+  · exact False.elim (hbound hlarge)
+  · omega
 
 #print axioms real13970_all_witness_rows
 #print axioms real13970_all_complement_covers
 #print axioms real13970_canonical_pair_bound
+
+
+/-- Canonical orientation for a pair of cycle vertices. -/
+def pairShift17 (a b : Fin 17) : Fin 17 :=
+  if (unrotate17 a b).val ≤ 8 then a else b
+
+def pairGap17 (a b : Fin 17) : Fin 17 :=
+  if (unrotate17 a b).val ≤ 8 then unrotate17 a b else unrotate17 b a
+
+theorem pairGap_positions (a b : Fin 17) :
+    (rotate17 (pairShift17 a b) 0 = a ∧
+     rotate17 (pairShift17 a b) (pairGap17 a b) = b) ∨
+    (rotate17 (pairShift17 a b) 0 = b ∧
+     rotate17 (pairShift17 a b) (pairGap17 a b) = a) := by
+  by_cases h : (unrotate17 a b).val ≤ 8
+  · exact Or.inl (by simp [pairShift17, pairGap17, h, rotate17_zero, rotate17_inverse])
+  · exact Or.inr (by simp [pairShift17, pairGap17, h, rotate17_zero, rotate17_inverse])
+
+def rotateHost17 {V : Type} (H : HamiltonHost17 V) (z : Fin 17) :
+    HamiltonHost17 V where
+  adj := H.adj
+  lab a := H.lab (rotate17 z a)
+  neighbors a := H.neighbors (rotate17 z a)
+  symm := H.symm
+  injective a b he := (checkCycleMap_sound cycle17 (rotate17 z)
+    (rotate17_checked z)).1 a b (H.injective _ _ he)
+  cycle a b he := H.cycle _ _ ((checkCycleMap_sound cycle17 (rotate17 z)
+    (rotate17_checked z)).2 a b he)
+  degree a := H.degree (rotate17 z a)
+  neighbor a v hv := H.neighbor (rotate17 z a) v hv
+  avoid := H.avoid
+
+/-- Transport the canonical pair coverage to every pair of cycle labels. -/
+theorem real13970_pair_bound {V : Type}
+    (H : HamiltonHost17 V) (s t : V) (a b : Fin 17)
+    (p : Fin 17 → Bool)
+    (hh : pairGap17 a b ∈ canonicalDistances17)
+    (hst : s ≠ t) (hs : ∀ a, H.lab a ≠ s) (ht : ∀ a, H.lab a ≠ t)
+    (hp : ∀ a, p a = true → H.adj s (H.lab a))
+    (ha : H.adj t (H.lab a)) (hb : H.adj t (H.lab b)) :
+    ((List.finRange 17).filter p).length + witnessFuel17 (pairGap17 a b).val ≤ 16 := by
+  let z := pairShift17 a b
+  let h := pairGap17 a b
+  have hpos : H.adj t (H.lab (rotate17 z 0)) ∧
+      H.adj t (H.lab (rotate17 z h)) := by
+    rcases pairGap_positions a b with h' | h'
+    · exact ⟨h'.1 ▸ ha, h'.2 ▸ hb⟩
+    · exact ⟨h'.1 ▸ hb, h'.2 ▸ ha⟩
+  have hbound := real13970_canonical_pair_bound (rotateHost17 H z) s t h
+    (fun x => p (rotate17 z x)) hh hst
+    (fun x => hs _) (fun x => ht _)
+    (fun x hx => hp _ hx) hpos.1 hpos.2
+  have hle := rotate17_count_le z p
+  change ((List.finRange 17).filter (fun x => p (rotate17 z x))).length +
+      witnessFuel17 h.val ≤ 16 at hbound
+  change ((List.finRange 17).filter p).length + witnessFuel17 h.val ≤ 16
+  omega
+
+def forbiddenDistances12 : List (Fin 17) := [3,5,6,7,8]
+
+theorem forbiddenDistances12_fuel (a : Fin 17) (ha : a ∈ forbiddenDistances12) :
+    a ∈ canonicalDistances17 ∧ witnessFuel17 a.val = 5 := by
+  have h : forbiddenDistances12.all (fun a =>
+    decide (a ∈ canonicalDistances17 ∧ witnessFuel17 a.val = 5)) = true := by
+    decide +kernel
+  exact of_decide_eq_true (List.all_eq_true.mp h a ha)
+
+def gapRules17 (ds : List (Fin 17)) :
+    List (List (Fin 17) × List (Fin 17)) :=
+  (List.finRange 17).flatMap fun a =>
+    ((List.finRange 17).filter (fun b =>
+      decide (a.val < b.val ∧ pairGap17 a b ∈ ds))).map
+      (fun b => ([], [a,b]))
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 20000000 in
+theorem real13970_gap12_clique_check :
+    checkUpper (gapRules17 forbiddenDistances12) (List.finRange 17)
+      3 [] (List.finRange 17) = true := by
+  decide +kernel
+
+theorem gapRules17_avoid (ds : List (Fin 17)) (q : Fin 17 → Bool)
+    (hpair : ∀ a b, pairGap17 a b ∈ ds → ¬ (q a = true ∧ q b = true)) :
+    ∀ w ∈ gapRules17 ds, ¬ ((∀ a ∈ w.1, a ∈ List.finRange 17) ∧
+      (∀ b ∈ w.2, b ∈ (List.finRange 17).filter q)) := by
+  intro w hw h
+  obtain ⟨a, ha, hmem⟩ := List.mem_flatMap.mp hw
+  obtain ⟨b, hb, he⟩ := List.mem_map.mp hmem
+  have hg : a.val < b.val ∧ pairGap17 a b ∈ ds :=
+    of_decide_eq_true (List.mem_filter.mp hb).2
+  subst w
+  exact hpair a b hg.2
+    ⟨(List.mem_filter.mp (h.2 a (by simp))).2,
+      (List.mem_filter.mp (h.2 b (by simp))).2⟩
+
+/-- A reference neighborhood of size at least twelve leaves every
+other exterior vertex with at most three cycle neighbors. -/
+theorem real13970_reference12_bound {V : Type}
+    (H : HamiltonHost17 V) (s t : V) (p q : Fin 17 → Bool)
+    (hst : s ≠ t) (hs : ∀ a, H.lab a ≠ s) (ht : ∀ a, H.lab a ≠ t)
+    (hd : 12 ≤ ((List.finRange 17).filter p).length)
+    (hp : ∀ a, p a = true → H.adj s (H.lab a))
+    (hq : ∀ a, q a = true → H.adj t (H.lab a)) :
+    ((List.finRange 17).filter q).length ≤ 3 := by
+  have hpair : ∀ a b, pairGap17 a b ∈ forbiddenDistances12 →
+      ¬ (q a = true ∧ q b = true) := by
+    intro a b hg hab
+    have hh := forbiddenDistances12_fuel _ hg
+    have hbound := real13970_pair_bound H s t a b p hh.1 hst hs ht hp
+      (hq a hab.1) (hq b hab.2)
+    rw [hh.2] at hbound
+    omega
+  exact pruned_reference_bound (gapRules17 forbiddenDistances12)
+    (List.finRange 17) 3 q real13970_gap12_clique_check
+    (filter_length_le_plain q (List.finRange 17))
+    (gapRules17_avoid forbiddenDistances12 q hpair)
+
+theorem real13970_reference12_density_exclusion {V : Type}
+    (H : HamiltonHost17 V) (s : V) (ts : List V)
+    (p : Fin 17 → Bool) (q : V → Fin 17 → Bool) (m : Nat)
+    (hm : m ≤ 84)
+    (hs : ∀ a, H.lab a ≠ s)
+    (hst : ∀ t ∈ ts, s ≠ t) (ht : ∀ t ∈ ts, ∀ a, H.lab a ≠ t)
+    (hd : 12 ≤ ((List.finRange 17).filter p).length)
+    (hp : ∀ a, p a = true → H.adj s (H.lab a))
+    (hq : ∀ t ∈ ts, ∀ a, q t a = true → H.adj t (H.lab a))
+    (hlen : ts.length = 16)
+    (htotal : 2*m + ((List.finRange 17).filter p).length +
+      (ts.map (fun t => ((List.finRange 17).filter (q t)).length)).sum = 289) :
+    False := by
+  let ds := ts.map (fun t => ((List.finRange 17).filter (q t)).length)
+  have hl : ds.length = 16 := by simpa [ds] using hlen
+  have hb : ∀ x ∈ ds, x ≤ 3 := by
+    intro x hx
+    obtain ⟨t, hmem, he⟩ := List.mem_map.mp hx
+    rw [← he]
+    exact real13970_reference12_bound H s t p (q t)
+      (hst t hmem) hs (ht t hmem) hd hp (hq t hmem)
+  have hsum := sum_le_length_mul ds 3 hb
+  rw [hl] at hsum
+  have hpmax := filter_length_le_plain p (List.finRange 17)
+  have hp17 : ((List.finRange 17).filter p).length ≤ 17 := by
+    simpa using hpmax
+  change 2*m + ((List.finRange 17).filter p).length + ds.sum = 289 at htotal
+  omega
+
+#print axioms pairGap_positions
+#print axioms real13970_pair_bound
+#print axioms forbiddenDistances12_fuel
+#print axioms real13970_gap12_clique_check
+#print axioms gapRules17_avoid
+#print axioms real13970_reference12_bound
+#print axioms real13970_reference12_density_exclusion
 
 end Erdos580.Target35Kernel
