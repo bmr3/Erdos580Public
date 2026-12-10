@@ -1273,7 +1273,9 @@ theorem checkUpper_sound {c : Nat}
           List.mem_append.mpr (Or.inl (hb b hm))⟩)
       · have hh : (checkUpper rules A D chosen as &&
             checkUpper rules A D (chosen ++ [a]) as) = true := by
-          simpa [checkUpper, hmax', hcap, hblock] using hcheck
+          have hcap' : ¬ chosen.length + (as.length + 1) ≤ D := by
+            simpa using hcap
+          simpa [checkUpper, hmax', hcap', hblock] using hcheck
         cases hp : p a
         · simp only [List.filter_cons, hp, Bool.false_eq_true, if_false] at hmax havoid ⊢
           exact ih chosen (andTrueParts _ _ hh).1 hmax havoid
@@ -1306,5 +1308,111 @@ theorem pruned_reference_negative :
 #print axioms pruned_reference_bound
 #print axioms pruned_reference_positive
 #print axioms pruned_reference_negative
+
+
+/-- The number of selected vertices in a finite list is an ordinary sum
+of zero-one contributions. -/
+def bitNat (b : Bool) : Nat := if b then 1 else 0
+
+theorem bitNat_le_one (b : Bool) : bitNat b ≤ 1 := by
+  cases b <;> decide
+
+theorem bitNat_pair_bound (a b : Bool) (h : ¬ (a = true ∧ b = true)) :
+    bitNat a + bitNat b ≤ 1 := by
+  cases a <;> cases b <;> simp [bitNat] at *
+
+theorem filter_length_cons_bit {α : Type} (p : α → Bool) (a : α) (xs : List α) :
+    ((a :: xs).filter p).length = bitNat (p a) + (xs.filter p).length := by
+  cases h : p a <;> simp [List.filter_cons, h, bitNat, Nat.add_comm]
+
+/-- Eight disjoint incompatible pairs and one remaining vertex give a
+degree bound of nine, without enumerating 131072 masks. -/
+theorem matching17_degree_bound (q : Fin 17 → Bool)
+    (h1 : ¬ (q 16 = true ∧ q 4 = true))
+    (h2 : ¬ (q 1 = true ∧ q 13 = true))
+    (h3 : ¬ (q 0 = true ∧ q 12 = true))
+    (h4 : ¬ (q 11 = true ∧ q 6 = true))
+    (h5 : ¬ (q 15 = true ∧ q 10 = true))
+    (h6 : ¬ (q 8 = true ∧ q 3 = true))
+    (h7 : ¬ (q 14 = true ∧ q 9 = true))
+    (h8 : ¬ (q 7 = true ∧ q 2 = true)) :
+    ((List.finRange 17).filter q).length ≤ 9 := by
+  have hlist : List.finRange 17 =
+    ([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16] : List (Fin 17)) := by
+    decide +kernel
+  rw [hlist]
+  simp only [filter_length_cons_bit, List.filter_nil, List.length_nil]
+  have b1 := bitNat_pair_bound _ _ h1
+  have b2 := bitNat_pair_bound _ _ h2
+  have b3 := bitNat_pair_bound _ _ h3
+  have b4 := bitNat_pair_bound _ _ h4
+  have b5 := bitNat_pair_bound _ _ h5
+  have b6 := bitNat_pair_bound _ _ h6
+  have b7 := bitNat_pair_bound _ _ h7
+  have b8 := bitNat_pair_bound _ _ h8
+  have b9 := bitNat_le_one (q 5)
+  omega
+
+/-- A concrete exclusion subcase for tree 13970: when the reference
+exterior vertex meets all cycle labels except 0, every other exterior
+vertex has cut degree at most nine. The eight pairs are certified
+images of the single archived witness, not asserted as forbidden. -/
+theorem real13970_reference16_bound {V : Type}
+    (G : V → V → Prop) (lab : Fin 17 → V) (s t : V)
+    (N : Fin 17 → List V) (q : Fin 17 → Bool)
+    (hG : ∀ x y, G x y → G y x)
+    (hL : ∀ a b, lab a = lab b → a = b)
+    (hC : ∀ a b, cycle17 a b = true → G (lab a) (lab b))
+    (hst : s ≠ t) (hs : ∀ a, lab a ≠ s) (ht : ∀ a, lab a ≠ t)
+    (hdeg : ∀ a, (N a).Nodup ∧ 17 ≤ (N a).length)
+    (hN : ∀ a v, v ∈ N a → G (lab a) v)
+    (hS : ∀ a : Fin 17, a ≠ 0 → G s (lab a))
+    (hq : ∀ a, q a = true → G t (lab a))
+    (hfree : ¬ ∃ g : Fin 17 → V, (∀ a b, g a = g b → a = b) ∧
+      (∀ a b, real13970Original a b = true → G (g a) (g b))) :
+    ((List.finRange 17).filter q).length ≤ 9 := by
+  have forbid (p : Fin 17 → Fin 17) (hp : checkCycleMap cycle17 p = true)
+      (ha : (([0,4,1,2] : List (Fin 17)).map p).all (fun a => decide (a ≠ 0)) = true) :
+      ¬ (q (p 15) = true ∧ q (p 3) = true) := by
+    intro hb
+    apply real13970_transported_forbidden p hp G lab s t N
+      hG hL hC hst hs ht hdeg hN hfree
+    constructor
+    · intro a hm
+      exact hS a (of_decide_eq_true (List.all_eq_true.mp ha a hm))
+    · intro b hm
+      have hm' : b = p 15 ∨ b = p 3 := by simpa using hm
+      rcases hm' with rfl | rfl
+      · exact hq _ hb.1
+      · exact hq _ hb.2
+  have fr (j : Fin 17) : checkCycleMap cycle17
+      (fun a => rotate17 j (reflect17 a)) = true :=
+    checkedCycleMap_comp cycle17 (rotate17 j) reflect17
+      (rotate17_checked j) reflect17_checked
+  have b1 := forbid (rotate17 1) (rotate17_checked 1) (by decide +kernel)
+  have b2 := forbid (fun a => rotate17 0 (reflect17 a)) (fr 0) (by decide +kernel)
+  have b3 := forbid (fun a => rotate17 16 (reflect17 a)) (fr 16) (by decide +kernel)
+  have b4 := forbid (fun a => rotate17 10 (reflect17 a)) (fr 10) (by decide +kernel)
+  have b5 := forbid (fun a => rotate17 14 (reflect17 a)) (fr 14) (by decide +kernel)
+  have b6 := forbid (fun a => rotate17 7 (reflect17 a)) (fr 7) (by decide +kernel)
+  have b7 := forbid (fun a => rotate17 13 (reflect17 a)) (fr 13) (by decide +kernel)
+  have b8 := forbid (fun a => rotate17 6 (reflect17 a)) (fr 6) (by decide +kernel)
+  exact matching17_degree_bound q b1 b2 b3 b4 b5 b6 b7 b8
+
+/-- Arithmetic closes the degree-16 reference subcase at m=63 and 64. -/
+theorem real13970_reference16_density (m : Nat) (ds : List Nat)
+    (hm : m = 63 ∨ m = 64) (hlen : ds.length = 16)
+    (hbound : ∀ x ∈ ds, x ≤ 9)
+    (htotal : 2*m + 16 + ds.sum = 289) : False := by
+  have hs := sum_le_length_mul ds 9 hbound
+  rw [hlen] at hs
+  rcases hm with h | h <;> omega
+
+#print axioms bitNat_le_one
+#print axioms bitNat_pair_bound
+#print axioms filter_length_cons_bit
+#print axioms matching17_degree_bound
+#print axioms real13970_reference16_bound
+#print axioms real13970_reference16_density
 
 end Erdos580.Target35Kernel
