@@ -185,4 +185,152 @@ theorem mask_negative_test : listIncluded [1, 5, 7] [0, 1, 4, 6, 7] = false := b
 #print axioms mask_positive_test
 #print axioms mask_negative_test
 
+
+/-- A finite witness is checked on all placed vertices and both omitted
+vertices. Extra elements in a requirement list are harmless: only
+containment of every required neighbor is used in the soundness theorem. -/
+def checkPlaced {n k : Nat} (T : Sum Bool (Fin n) → Sum Bool (Fin n) → Bool)
+    (H : Fin k → Fin k → Bool) (f : Fin n → Fin k) : Bool :=
+  (List.finRange n).all fun a =>
+    (List.finRange n).all fun b =>
+      decide (f a = f b → a = b) &&
+      decide (T (.inr a) (.inr b) = true → H (f a) (f b) = true)
+
+def checkRequirements {n k : Nat}
+    (T : Sum Bool (Fin n) → Sum Bool (Fin n) → Bool)
+    (f : Fin n → Fin k) (b : Bool) (A : List (Fin k)) : Bool :=
+  (List.finRange n).all fun a =>
+    decide (T (.inl b) (.inr a) = true → f a ∈ A)
+
+def checkOmitted {n : Nat} (T : Sum Bool (Fin n) → Sum Bool (Fin n) → Bool) : Bool :=
+  [false, true].all fun a => [false, true].all fun b =>
+    decide (T (.inl a) (.inl b) = false)
+
+theorem checkPlaced_sound {n k : Nat}
+    (T : Sum Bool (Fin n) → Sum Bool (Fin n) → Bool)
+    (H : Fin k → Fin k → Bool) (f : Fin n → Fin k)
+    (h : checkPlaced T H f = true) :
+    (∀ a b, f a = f b → a = b) ∧
+    (∀ a b, T (.inr a) (.inr b) = true → H (f a) (f b) = true) := by
+  have hh (a b : Fin n) :=
+    List.all_eq_true.mp (List.all_eq_true.mp h a (List.mem_finRange a))
+      b (List.mem_finRange b)
+  constructor
+  · intro a b he
+    exact (of_decide_eq_true (Bool.and_eq_true.mp (hh a b)).1) he
+  · intro a b he
+    exact (of_decide_eq_true (Bool.and_eq_true.mp (hh a b)).2) he
+
+theorem checkRequirements_sound {n k : Nat}
+    (T : Sum Bool (Fin n) → Sum Bool (Fin n) → Bool)
+    (f : Fin n → Fin k) (b : Bool) (A : List (Fin k))
+    (h : checkRequirements T f b A = true) :
+    ∀ a, T (.inl b) (.inr a) = true → f a ∈ A := by
+  intro a ha
+  exact (of_decide_eq_true (List.all_eq_true.mp h a (List.mem_finRange a))) ha
+
+theorem checkOmitted_sound {n : Nat}
+    (T : Sum Bool (Fin n) → Sum Bool (Fin n) → Bool)
+    (h : checkOmitted T = true) :
+    ∀ a b : Bool, ¬ T (.inl a) (.inl b) = true := by
+  intro a b hab
+  have ha : a ∈ [false, true] := by cases a <;> decide
+  have hb : b ∈ [false, true] := by cases b <;> decide
+  have he : T (.inl a) (.inl b) = false :=
+    of_decide_eq_true (List.all_eq_true.mp (List.all_eq_true.mp h a ha) b hb)
+  rw [he] at hab
+  contradiction
+
+/-- Bridge from a finite certificate on cycle labels to an arbitrary
+host. The graph hypotheses explicitly identify the placed pattern,
+the cycle edges, and freshness of the two exterior images. -/
+theorem checked_pair_rule_sound {n k : Nat} {V : Type}
+    (T : Sum Bool (Fin n) → Sum Bool (Fin n) → Bool)
+    (H : Fin k → Fin k → Bool) (f : Fin n → Fin k)
+    (A B : List (Fin k)) (G : V → V → Prop) (lab : Fin k → V) (s t : V)
+    (hP : checkPlaced T H f = true)
+    (hI : checkOmitted T = true)
+    (hA : checkRequirements T f false A = true)
+    (hB : checkRequirements T f true B = true)
+    (hT : ∀ x y, T x y = true → T y x = true)
+    (hG : ∀ x y, G x y → G y x)
+    (hL : ∀ a b, lab a = lab b → a = b)
+    (hH : ∀ a b, H a b = true → G (lab a) (lab b))
+    (hst : s ≠ t) (hs : ∀ a, lab a ≠ s) (ht : ∀ a, lab a ≠ t)
+    (hfree : ¬ ∃ g : Sum Bool (Fin n) → V,
+      (∀ x y, g x = g y → x = y) ∧
+      (∀ x y, T x y = true → G (g x) (g y))) :
+    ¬ ((∀ a ∈ A, G s (lab a)) ∧ (∀ b ∈ B, G t (lab b))) := by
+  intro h
+  have hp := checkPlaced_sound T H f hP
+  apply pair_rule_sound (fun x y => T x y = true) G (fun a => lab (f a)) s t
+    hT hG (checkOmitted_sound T hI)
+    (fun a b e => hH _ _ (hp.2 a b e))
+    (fun a b e => hp.1 a b (hL _ _ e)) hst
+    (fun a => hs (f a)) (fun a => ht (f a)) hfree
+  constructor
+  · intro w hw
+    obtain ⟨a, ha, he⟩ := hw
+    rw [← he]
+    exact h.1 _ (checkRequirements_sound T f false A hA a ha)
+  · intro w hw
+    obtain ⟨a, ha, he⟩ := hw
+    rw [← he]
+    exact h.2 _ (checkRequirements_sound T f true B hB a ha)
+
+/-- A real archived witness for tree 13970. The omitted original
+vertices are 2 and 15; the placed pattern includes reserved leaf 16.
+The other four original leaves are not yet part of this pattern. -/
+def real13970Vertex : Sum Bool (Fin 11) → Nat
+  | .inl false => 2
+  | .inl true => 15
+  | .inr a => ([0,1,3,4,6,8,10,11,12,13,16] : List Nat)[a.val]!
+
+def real13970Edges : List (Nat × Nat) :=
+  [(0,1),(1,2),(2,3),(3,4),(4,5),(2,6),(6,7),(2,8),
+   (8,9),(0,10),(10,11),(11,12),(12,13),(13,14),(10,15),(15,16)]
+
+def real13970T (a b : Sum Bool (Fin 11)) : Bool :=
+  decide ((real13970Vertex a, real13970Vertex b) ∈ real13970Edges ∨
+          (real13970Vertex b, real13970Vertex a) ∈ real13970Edges)
+
+def cycle17 (a b : Fin 17) : Bool :=
+  decide ((a.val + 1) % 17 = b.val ∨ (b.val + 1) % 17 = a.val)
+
+def real13970Map (a : Fin 11) : Fin 17 :=
+  ([16,0,4,5,1,2,15,14,13,12,3] : List (Fin 17))[a.val]!
+
+theorem real13970_placed : checkPlaced real13970T cycle17 real13970Map = true := by
+  decide +kernel
+
+theorem real13970_omitted : checkOmitted real13970T = true := by
+  decide +kernel
+
+theorem real13970_reqA :
+    checkRequirements real13970T real13970Map false [0,4,1,2] = true := by
+  decide +kernel
+
+theorem real13970_reqB :
+    checkRequirements real13970T real13970Map true [15,3] = true := by
+  decide +kernel
+
+theorem real13970_reject_missing_leaf :
+    checkRequirements real13970T real13970Map true [15] = false := by
+  decide +kernel
+
+theorem real13970_reject_collision :
+    checkPlaced real13970T cycle17 (fun _ => 0) = false := by
+  decide +kernel
+
+#print axioms checkPlaced_sound
+#print axioms checkRequirements_sound
+#print axioms checkOmitted_sound
+#print axioms checked_pair_rule_sound
+#print axioms real13970_placed
+#print axioms real13970_omitted
+#print axioms real13970_reqA
+#print axioms real13970_reqB
+#print axioms real13970_reject_missing_leaf
+#print axioms real13970_reject_collision
+
 end Erdos580.Target35Kernel
