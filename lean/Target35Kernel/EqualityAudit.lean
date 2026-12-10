@@ -1,0 +1,9 @@
+import Erdos580.EqualityAssembly
+import Erdos580.ExactDensity
+
+#print axioms Erdos580.Equality.equality_of_covered_layout_table
+#print axioms Erdos580.Equality.equality_transport_from_fin
+#print axioms Erdos580.Equality.dvd_of_covered_nonstar_layout_table
+#print axioms Erdos580.Equality.order_dvd_of_no_inducedP3
+#print axioms Erdos580.lower_m_of_regular_equality
+#print axioms Erdos580.external_degree_cap_of_regular_equality

@@ -1,0 +1,61 @@
+name: Target35 strict equality layout pilot
+on:
+  push:
+    branches: [target35-kernel]
+    paths:
+      - '.github/workflows/target35-equality-pilot.yml'
+      - 'tools/target35_equality_pilot.py'
+      - 'lean/Target35Kernel/EqualityAudit.lean'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  equality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean and generator
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          python3 -m pip install networkx==3.6.1
+      - name: Restore pinned Mathlib and build deductive prerequisites
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 8f9d9cff6bd728b17a24e163c9402775d9e6a365
+          lake exe cache get
+          lake build Erdos580.EqualityAssembly Erdos580.ExactDensity
+      - name: Check equality reduction semantics and eight actual layouts
+        run: |
+          set -euo pipefail
+          python3 ../tools/target35_equality_pilot.py
+          lake env lean Target35Kernel/EqualityAudit.lean | tee equality-semantics.log
+          for n in 14 17; do
+            lake env lean "GeneratedEquality35Pilot/Order$n.lean" | tee "equality-order$n.log"
+          done
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          names=["Erdos580.Equality."+n for n in ("equality_of_covered_layout_table","equality_transport_from_fin","dvd_of_covered_nonstar_layout_table","order_dvd_of_no_inducedP3")]+["Erdos580.lower_m_of_regular_equality","Erdos580.external_degree_cap_of_regular_equality"]
+          for n in (14,17):
+              names.append(f"Erdos580.GeneratedEquality35Pilot.equality_layouts{n}")
+          s="\n".join(p.read_text() for p in Path(".").glob("equality-*.log"))
+          for name in names:
+              m=re.search(r"'"+re.escape(name)+r"' (?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])",s,re.S)
+              assert m,name
+              assert {x.strip() for x in (m.group(1) or "").split(",") if x.strip()} <= {"propext","Classical.choice","Quot.sound"},name
+          print("PASS: six equality reduction declarations and eight actual layouts in orders 14 and 17")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target35-equality-pilot
+          path: |
+            lean/GeneratedEquality35Pilot/
+            lean/equality-*.log
