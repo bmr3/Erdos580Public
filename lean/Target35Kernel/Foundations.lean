@@ -429,4 +429,117 @@ theorem greedy_leaf_choices {V : Type} (k : Nat) (used : List V)
 #print axioms fresh_neighbor
 #print axioms greedy_leaf_choices
 
+
+/-- Choose distinct fresh vertices for a finite indexed family of
+neighborhoods. This is the function-valued version of greedy leaf choice. -/
+theorem fresh_fin_assignment {V : Type} (r k : Nat) (used : List V)
+    (N : Fin r → List V)
+    (hsize : used.length + r ≤ k)
+    (hdeg : ∀ i, (N i).Nodup ∧ k ≤ (N i).length) :
+    ∃ g : Fin r → V, (∀ i, g i ∈ N i) ∧
+      (∀ i, g i ∉ used) ∧ (∀ i j, g i = g j → i = j) := by
+  induction r generalizing used with
+  | zero =>
+    refine ⟨Fin.elim0, ?_, ?_, ?_⟩
+    · intro i; exact Fin.elim0 i
+    · intro i; exact Fin.elim0 i
+    · intro i; exact Fin.elim0 i
+  | succ r ih =>
+    have h0 := hdeg 0
+    obtain ⟨v, hv, hf⟩ := fresh_neighbor (N 0) used k h0.1 h0.2 (by omega)
+    have hh : (v :: used).length + r ≤ k := by
+      simp only [List.length_cons]
+      omega
+    obtain ⟨g, hg, hfr, hinj⟩ :=
+      ih (v :: used) (fun i => N i.succ) hh (fun i => hdeg i.succ)
+    let F : Fin (r+1) → V := Fin.cases v g
+    refine ⟨F, ?_, ?_, ?_⟩
+    · intro i
+      refine Fin.cases ?_ (fun j => ?_) i
+      · simpa [F] using hv
+      · simpa [F] using hg j
+    · intro i
+      refine Fin.cases ?_ (fun j => ?_) i
+      · simpa [F] using hf
+      · have hj := hfr j
+        simp only [List.mem_cons, not_or] at hj
+        simpa [F] using hj.2
+    · intro i
+      refine Fin.cases ?_ (fun a => ?_) i
+      · intro j
+        refine Fin.cases ?_ (fun b => ?_) j
+        · intro _; rfl
+        · intro he
+          have hb := hfr b
+          apply False.elim
+          apply hb
+          apply List.mem_cons.mpr
+          left
+          simpa [F] using he.symm
+      · intro j
+        refine Fin.cases ?_ (fun b => ?_) j
+        · intro he
+          have ha := hfr a
+          apply False.elim
+          apply ha
+          apply List.mem_cons.mpr
+          left
+          simpa [F] using he
+        · intro he
+          have hab : a = b := hinj a b (by simpa [F] using he)
+          rw [hab]
+
+/-- Extend an embedding of a marked pattern by all its remaining leaves.
+The explicit parent condition prevents extending a leaf at a low-degree
+vertex unless a sufficiently large neighbor list is actually available. -/
+theorem extend_leaf_embedding {α V : Type} {r k : Nat}
+    (T : Sum (Fin r) α → Sum (Fin r) α → Prop)
+    (G : V → V → Prop) (f : α → V) (parent : Fin r → α)
+    (placed : List α) (N : Fin r → List V)
+    (hcover : ∀ a, a ∈ placed) (hsize : placed.length + r ≤ k)
+    (hf : ∀ a b, f a = f b → a = b)
+    (hin : ∀ a b, T (.inr a) (.inr b) → G (f a) (f b))
+    (hT : ∀ a b, T a b → T b a) (hG : ∀ a b, G a b → G b a)
+    (hparent : ∀ i a, T (.inl i) (.inr a) → a = parent i)
+    (hno : ∀ i j, ¬ T (.inl i) (.inl j))
+    (hdeg : ∀ i, (N i).Nodup ∧ k ≤ (N i).length)
+    (hN : ∀ i v, v ∈ N i → G (f (parent i)) v) :
+    ∃ g : Sum (Fin r) α → V,
+      (∀ x y, g x = g y → x = y) ∧ (∀ x y, T x y → G (g x) (g y)) := by
+  let used := placed.map f
+  have hu : used.length + r ≤ k := by simpa [used] using hsize
+  obtain ⟨g, hg, hfr, hi⟩ := fresh_fin_assignment r k used N hu hdeg
+  have hmem (a : α) : f a ∈ used := by
+    exact List.mem_map.mpr ⟨a, hcover a, rfl⟩
+  refine ⟨Sum.elim g f, ?_, ?_⟩
+  · intro x y h
+    cases x with
+    | inl i =>
+      cases y with
+      | inl j => exact congrArg Sum.inl (hi i j h)
+      | inr a => exact False.elim (hfr i (h.symm ▸ hmem a))
+    | inr a =>
+      cases y with
+      | inl i => exact False.elim (hfr i (h ▸ hmem a))
+      | inr b => exact congrArg Sum.inr (hf a b h)
+  · intro x y h
+    cases x with
+    | inl i =>
+      cases y with
+      | inl j => exact False.elim (hno i j h)
+      | inr a =>
+        have he := hparent i a h
+        subst a
+        exact hG _ _ (hN i _ (hg i))
+    | inr a =>
+      cases y with
+      | inl i =>
+        have he := hparent i a (hT _ _ h)
+        subst a
+        exact hN i _ (hg i)
+      | inr b => exact hin a b h
+
+#print axioms fresh_fin_assignment
+#print axioms extend_leaf_embedding
+
 end Erdos580.Target35Kernel
