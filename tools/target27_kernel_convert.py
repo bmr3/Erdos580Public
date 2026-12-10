@@ -4,12 +4,37 @@ Run from lean/ after emit_packed.py and emit_graph_witness.py.
 """
 from pathlib import Path
 import re
+import json
+
+# The original generator writes JSON-compatible Lean lists of strings.
+# Translate each chunk to literal natural-number rows; no parser result is
+# trusted by the mathematical checker.
+def numeric_literal(s, name):
+    marker = f'def {name} : List String := '
+    i = s.index(marker)
+    start = i + len(marker)
+    chunks, end = json.JSONDecoder().raw_decode(s[start:])
+    rows = [[int(x) for x in line.split(' ')] for chunk in chunks for line in chunk.split('\n')]
+    literal = '[\n' + ',\n'.join(str(row) for row in rows) + '\n]'
+    assert all(x >= 0 for row in rows for x in row)
+    return s[:i] + f'def {name} : List (List Nat) := ' + literal + s[start+end:]
 
 paths = sorted(Path("Generated").glob("Case_*.lean"))
 assert len(paths) == 84, len(paths)
 for p in paths:
     s = p.read_text()
     assert s.count("by native_decide") == 7, (p,s.count("by native_decide"))
+    for name in ("clauseData", "groupData", "program", "witnessData"):
+        s = numeric_literal(s, name)
+    s = s.replace("(readSets clauseData).getD #[]", "numericSets clauseData")
+    s = s.replace("(readSets groupData).getD #[]", "numericSets groupData")
+    s = s.replace("(readRows witnessData).getD []", "witnessData")
+    s = s.replace("(readSets clauseData).isSome && (readSets groupData).isSome = true",
+                  "cs.size = clauseData.length ∧ gs.size = groupData.length")
+    s = s.replace("(readRows witnessData).isSome = true", "witnessRows.length = cs.size")
+    s = s.replace("checkedPacked cs gs", "checkedNumericPacked cs gs")
+    s = s.replace("packed_unsat cs gs", "packed_numeric_unsat cs gs")
+    assert not re.search(r"\b(readRows|readSets|checkedPacked|packed_unsat)\b", s)
     s = s.replace("by native_decide", "by decide +kernel")
     # Audit every computational premise and each semantic conclusion.
     ns = p.stem

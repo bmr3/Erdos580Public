@@ -47,4 +47,36 @@ theorem packed_unsat (cs gs : Array (Finset Nat)) (U : Finset Nat)
     have hc : check cs.toList target ∅ U cert = true := by
       simpa [checkedPacked, hd] using h
     exact checked_unsat cs.toList U target cert hc X hX hsize havoid
+
+/-- Numeric proof rows avoid any reliance on string parsing. The same
+checked_unsat theorem justifies the decoded certificate. -/
+def numericSets (rows : List (List Nat)) : Array (Finset Nat) :=
+  (rows.map (fun row => (row.drop 1).toFinset)).toArray
+
+def decodeNumeric (cs gs : Array (Finset Nat)) (program : List (List Nat)) : Option Cert := do
+  let stack ← program.foldlM (packedStep cs gs) []
+  match stack with
+  | [cert] => some cert
+  | _ => none
+
+def checkedNumericPacked (cs gs : Array (Finset Nat)) (U : Finset Nat)
+    (target : Nat) (program : List (List Nat)) : Bool :=
+  match decodeNumeric cs gs program with
+  | some cert => check cs.toList target ∅ U cert
+  | none => false
+
+theorem packed_numeric_unsat (cs gs : Array (Finset Nat)) (U : Finset Nat)
+    (target : Nat) (program : List (List Nat))
+    (h : checkedNumericPacked cs gs U target program = true)
+    (X : Finset Nat) (hX : X ⊆ U) (hsize : target ≤ X.card)
+    (havoid : Avoid cs.toList X) : False := by
+  cases hd : decodeNumeric cs gs program with
+  | none => simp [checkedNumericPacked, hd] at h
+  | some cert =>
+    have hc : check cs.toList target ∅ U cert = true := by
+      simpa [checkedNumericPacked, hd] using h
+    exact checked_unsat cs.toList U target cert hc X hX hsize havoid
+
+#print axioms packed_numeric_unsat
+
 end Erdos580.Refutation
