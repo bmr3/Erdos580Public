@@ -546,4 +546,134 @@ theorem extend_leaf_embedding {α V : Type} {r k : Nat}
 #print axioms fresh_fin_assignment
 #print axioms extend_leaf_embedding
 
+
+/-- Exact original vertex labels, including the four leaves not
+present in the marked-core witness. -/
+abbrev Real13970Placed := Sum Bool (Fin 11)
+abbrev Real13970Full := Sum (Fin 4) Real13970Placed
+
+def real13970ParentIndex (i : Fin 4) : Fin 11 :=
+  ([3,4,5,9] : List (Fin 11))[i.val]!
+
+def real13970Parent (i : Fin 4) : Real13970Placed :=
+  .inr (real13970ParentIndex i)
+
+def real13970PlacedList : List Real13970Placed :=
+  [.inl false, .inl true] ++ (List.finRange 11).map Sum.inr
+
+def real13970FullVertex : Real13970Full → Nat
+  | .inl i => ([5,7,9,14] : List Nat)[i.val]!
+  | .inr a => real13970Vertex a
+
+def real13970FullT (a b : Real13970Full) : Bool :=
+  decide ((real13970FullVertex a, real13970FullVertex b) ∈ real13970Edges ∨
+          (real13970FullVertex b, real13970FullVertex a) ∈ real13970Edges)
+
+def real13970Decode (i : Fin 17) : Real13970Full :=
+  ([.inr (.inr 0), .inr (.inr 1), .inr (.inl false), .inr (.inr 2),
+    .inr (.inr 3), .inl 0, .inr (.inr 4), .inl 1,
+    .inr (.inr 5), .inl 2, .inr (.inr 6), .inr (.inr 7),
+    .inr (.inr 8), .inr (.inr 9), .inl 3, .inr (.inl true),
+    .inr (.inr 10)] : List Real13970Full)[i.val]!
+
+theorem real13970_placed_cover (a : Real13970Placed) : a ∈ real13970PlacedList := by
+  cases a with
+  | inl b => cases b <;> simp [real13970PlacedList]
+  | inr a => exact List.mem_append.mpr (Or.inr
+      (List.mem_map.mpr ⟨a, List.mem_finRange a, rfl⟩))
+
+theorem real13970_parent_structure :
+    ∀ i a, real13970FullT (.inl i) (.inr a) = true → a = real13970Parent i := by
+  have h : (List.finRange 4).all (fun i => real13970PlacedList.all
+      (fun a => decide (real13970FullT (.inl i) (.inr a) = true →
+        a = real13970Parent i))) = true := by decide +kernel
+  intro i a he
+  exact (of_decide_eq_true (List.all_eq_true.mp
+    (List.all_eq_true.mp h i (List.mem_finRange i)) a
+    (real13970_placed_cover a))) he
+
+theorem real13970_leaves_independent :
+    ∀ i j : Fin 4, ¬ real13970FullT (.inl i) (.inl j) = true := by
+  have h : (List.finRange 4).all (fun i => (List.finRange 4).all
+      (fun j => decide (real13970FullT (.inl i) (.inl j) = false))) = true := by
+    decide +kernel
+  intro i j he
+  have hf := of_decide_eq_true (List.all_eq_true.mp
+    (List.all_eq_true.mp h i (List.mem_finRange i)) j (List.mem_finRange j))
+  rw [hf] at he
+  contradiction
+
+theorem real13970_decode_labels (i : Fin 17) :
+    real13970FullVertex (real13970Decode i) = i.val := by
+  have h : (List.finRange 17).all (fun j =>
+    decide (real13970FullVertex (real13970Decode j) = j.val)) = true := by
+    decide +kernel
+  exact of_decide_eq_true (List.all_eq_true.mp h i (List.mem_finRange i))
+
+/-- One archived marked-core witness now implies an embedding of
+the original 17-vertex tree, with all sixteen original edges.
+The host hypotheses are explicit and will later be supplied by the
+normalized graph layer. No absence-of-the-core premise is assumed. -/
+theorem real13970_full_embedding {V : Type}
+    (G : V → V → Prop) (lab : Fin 17 → V) (s t : V)
+    (N : Fin 4 → List V)
+    (hG : ∀ x y, G x y → G y x)
+    (hL : ∀ a b, lab a = lab b → a = b)
+    (hC : ∀ a b, cycle17 a b = true → G (lab a) (lab b))
+    (hst : s ≠ t) (hs : ∀ a, lab a ≠ s) (ht : ∀ a, lab a ≠ t)
+    (hA : ∀ a ∈ ([0,4,1,2] : List (Fin 17)), G s (lab a))
+    (hB : ∀ a ∈ ([15,3] : List (Fin 17)), G t (lab a))
+    (hdeg : ∀ i, (N i).Nodup ∧ 17 ≤ (N i).length)
+    (hN : ∀ i v, v ∈ N i → G (lab (real13970Map (real13970ParentIndex i))) v) :
+    ∃ g : Fin 17 → V, (∀ a b, g a = g b → a = b) ∧
+      (∀ a b, ((a.val,b.val) ∈ real13970Edges ∨
+        (b.val,a.val) ∈ real13970Edges) → G (g a) (g b)) := by
+  let f := fun a => lab (real13970Map a)
+  let p := stitch f s t
+  have hp := checkPlaced_sound real13970T cycle17 real13970Map real13970_placed
+  have hpi := stitch_injective f s t
+    (fun a b he => hp.1 a b (hL _ _ he)) hst
+    (fun a => hs _) (fun a => ht _)
+  have hsym : ∀ a b, real13970T a b = true → real13970T b a = true := by
+    intro a b he
+    unfold real13970T at *
+    exact decide_eq_true ((of_decide_eq_true he).elim Or.inr Or.inl)
+  have hreqA : Included (required (fun a b => real13970T a b = true) f false) (G s) := by
+    intro w hw
+    obtain ⟨a, ha, rfl⟩ := hw
+    exact hA _ (checkRequirements_sound _ _ _ _ real13970_reqA a ha)
+  have hreqB : Included (required (fun a b => real13970T a b = true) f true) (G t) := by
+    intro w hw
+    obtain ⟨a, ha, rfl⟩ := hw
+    exact hB _ (checkRequirements_sound _ _ _ _ real13970_reqB a ha)
+  have hpa := stitch_adj (fun a b => real13970T a b = true) G f s t
+    hsym hG (checkOmitted_sound _ real13970_omitted)
+    (fun a b he => hC _ _ (hp.2 a b he)) hreqA hreqB
+  have hsymFull : ∀ a b, real13970FullT a b = true → real13970FullT b a = true := by
+    intro a b he
+    unfold real13970FullT at *
+    exact decide_eq_true ((of_decide_eq_true he).elim Or.inr Or.inl)
+  have hsize : real13970PlacedList.length + 4 ≤ 17 := by decide +kernel
+  obtain ⟨q, hqi, hqa⟩ := extend_leaf_embedding
+    (fun a b => real13970FullT a b = true) G p real13970Parent
+    real13970PlacedList N real13970_placed_cover hsize hpi hpa
+    hsymFull hG real13970_parent_structure real13970_leaves_independent hdeg hN
+  refine ⟨fun a => q (real13970Decode a), ?_, ?_⟩
+  · intro a b he
+    have he' := congrArg real13970FullVertex (hqi _ _ he)
+    rw [real13970_decode_labels, real13970_decode_labels] at he'
+    exact Fin.ext he'
+  · intro a b he
+    apply hqa
+    unfold real13970FullT
+    apply decide_eq_true
+    rw [real13970_decode_labels, real13970_decode_labels]
+    exact he
+
+#print axioms real13970_placed_cover
+#print axioms real13970_parent_structure
+#print axioms real13970_leaves_independent
+#print axioms real13970_decode_labels
+#print axioms real13970_full_embedding
+
 end Erdos580.Target35Kernel
