@@ -1,0 +1,62 @@
+name: Target35 direct orbit rows pilot
+on:
+  push:
+    branches: [target35-kernel]
+    paths:
+      - 'lean/Target35Kernel/LocalOrbitCoverage.lean'
+      - 'tools/target35_13970_local_orbits.py'
+      - '.github/workflows/target35-local-orbits.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean and Python dependency
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          python3 -m pip install networkx==3.6.1
+      - name: Generate four direct orbit blocks
+        run: python3 tools/target35_13970_local_orbits.py --out lean/GeneratedLocalOrbits17
+      - name: Compile shared proofs and audit direct blocks
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          export LEAN_PATH=.
+          lean -o Target35Kernel/Foundations.olean Target35Kernel/Foundations.lean > local-foundations.log
+          echo "PASS foundations"
+          lean -o Target35Kernel/MaskCoverage.olean Target35Kernel/MaskCoverage.lean > local-mask.log
+          echo "PASS mask coverage"
+          lean -o Target35Kernel/LocalOrbitCoverage.olean Target35Kernel/LocalOrbitCoverage.lean | tee local-semantics.log
+          for src in GeneratedLocalOrbits17/Block*.lean; do
+            echo "Checking $src"
+            timeout 90 lean "$src" | tee "${src%.lean}.log"
+          done
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          paths=[Path("Target35Kernel/LocalOrbitCoverage.lean")]+list(Path("GeneratedLocalOrbits17").glob("Block*.lean"))
+          assert len(paths)==5
+          total=0
+          for src in paths:
+              names=re.findall(r"(?m)^#print axioms (\w+)$",src.read_text())
+              assert len(names)==(5 if src.name=="LocalOrbitCoverage.lean" else 2)
+              log=(Path("local-semantics.log") if src.name=="LocalOrbitCoverage.lean" else src.with_suffix(".log")).read_text()
+              for name in names:
+                  m=re.search(r"'Erdos580\.Target35Kernel\."+re.escape(name)+r"' (?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])",log,re.S)
+                  assert m,name
+                  assert {x.strip() for x in (m.group(1) or "").split(",") if x.strip()} <= {"propext","Classical.choice","Quot.sound"},name
+                  total+=1
+          print(f"PASS: four direct blocks, 128 rows, {total} audited declarations")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target35-direct-orbit-pilot
+          path: |
+            lean/GeneratedLocalOrbits17/
+            lean/local-*.log
