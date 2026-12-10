@@ -1,0 +1,50 @@
+name: Target35 tree enumeration block soundness
+on:
+  push:
+    branches: [target35-kernel]
+    paths:
+      - 'lean/Target35Kernel/TreeCoverage.lean'
+      - '.github/workflows/target35-tree-coverage.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Restore Mathlib
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 8f9d9cff6bd728b17a24e163c9402775d9e6a365
+          lake exe cache get
+          lake build Erdos580.TreeWitness
+      - name: Audit block coverage soundness
+        run: |
+          set -euo pipefail
+          lake env lean Target35Kernel/TreeCoverage.lean | tee tree-coverage.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          s=Path("tree-coverage.log").read_text()
+          names=["Erdos580.Target35Kernel."+n for n in ["attachment_block_sound","levelClosure_of_blocks","treeCover_blocked_step"]]+["Erdos580.treeCover_of_leaf_closure"]
+          for n in names:
+              m=re.search(r"'"+re.escape(n)+r"' (?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])",s,re.S)
+              assert m,n
+              assert {a.strip() for a in (m.group(1) or "").split(",") if a.strip()} <= {"propext","Classical.choice","Quot.sound"},n
+          print("PASS: four tree coverage soundness declarations")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target35-tree-coverage
+          path: lean/tree-coverage.log
