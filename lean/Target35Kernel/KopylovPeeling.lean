@@ -23,7 +23,9 @@ theorem induced_insert_edges (G : SimpleGraph V) (A : Finset V) (x : V)
   have hcross := cutSum_symm G A ({x} : Finset V)
   simp only [Finset.sum_singleton] at hcross
   have hsingle (y : V) : cutDegree G ({x} : Finset V) y =
-      (if G.Adj y x then 1 else 0) := by simp [cutDegree_eq_sum]
+      (if G.Adj y x then 1 else 0) := by
+    rw [cutDegree_eq_sum]
+    exact Finset.sum_singleton
   simp only [hsingle] at hcross
   have hsum : (∑ y ∈ A, cutDegree G (insert x A) y) =
       cutDegree G A x + ∑ y ∈ A, cutDegree G A y := by
@@ -86,7 +88,7 @@ theorem induced_clique_cap (G : SimpleGraph V) (A : Finset V) :
       refine Finset.mem_erase.mpr ⟨?_,hA⟩
       intro he
       subst y
-      exact G.loopless x ((mem_neighbors_iff G x x).mp hN)
+      exact G.irrefl ((mem_neighbors_iff G x x).mp hN)
     have hle := Finset.card_le_card hsub
     rw [Finset.card_erase_of_mem hx] at hle
     exact hle
