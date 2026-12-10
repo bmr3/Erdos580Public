@@ -1,0 +1,59 @@
+name: Target35 kernel graph bridge
+on:
+  push:
+    branches: [target35-kernel]
+    paths:
+      - 'lean/Target35Kernel/GraphBridge.lean'
+      - '.github/workflows/target35-graph-bridge.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  graph-bridge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Obtain pinned Mathlib
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 8f9d9cff6bd728b17a24e163c9402775d9e6a365
+          lake exe cache get
+      - name: Build only graph prerequisites
+        run: lake build Erdos580.LeafExtension Erdos580.EdgeCounts Erdos580.Refutation Erdos580.TreeReduction
+      - name: Audit normalization and exact degree bridge
+        run: |
+          set -euo pipefail
+          lake env lean Target35Kernel/GraphBridge.lean | tee graph-bridge.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          log = Path("graph-bridge.log").read_text()
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          names = ["Erdos580.normalize_counterexample", "Erdos580.even_of_normalized", "Erdos580.odd_of_even",
+                   "Erdos580.normalized_edge_counts", "Erdos580.restore_leaves", "Erdos580.Refutation.sound",
+                   "Erdos580.Target35Kernel.target35_of_normalized", "Erdos580.Target35Kernel.normalized_exterior_degree_sum"]
+          for name in names:
+              pattern = r"'" + re.escape(name) + r"' (?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])"
+              match = re.search(pattern, log, re.S)
+              if not match:
+                  raise SystemExit("Missing report: " + name)
+              axioms = {a.strip() for a in (match.group(1) or "").split(",") if a.strip()}
+              if not axioms <= allowed:
+                  raise SystemExit(name + ": " + repr(axioms - allowed))
+          print("All eight graph-bridge axiom reports passed")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: graph-bridge-log
+          path: lean/graph-bridge.log
