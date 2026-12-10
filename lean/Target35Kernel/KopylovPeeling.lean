@@ -24,8 +24,11 @@ theorem induced_insert_edges (G : SimpleGraph V) (A : Finset V) (x : V)
   simp only [Finset.sum_singleton] at hcross
   have hsingle (y : V) : cutDegree G ({x} : Finset V) y =
       (if G.Adj y x then 1 else 0) := by
-    rw [cutDegree_eq_sum]
-    exact Finset.sum_singleton
+    calc
+      cutDegree G ({x} : Finset V) y =
+          ∑ z ∈ ({x} : Finset V), if G.Adj y z then (1 : Nat) else 0 :=
+        cutDegree_eq_sum G {x} y
+      _ = _ := by simp only [Finset.sum_singleton]
   simp only [hsingle] at hcross
   have hsum : (∑ y ∈ A, cutDegree G (insert x A) y) =
       cutDegree G A x + ∑ y ∈ A, cutDegree G A y := by
