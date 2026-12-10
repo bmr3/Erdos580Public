@@ -1,0 +1,152 @@
+name: Target27 continue Case 10 8 from 78 accepted subtrees
+on:
+  push:
+    branches: [target35-kernel]
+    paths:
+      - '.github/workflows/target27-case108-stage2.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        case: [Case_10_8]
+    defaults:
+      run:
+        shell: bash
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48456595887
+          github-token: ${{ github.token }}
+          name: target27-kernel-inputs
+          path: lean
+      - name: Verify exact generated inputs
+        run: sha256sum -c generated.sha256
+      - name: Install Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Get pinned dependencies
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 8f9d9cff6bd728b17a24e163c9402775d9e6a365
+          test "$(git -C .lake/packages/Erdos548 rev-parse HEAD)" = 4d1fc53e731c1bf68538543c47634ee761459ee9
+          lake exe cache get
+          lean --version
+      - name: Build only the certificate dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p kernel-reports .lake/build/lib/lean/Generated
+          lake build Erdos580.CycleRelabel 2>&1 | tee kernel-reports/prerequisites.log
+      - name: Compile semantic fragment rules and generate the real pilot
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/Target35Kernel
+          lake env lean -o .lake/build/lib/lean/Target35Kernel/FragmentedRefutation.olean Target35Kernel/FragmentedRefutation.lean | tee kernel-reports/fragment-rules.log
+          lake env lean -o .lake/build/lib/lean/Target35Kernel/LocalRefutation.olean Target35Kernel/LocalRefutation.lean | tee kernel-reports/local-rules.log
+          python3 ../tools/target27_partition_remaining.py --case '${{ matrix.case }}' --threshold 384
+          python3 ../tools/target27_split_remaining.py '${{ matrix.case }}'
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48647579561
+          github-token: ${{ github.token }}
+          name: target27-resumed-large-partition-${{ matrix.case }}
+          path: checkpoint
+      - name: Check shared data and prioritized disjoint subtrees with checkpoints
+        run: |
+          set -euo pipefail
+          ns='${{ matrix.case }}'
+          mkdir -p .lake/build/lib/lean/GeneratedPartition partition-progress
+          compile() {
+            local name="$1" seconds="$2"
+            local log="kernel-reports/$name.log"
+            echo "Checking $ns $name"
+            timeout "$seconds" lake env lean --tstack=262144 -o ".lake/build/lib/lean/GeneratedPartition/$name.olean" "GeneratedPartition/$name.lean" 2>&1 | tee "$log"
+          }
+          # Reuse exact source-matched and audited modules, not unchecked booleans.
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, shutil, subprocess, sys
+          old=Path("../checkpoint")
+          out=Path(".lake/build/lib/lean/GeneratedPartition")
+          reports=Path("kernel-reports")
+          def one(name):
+              xs=list(old.rglob(name))
+              assert len(xs)==1,(name,xs)
+              return xs[0]
+          def digest(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+          def restore(name):
+              src=Path("GeneratedPartition")/(name+".lean")
+              assert digest(src)==digest(one(name+".lean")),name
+              module=one(name+".olean")
+              log=one(name+".log")
+              if name!="Data":
+                  subprocess.run([sys.executable,"../tools/target27_partition_audit_generic.py","${{ matrix.case }}",str(src),str(log)],check=True)
+              else:
+                  assert "error:" not in log.read_text()
+              shutil.copy2(module,out/module.name)
+              shutil.copy2(log,reports/log.name)
+          restore("Data")
+          restore("Membership")
+          accepted=one("accepted.txt").read_text().split()
+          for i in accepted:
+              name="Block"+i
+              for suffix, filename in [(".sha256",name+".lean"),(".olean.sha256",name+".olean")]:
+                  assert digest(one(filename))==one(name+suffix).read_text().split()[0],name
+              restore(name)
+              for suffix in [".sha256",".olean.sha256"]:
+                  shutil.copy2(one(name+suffix),Path("partition-progress")/(name+suffix))
+          Path("partition-progress/accepted.txt").write_text("\n".join(accepted)+"\n")
+          PY
+          python3 ../tools/target27_partition_audit_generic.py "$ns" GeneratedPartition/Membership.lean kernel-reports/Membership.log
+          count=$(find GeneratedPartition -name 'Block*.lean' | wc -l)
+          echo "$count" > partition-progress/count.txt
+          # Start with the largest subtrees, then spend at most 50 minutes
+          # checking remaining blocks. A later run can reuse every saved one.
+          deadline=$((SECONDS+7800))
+          { cat GeneratedPartition/pilot.txt; seq 0 "$((count-1))"; } | awk '!seen[$0]++' > partition-progress/order.txt
+          bad=0
+          while read -r i; do
+            if [ "$SECONDS" -ge "$deadline" ]; then break; fi
+            name="Block$i"
+            if grep -Fxq "$i" partition-progress/accepted.txt; then continue; fi
+            if compile "$name" 300 && python3 ../tools/target27_partition_audit_generic.py "$ns" "GeneratedPartition/$name.lean" "kernel-reports/$name.log"; then
+              sha256sum "GeneratedPartition/$name.lean" > "partition-progress/$name.sha256"
+              sha256sum ".lake/build/lib/lean/GeneratedPartition/$name.olean" > "partition-progress/$name.olean.sha256"
+              echo "$i" >> partition-progress/accepted.txt
+            else
+              rm -f ".lake/build/lib/lean/GeneratedPartition/$name.olean"
+              bad=$((bad+1))
+              echo "FAIL $ns $name"
+            fi
+          done < partition-progress/order.txt
+          touch partition-progress/accepted.txt
+          accepted=$(sort -nu partition-progress/accepted.txt | wc -l)
+          echo "CHECKPOINT $ns $accepted/$count subtrees, $bad failed attempts"
+          if [ "$accepted" -eq "$count" ]; then
+            compile Root 900
+            python3 ../tools/target27_partition_audit_generic.py "$ns" GeneratedPartition/Root.lean kernel-reports/Root.log
+            echo "PASS NUMERICAL ROOT $ns" | tee partition-progress/root-pass.txt
+          fi
+          test -f partition-progress/root-pass.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target27-case108-stage2-${{ matrix.case }}
+          path: |
+            lean/GeneratedPartition/
+            lean/.lake/build/lib/lean/GeneratedPartition/
+            lean/kernel-reports/
+            lean/partition-progress/
+          include-hidden-files: true
+          retention-days: 30
