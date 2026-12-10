@@ -1,0 +1,79 @@
+name: Target35 order 13 local attachment pilot
+on:
+  push:
+    branches: [target35-kernel]
+    paths:
+      - '.github/workflows/target35-local-tree-thirteen-pilot.yml'
+      - 'tools/target35_next_level.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48596216303
+          github-token: ${{ github.token }}
+          name: target35-local-tree-twelve-final
+          path: previous
+      - name: Install pinned Lean and NetworkX
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          python3 -m pip install networkx==3.6.1
+      - name: Generate only order 13 and three actual sources
+        run: |
+          set -euo pipefail
+          python3 ../tools/target35_next_level.py --order 13
+          python3 ../tools/target35_local_tree_pilot.py --order 13
+          cp ../previous/GeneratedTrees/Level12.lean GeneratedTrees/
+          test "$(find GeneratedLocalTrees -name 'Source*.lean' | wc -l)" -eq 3
+      - name: Restore deductive prerequisites
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 8f9d9cff6bd728b17a24e163c9402775d9e6a365
+          lake exe cache get
+          lake build Erdos580.TreeWitness
+      - name: Verify 36 attachments and preserve every pilot module
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/{GeneratedTrees,Target35Kernel,GeneratedLocalTrees} local13-logs
+          cp ../previous/.lake/build/lib/lean/GeneratedTrees/Level12.olean .lake/build/lib/lean/GeneratedTrees/
+          cp ../previous/.lake/build/lib/lean/Target35Kernel/LocalTreeCoverage.olean .lake/build/lib/lean/Target35Kernel/
+          lake env lean --tstack=262144 -o .lake/build/lib/lean/GeneratedTrees/Level13.olean GeneratedTrees/Level13.lean
+          for src in GeneratedLocalTrees/Source*.lean; do
+            name=$(basename "$src" .lean)
+            timeout 420 lake env lean --tstack=262144 -o ".lake/build/lib/lean/GeneratedLocalTrees/$name.olean" "$src" 2>&1 | tee "local13-logs/$name.log"
+            python3 - "$src" "local13-logs/$name.log" <<'PY'
+          import re,sys,subprocess
+          from pathlib import Path
+          src,log=map(Path,sys.argv[1:])
+          names=re.findall(r"(?m)^#print axioms (\w+)$",src.read_text())
+          assert sum("_attach" in n for n in names)==12
+          assert sum(n.endswith("_covered") for n in names)==1
+          subprocess.run([sys.executable,"../tools/target35_axiom_audit.py",str(log)]+["Erdos580.GeneratedTrees."+n for n in names],check=True)
+          PY
+          done
+          echo "PASS: 36 actual attachments and three complete order-12 sources; universal order-13 coverage not yet proved"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target35-tree-thirteen-pilot
+          path: |
+            lean/GeneratedTrees/Level13.lean
+            lean/GeneratedLocalTrees/
+            lean/.lake/build/lib/lean/GeneratedTrees/Level13.olean
+            lean/.lake/build/lib/lean/GeneratedLocalTrees/
+            lean/local13-logs/
+          include-hidden-files: true
+          retention-days: 30
