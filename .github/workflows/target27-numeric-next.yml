@@ -1,0 +1,109 @@
+name: Target27 numeric replay continuation (23 certificates)
+on:
+  push:
+    branches: [target35-kernel]
+    paths:
+      - '.github/workflows/target27-numeric-next.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: target27-strict-kernel-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        core: [2,3,4,14]
+    defaults:
+      run:
+        shell: bash
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48456595887
+          github-token: ${{ github.token }}
+          name: target27-kernel-inputs
+          path: lean
+      - name: Verify exact generated inputs
+        run: sha256sum -c generated.sha256
+      - name: Install Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Get pinned dependencies
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 8f9d9cff6bd728b17a24e163c9402775d9e6a365
+          test "$(git -C .lake/packages/Erdos548 rev-parse HEAD)" = 4d1fc53e731c1bf68538543c47634ee761459ee9
+          lake exe cache get
+          lean --version
+      - name: Build only the certificate dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p kernel-reports .lake/build/lib/lean/Generated
+          lake build Erdos580.CycleRelabel 2>&1 | tee kernel-reports/prerequisites.log
+      - name: Check all six circumference cases of this core
+        run: |
+          set -euo pipefail
+          mkdir -p kernel-reports
+          core=${{ matrix.core }}
+          bad=0
+          for c in 8 9 10 11 12 13; do
+            if [ "$core" = 14 ] && [ "$c" = 8 ]; then continue; fi
+            name="Case_${core}_${c}"
+            log="kernel-reports/$name.log"
+            limit=900
+            if [ "$name" = Case_14_8 ]; then limit=3600; fi
+            rc=0
+            timeout "$limit" lake env lean -o ".lake/build/lib/lean/Generated/$name.olean" "Generated/$name.lean" > "$log" 2>&1 || rc=$?
+            if [ "$rc" -eq 0 ] && python3 ../tools/target27_kernel_audit.py "$name" "$log"; then
+              printf '%s\tPASS\t0\n' "$name" | tee -a kernel-reports/status.tsv
+            else
+              printf '%s\tFAIL\t%s\n' "$name" "$rc" | tee -a kernel-reports/status.tsv
+              head -n 50 "$log"
+              tail -n 30 "$log"
+              bad=$((bad+1))
+            fi
+          done
+          test "$bad" -eq 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target27-kernel-core-${{ matrix.core }}
+          path: |
+            lean/kernel-reports/
+            lean/.lake/build/lib/lean/Generated/*.olean
+          include-hidden-files: true
+          retention-days: 30
+  summary:
+    needs: check
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: target27-kernel-core-*
+          path: results
+      - name: Require exact coverage of the selected modules
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          cores = [2,3,4,14]
+          expected={f"Case_{i}_{c}" for i in cores for c in range(8,14)} - {"Case_14_8"}
+          rows=[line.split("\t") for p in Path("results").rglob("status.tsv") for line in p.read_text().splitlines()]
+          passed={r[0] for r in rows if r[1:]==["PASS","0"]}
+          print(f"Accepted {len(passed & expected)} / {len(expected)}")
+          print("Not accepted:", sorted(expected-passed))
+          assert len(rows)==len(expected) and passed==expected
+          PY

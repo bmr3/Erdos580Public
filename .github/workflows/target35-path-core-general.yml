@@ -1,0 +1,50 @@
+name: Target35 generic path core embedding
+on:
+  push:
+    branches: [target35-kernel]
+    paths:
+      - 'lean/Target35Kernel/PathCoreGeneral.lean'
+      - '.github/workflows/target35-path-core-general.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Restore Mathlib and build dependencies
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 8f9d9cff6bd728b17a24e163c9402775d9e6a365
+          lake exe cache get
+          lake build Erdos580.CoreExtension Erdos580.CoreCircumference Erdos580.LongPathFinish
+      - name: Verify generic path and cycle core embeddings
+        run: |
+          set -euo pipefail
+          lake env lean Target35Kernel/PathCoreGeneral.lean | tee path-core-general.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          s=Path("path-core-general.log").read_text()
+          names=["Erdos580.Target35Kernel."+n for n in ["path_core_embedding","cycle_core_embedding","path_core_certificate_sound","path_core_certificate_long_cycle","pathPilot_ok","pathPilot_contains"]]+["Erdos580.Screening.normalized_pathShape_contains"]
+          for n in names:
+              m=re.search(r"'Erdos580\.Target35Kernel\."+n+r"' (?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])",s,re.S)
+              assert m,n
+              assert {a.strip() for a in (m.group(1) or "").split(",") if a.strip()} <= {"propext","Classical.choice","Quot.sound"},n
+          print("PASS: seven generic path core and normalized path declarations")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target35-path-core-general
+          path: lean/path-core-general.log
