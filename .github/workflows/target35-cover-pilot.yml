@@ -1,0 +1,50 @@
+name: Target35 low reference cover pilot
+on:
+  push:
+    branches: [target35-kernel]
+    paths:
+      - 'tools/target35_13970_emit_lean.py'
+      - '.github/workflows/target35-cover-pilot.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean and NetworkX
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          python3 -m pip install networkx==3.6.1
+      - name: Generate explicit low-degree inputs
+        run: python3 tools/target35_13970_emit_lean.py --out lean/GeneratedCovers17
+      - name: Kernel verify the four pilot masks
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          export LEAN_PATH=.
+          lean -o Target35Kernel/Foundations.olean Target35Kernel/Foundations.lean > foundations-pilot.log
+          lean GeneratedCovers17/Cover0.lean | tee cover-pilot.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          s=Path("cover-pilot.log").read_text()
+          names=Path("GeneratedCovers17/expected.txt").read_text().splitlines()
+          assert len(names)==8
+          for name in names:
+              m=re.search(r"'Erdos580\.Target35Kernel\."+re.escape(name)+r"' (?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])",s,re.S)
+              assert m,name
+              assert {a.strip() for a in (m.group(1) or "").split(",") if a.strip()} <= {"propext","Classical.choice","Quot.sound"},name
+          print("PASS: four real low-degree reference masks; eight audited declarations")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target35-cover-pilot
+          path: |
+            lean/GeneratedCovers17/
+            lean/*pilot.log
