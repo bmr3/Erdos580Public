@@ -1538,4 +1538,134 @@ theorem real13970_reference16_host_exclusion {V : Type}
 #print axioms real13970_reference16_any_label
 #print axioms real13970_reference16_host_exclusion
 
+
+/-- A complement-search certificate. To avoid a forbidden subset W,
+at least one of its elements must be missing. Branch only on that
+element, rather than on all possible neighborhoods. -/
+def disjointMask {c : Nat} (W M : List (Fin c)) : Bool :=
+  W.all (fun a => decide (a ∉ M))
+
+def firstDisjoint {c : Nat} (M : List (Fin c)) :
+    List (List (Fin c)) → Option (List (Fin c))
+  | [] => none
+  | W :: Ws => if disjointMask W M then some W else firstDisjoint M Ws
+
+theorem firstDisjoint_sound {c : Nat} (M : List (Fin c))
+    (rules : List (List (Fin c))) (W : List (Fin c))
+    (h : firstDisjoint M rules = some W) :
+    W ∈ rules ∧ disjointMask W M = true := by
+  induction rules with
+  | nil => simp [firstDisjoint] at h
+  | cons X Xs ih =>
+    by_cases hx : disjointMask X M = true
+    · have he : X = W := by simpa [firstDisjoint, hx] using h
+      subst W
+      exact ⟨List.mem_cons.mpr (Or.inl rfl), hx⟩
+    · have hr : firstDisjoint M Xs = some W := by
+        simpa [firstDisjoint, hx] using h
+      have hh := ih hr
+      exact ⟨List.mem_cons.mpr (Or.inr hh.1), hh.2⟩
+
+def checkHitting {c : Nat} (rules : List (List (Fin c)))
+    (M : List (Fin c)) : Nat → Bool
+  | 0 => (firstDisjoint M rules).isSome
+  | fuel + 1 =>
+    match firstDisjoint M rules with
+    | none => false
+    | some W => W.all (fun a => checkHitting rules (a :: M) fuel)
+termination_by structural fuel => fuel
+
+theorem false_member_of_not_all {α : Type} (p : α → Bool) (W : List α)
+    (h : ¬ ∀ a ∈ W, p a = true) : ∃ a ∈ W, p a = false := by
+  apply Classical.byContradiction
+  intro hn
+  apply h
+  intro a ha
+  cases hp : p a
+  · exact False.elim (hn ⟨a, ha, hp⟩)
+  · exact hp
+
+theorem filter_complement_length {α : Type} (p : α → Bool) (xs : List α) :
+    (xs.filter p).length + (xs.filter (fun a => !(p a))).length = xs.length := by
+  induction xs with
+  | nil => simp
+  | cons a as ih =>
+    cases hp : p a <;> simp [List.filter_cons, hp] <;> omega
+
+theorem checkHitting_sound {c : Nat} (rules : List (List (Fin c)))
+    (p : Fin c → Bool) (M : List (Fin c)) (fuel : Nat)
+    (hcheck : checkHitting rules M fuel = true)
+    (hnodup : M.Nodup)
+    (hfalse : ∀ a ∈ M, p a = false)
+    (hcount : ((List.finRange c).filter (fun a => !(p a))).length ≤
+      M.length + fuel)
+    (havoid : ∀ W ∈ rules, ∃ a ∈ W, p a = false) : False := by
+  induction fuel generalizing M with
+  | zero =>
+    cases he : firstDisjoint M rules with
+    | none => simp [checkHitting, he] at hcheck
+    | some W =>
+      have hh := firstDisjoint_sound M rules W he
+      obtain ⟨a, ha, hp⟩ := havoid W hh.1
+      have hnot : a ∉ M := of_decide_eq_true (List.all_eq_true.mp hh.2 a ha)
+      have hn : (a :: M).Nodup := List.nodup_cons.mpr ⟨hnot, hnodup⟩
+      have hsub : (a :: M) ⊆ (List.finRange c).filter (fun b => !(p b)) := by
+        intro b hb
+        apply List.mem_filter.mpr
+        refine ⟨List.mem_finRange b, ?_⟩
+        rcases List.mem_cons.mp hb with h | h
+        · subst b
+          simp [hp]
+        · simp [hfalse b h]
+      have hb := distinct_subset_length (a :: M) _ hn hsub
+      simp only [List.length_cons] at hb
+      omega
+  | succ fuel ih =>
+    cases he : firstDisjoint M rules with
+    | none => simp [checkHitting, he] at hcheck
+    | some W =>
+      have hh := firstDisjoint_sound M rules W he
+      obtain ⟨a, ha, hp⟩ := havoid W hh.1
+      have hnot : a ∉ M := of_decide_eq_true (List.all_eq_true.mp hh.2 a ha)
+      have hstep : W.all (fun b => checkHitting rules (b :: M) fuel) = true := by
+        simpa [checkHitting, he] using hcheck
+      apply ih (a :: M) (List.all_eq_true.mp hstep a ha)
+        (List.nodup_cons.mpr ⟨hnot, hnodup⟩)
+      · intro b hb
+        rcases List.mem_cons.mp hb with h | h
+        · subst b
+          exact hp
+        · exact hfalse b h
+      · simp only [List.length_cons]
+        omega
+
+theorem checked_complement_bound {c : Nat} (rules : List (List (Fin c)))
+    (p : Fin c → Bool) (fuel : Nat)
+    (hcheck : checkHitting rules [] fuel = true)
+    (havoid : ∀ W ∈ rules, ¬ ∀ a ∈ W, p a = true) :
+    c < ((List.finRange c).filter p).length + fuel + 1 → False := by
+  intro hlarge
+  have he := filter_complement_length p (List.finRange c)
+  have hc : (List.finRange c).length = c := by simp
+  have hmiss : ((List.finRange c).filter (fun a => !(p a))).length ≤
+      ([] : List (Fin c)).length + fuel := by
+    simp only [List.length_nil, Nat.zero_add]
+    omega
+  exact checkHitting_sound rules p [] fuel hcheck (by simp)
+    (by simp) hmiss (fun W hW => false_member_of_not_all p W (havoid W hW))
+
+theorem complement_checker_positive :
+    checkHitting (c := 4) [[0,1],[2,3]] [] 1 = true := by decide +kernel
+
+theorem complement_checker_negative :
+    checkHitting (c := 4) [[0,1],[1,2]] [] 1 = false := by decide +kernel
+
+#print axioms firstDisjoint_sound
+#print axioms false_member_of_not_all
+#print axioms filter_complement_length
+#print axioms checkHitting_sound
+#print axioms checked_complement_bound
+#print axioms complement_checker_positive
+#print axioms complement_checker_negative
+
 end Erdos580.Target35Kernel
