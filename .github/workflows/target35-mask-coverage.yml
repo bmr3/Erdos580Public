@@ -1,0 +1,45 @@
+name: Target35 orbit coverage soundness
+on:
+  push:
+    branches: [target35-kernel]
+    paths:
+      - 'lean/Target35Kernel/MaskCoverage.lean'
+      - '.github/workflows/target35-mask-coverage.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Verify orbit coverage semantics
+        run: |
+          set -euo pipefail
+          export LEAN_PATH=.
+          lean -o Target35Kernel/Foundations.olean Target35Kernel/Foundations.lean > foundations-mask.log
+          lean Target35Kernel/MaskCoverage.lean | tee mask-coverage.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          s=Path("mask-coverage.log").read_text()
+          names=["goodRef_of_checked_cover","reflect17_involutive","dihedral17_inverse","dihedral17_checked","relabel_count_le17","goodRef_of_orbit","orbit_row_sound17","orbit_rows_sound17","all_low_refs_of_blocks17","orbit_row_reject_bad_index","orbit_row_accept_identity"]
+          for name in names:
+              m=re.search(r"'Erdos580\.Target35Kernel\."+re.escape(name)+r"' (?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])",s,re.S)
+              assert m,name
+              assert {a.strip() for a in (m.group(1) or "").split(",") if a.strip()} <= {"propext","Classical.choice","Quot.sound"},name
+          print("PASS: eleven orbit coverage declarations")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target35-mask-coverage
+          path: lean/*mask*.log
