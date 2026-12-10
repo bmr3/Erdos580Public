@@ -1,0 +1,50 @@
+name: Target35 short circumference and block bounds
+on:
+  push:
+    branches: [target35-kernel]
+    paths:
+      - 'lean/Target35Kernel/BlockBudget.lean'
+      - '.github/workflows/target35-block-budget.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Restore Mathlib and build dependencies
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 8f9d9cff6bd728b17a24e163c9402775d9e6a365
+          lake exe cache get
+          lake build Erdos580.BlockArithmetic Erdos580.CircumferenceWoodall
+      - name: Verify block potentials and graph circumference bounds
+        run: |
+          set -euo pipefail
+          lake env lean Target35Kernel/BlockBudget.lean | tee block-budget.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          s=Path("block-budget.log").read_text()
+          names=[f"blockBudgetRow{c}_ok" for c in range(4,18)]+["blockBudget17_checked","block_budget_list_sound","block_budget17_sound","high_circumference_edge_bound","high17_short_regions"]
+          for n in names:
+              m=re.search(r"'Erdos580\.Target35Kernel\."+n+r"' (?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])",s,re.S)
+              assert m,n
+              assert {a.strip() for a in (m.group(1) or "").split(",") if a.strip()} <= {"propext","Classical.choice","Quot.sound"},n
+          print("PASS: 19 block budget and short circumference declarations")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target35-block-budget
+          path: lean/block-budget.log
