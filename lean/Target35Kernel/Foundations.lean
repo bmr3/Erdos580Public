@@ -930,4 +930,171 @@ theorem real13970_generic_forbidden {V : Type}
 #print axioms real13970_reject_constant_decode
 #print axioms real13970_generic_forbidden
 
+
+/-- A finite certificate for an injective edge-preserving relabeling. -/
+def checkCycleMap {c : Nat} (H : Fin c → Fin c → Bool)
+    (p : Fin c → Fin c) : Bool :=
+  (List.finRange c).all fun a => (List.finRange c).all fun b =>
+    decide (p a = p b → a = b) &&
+    decide (H a b = true → H (p a) (p b) = true)
+
+theorem checkCycleMap_sound {c : Nat} (H : Fin c → Fin c → Bool)
+    (p : Fin c → Fin c) (h : checkCycleMap H p = true) :
+    (∀ a b, p a = p b → a = b) ∧
+    (∀ a b, H a b = true → H (p a) (p b) = true) := by
+  have hh (a b : Fin c) :=
+    List.all_eq_true.mp (List.all_eq_true.mp h a (List.mem_finRange a))
+      b (List.mem_finRange b)
+  constructor
+  · intro a b he
+    exact (of_decide_eq_true (andTrueParts _ _ (hh a b)).1) he
+  · intro a b he
+    exact (of_decide_eq_true (andTrueParts _ _ (hh a b)).2) he
+
+def rotate17 (s a : Fin 17) : Fin 17 :=
+  ⟨(a.val + s.val) % 17, Nat.mod_lt _ (by decide)⟩
+
+def reflect17 (a : Fin 17) : Fin 17 :=
+  ⟨16 - a.val, by omega⟩
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+theorem rotate17_checked (s : Fin 17) :
+    checkCycleMap cycle17 (rotate17 s) = true := by
+  have h : (List.finRange 17).all
+      (fun j => checkCycleMap cycle17 (rotate17 j)) = true := by
+    decide +kernel
+  exact List.all_eq_true.mp h s (List.mem_finRange s)
+
+theorem reflect17_checked : checkCycleMap cycle17 reflect17 = true := by
+  decide +kernel
+
+theorem checkedCycleMap_comp {c : Nat} (H : Fin c → Fin c → Bool)
+    (p q : Fin c → Fin c) (hp : checkCycleMap H p = true)
+    (hq : checkCycleMap H q = true) :
+    checkCycleMap H (fun a => p (q a)) = true := by
+  have hp' := checkCycleMap_sound H p hp
+  have hq' := checkCycleMap_sound H q hq
+  apply List.all_eq_true.mpr
+  intro a _
+  apply List.all_eq_true.mpr
+  intro b _
+  have hi : p (q a) = p (q b) → a = b :=
+    fun he => hq'.1 a b (hp'.1 _ _ he)
+  have he : H a b = true → H (p (q a)) (p (q b)) = true :=
+    fun he => hp'.2 _ _ (hq'.2 _ _ he)
+  simp [hi, he]
+
+/-- Transport the concrete forbidden rule through any checked cycle map.
+Neighbor lists are available uniformly at every high vertex, so the
+transport also changes the parents' neighbor lists, not only the masks. -/
+theorem real13970_transported_forbidden {V : Type}
+    (p : Fin 17 → Fin 17) (hp : checkCycleMap cycle17 p = true)
+    (G : V → V → Prop) (lab : Fin 17 → V) (s t : V)
+    (N : Fin 17 → List V)
+    (hG : ∀ x y, G x y → G y x)
+    (hL : ∀ a b, lab a = lab b → a = b)
+    (hC : ∀ a b, cycle17 a b = true → G (lab a) (lab b))
+    (hst : s ≠ t) (hs : ∀ a, lab a ≠ s) (ht : ∀ a, lab a ≠ t)
+    (hdeg : ∀ a, (N a).Nodup ∧ 17 ≤ (N a).length)
+    (hN : ∀ a v, v ∈ N a → G (lab a) v)
+    (hfree : ¬ ∃ g : Fin 17 → V, (∀ a b, g a = g b → a = b) ∧
+      (∀ a b, real13970Original a b = true → G (g a) (g b))) :
+    ¬ ((∀ a ∈ ([0,4,1,2] : List (Fin 17)).map p, G s (lab a)) ∧
+       (∀ b ∈ ([15,3] : List (Fin 17)).map p, G t (lab b))) := by
+  intro h
+  have hh := checkCycleMap_sound cycle17 p hp
+  apply real13970_generic_forbidden G (fun a => lab (p a)) s t
+    (fun i => N (p (real13970Map (real13970ParentIndex i))))
+    hG (fun a b he => hh.1 a b (hL _ _ he))
+    (fun a b he => hC _ _ (hh.2 a b he)) hst
+    (fun a => hs (p a)) (fun a => ht (p a))
+    (fun i => hdeg _) (fun i v hv => hN _ v hv) hfree
+  constructor
+  · intro a ha
+    exact h.1 (p a) (List.mem_map.mpr ⟨a, ha, rfl⟩)
+  · intro a ha
+    exact h.2 (p a) (List.mem_map.mpr ⟨a, ha, rfl⟩)
+
+-- An independent branch of the argument: exhaustive finite mask lists.
+def maskSubsets {α : Type} : List α → List (List α)
+  | [] => [[]]
+  | a :: as => maskSubsets as ++ (maskSubsets as).map (List.cons a)
+
+theorem filter_mem_maskSubsets {α : Type} (p : α → Bool) (xs : List α) :
+    xs.filter p ∈ maskSubsets xs := by
+  induction xs with
+  | nil => simp [maskSubsets]
+  | cons a as ih =>
+    cases h : p a
+    · simp only [List.filter_cons, h, Bool.false_eq_true, if_false, maskSubsets]
+      exact List.mem_append.mpr (Or.inl ih)
+    · simp only [List.filter_cons, h, if_true, maskSubsets]
+      exact List.mem_append.mpr (Or.inr (List.mem_map.mpr ⟨as.filter p, ih, rfl⟩))
+
+def maskSubset {c : Nat} (A B : List (Fin c)) : Bool :=
+  A.all (fun a => decide (a ∈ B))
+
+theorem maskSubset_sound {c : Nat} (A B : List (Fin c))
+    (h : maskSubset A B = true) : ∀ a ∈ A, a ∈ B := by
+  simpa [maskSubset, List.all_eq_true] using h
+
+def pairBlocked {c : Nat} (rules : List (List (Fin c) × List (Fin c)))
+    (A B : List (Fin c)) : Bool :=
+  rules.any (fun p => maskSubset p.1 A && maskSubset p.2 B)
+
+theorem pairBlocked_sound {c : Nat}
+    (rules : List (List (Fin c) × List (Fin c))) (A B : List (Fin c))
+    (h : pairBlocked rules A B = true) :
+    ∃ p ∈ rules, (∀ a ∈ p.1, a ∈ A) ∧ (∀ b ∈ p.2, b ∈ B) := by
+  obtain ⟨p, hp, hb⟩ := List.any_eq_true.mp h
+  exact ⟨p, hp, maskSubset_sound _ _ (andTrueParts _ _ hb).1,
+    maskSubset_sound _ _ (andTrueParts _ _ hb).2⟩
+
+/-- All neighborhoods of a maximum-degree reference must either have
+degree at most D, exceed the reference degree d, or be forbidden. -/
+def checkReferenceBound {c : Nat}
+    (rules : List (List (Fin c) × List (Fin c)))
+    (A : List (Fin c)) (D : Nat) : Bool :=
+  (maskSubsets (List.finRange c)).all fun B =>
+    decide (B.length ≤ D) || decide (A.length < B.length) || pairBlocked rules A B
+
+theorem checked_reference_bound {c : Nat}
+    (rules : List (List (Fin c) × List (Fin c))) (A : List (Fin c))
+    (D : Nat) (p : Fin c → Bool)
+    (hcheck : checkReferenceBound rules A D = true)
+    (hmax : ((List.finRange c).filter p).length ≤ A.length)
+    (havoid : ∀ q ∈ rules, ¬ ((∀ a ∈ q.1, a ∈ A) ∧
+      (∀ b ∈ q.2, b ∈ (List.finRange c).filter p))) :
+    ((List.finRange c).filter p).length ≤ D := by
+  let B := (List.finRange c).filter p
+  have hh := List.all_eq_true.mp hcheck B (filter_mem_maskSubsets p (List.finRange c))
+  by_contra hnot
+  have h1 : decide (B.length ≤ D) = false := decide_eq_false hnot
+  have h2 : decide (A.length < B.length) = false := decide_eq_false (by omega)
+  have hb : pairBlocked rules A B = true := by
+    simpa [h1, h2] using hh
+  obtain ⟨q, hq, hA, hB⟩ := pairBlocked_sound rules A B hb
+  exact havoid q hq ⟨hA, hB⟩
+
+theorem small_reference_positive :
+    checkReferenceBound (c := 2) [([0], [0]), ([0], [1])] [0] 0 = true := by
+  decide +kernel
+
+theorem small_reference_negative :
+    checkReferenceBound (c := 2) [([0], [0])] [0] 0 = false := by
+  decide +kernel
+
+#print axioms checkCycleMap_sound
+#print axioms rotate17_checked
+#print axioms reflect17_checked
+#print axioms checkedCycleMap_comp
+#print axioms real13970_transported_forbidden
+#print axioms filter_mem_maskSubsets
+#print axioms maskSubset_sound
+#print axioms pairBlocked_sound
+#print axioms checked_reference_bound
+#print axioms small_reference_positive
+#print axioms small_reference_negative
+
 end Erdos580.Target35Kernel
