@@ -31,12 +31,12 @@ jobs:
           import re
           from pathlib import Path
           s=Path("mask-coverage.log").read_text()
-          names=["goodRef_of_checked_cover","reflect17_involutive","dihedral17_inverse","dihedral17_checked","relabel_count_le17","goodRef_of_orbit","orbit_row_sound17","orbit_rows_sound17","all_low_refs_of_blocks17","orbit_row_reject_bad_index","orbit_row_accept_identity"]
+          names=["goodRef_of_checked_cover","reflect17_involutive","dihedral17_inverse","dihedral17_checked","relabel_count_le17","goodRef_of_orbit","orbit_row_sound17","orbit_rows_sound17","all_low_refs_of_blocks17","orbit_row_reject_bad_index","orbit_row_accept_identity","real13970_all_reference_exclusion"]
           for name in names:
               m=re.search(r"'Erdos580\.Target35Kernel\."+re.escape(name)+r"' (?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])",s,re.S)
               assert m,name
               assert {a.strip() for a in (m.group(1) or "").split(",") if a.strip()} <= {"propext","Classical.choice","Quot.sound"},name
-          print("PASS: eleven orbit coverage declarations")
+          print("PASS: twelve orbit and density coverage declarations")
           PY
       - uses: actions/upload-artifact@v4
         if: always()

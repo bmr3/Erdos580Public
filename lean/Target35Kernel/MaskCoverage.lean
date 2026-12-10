@@ -107,7 +107,7 @@ def checkOrbitRow17 (reps : Array (List (Fin 17))) (A : List (Fin 17))
     | some R => checkOrbitRef17 A R row.2.1 row.2.2
 
 theorem orbit_row_sound17 (reps : Array (List (Fin 17))) (A : List (Fin 17))
-    (row : OrbitRow17) (hrep : ∀ i R, reps[i]? = some R → GoodRef17 R)
+    (row : OrbitRow17) (hrep : ∀ (i : Nat) (R : List (Fin 17)), reps[i]? = some R → GoodRef17 R)
     (h : checkOrbitRow17 reps A row = true) (hl : 8 ≤ A.length)
     (hu : A.length ≤ 11) : GoodRef17 A := by
   have hlow : ¬ A.length < 8 := by omega
@@ -128,7 +128,7 @@ def checkOrbitRows17 (reps : Array (List (Fin 17))) :
 
 theorem orbit_rows_sound17 (reps : Array (List (Fin 17)))
     (masks : List (List (Fin 17))) (rows : List OrbitRow17)
-    (hrep : ∀ i R, reps[i]? = some R → GoodRef17 R)
+    (hrep : ∀ (i : Nat) (R : List (Fin 17)), reps[i]? = some R → GoodRef17 R)
     (h : checkOrbitRows17 reps masks rows = true) :
     ∀ A ∈ masks, 8 ≤ A.length → A.length ≤ 11 → GoodRef17 A := by
   induction masks generalizing rows with
@@ -149,7 +149,7 @@ through the Cartesian product of two explicitly exhaustive sublists. -/
 theorem all_low_refs_of_blocks17 (reps : Array (List (Fin 17)))
     (left right : List (Fin 17))
     (hsplit : left ++ right = List.finRange 17)
-    (hrep : ∀ i R, reps[i]? = some R → GoodRef17 R)
+    (hrep : ∀ (i : Nat) (R : List (Fin 17)), reps[i]? = some R → GoodRef17 R)
     (hblocks : ∀ P ∈ maskSubsets left, ∃ rows,
       checkOrbitRows17 reps ((maskSubsets right).map (fun Q => P ++ Q)) rows = true) :
     ∀ p : Fin 17 → Bool, 8 ≤ ((List.finRange 17).filter p).length →
@@ -185,5 +185,54 @@ theorem orbit_row_accept_identity :
 #print axioms all_low_refs_of_blocks17
 #print axioms orbit_row_reject_bad_index
 #print axioms orbit_row_accept_identity
+
+
+/-- The entire Hamiltonian density range follows from the universal low
+reference bounds. There are no unaccounted maximum-degree cases. -/
+theorem real13970_all_reference_exclusion {V : Type}
+    (hlow : ∀ p : Fin 17 → Bool, 8 ≤ ((List.finRange 17).filter p).length →
+      ((List.finRange 17).filter p).length ≤ 11 →
+      GoodRef17 ((List.finRange 17).filter p))
+    (H : HamiltonHost17 V) (s : V) (ts : List V)
+    (p : Fin 17 → Bool) (q : V → Fin 17 → Bool) (m : Nat)
+    (hm : m ≤ 84)
+    (hs : ∀ a, H.lab a ≠ s)
+    (hst : ∀ t ∈ ts, s ≠ t) (ht : ∀ t ∈ ts, ∀ a, H.lab a ≠ t)
+    (hp : ∀ a, p a = true → H.adj s (H.lab a))
+    (hq : ∀ t ∈ ts, ∀ a, q t a = true → H.adj t (H.lab a))
+    (hmax : ∀ t ∈ ts, ((List.finRange 17).filter (q t)).length ≤
+      ((List.finRange 17).filter p).length)
+    (hlen : ts.length = 16)
+    (htotal : 2*m + ((List.finRange 17).filter p).length +
+      (ts.map (fun t => ((List.finRange 17).filter (q t)).length)).sum = 289) :
+    False := by
+  let A := (List.finRange 17).filter p
+  let ds := ts.map (fun t => ((List.finRange 17).filter (q t)).length)
+  by_cases hh : 12 ≤ A.length
+  · exact real13970_reference12_density_exclusion H s ts p q m hm hs hst ht
+      hh hp hq hlen htotal
+  have hu : A.length ≤ 11 := by omega
+  have hl : ds.length = 16 := by simpa [ds] using hlen
+  have hmax' : ∀ x ∈ ds, x ≤ A.length := by
+    intro x hx
+    obtain ⟨t, hmem, he⟩ := List.mem_map.mp hx
+    rw [← he]
+    exact hmax t hmem
+  have hsum := sum_le_length_mul ds A.length hmax'
+  rw [hl] at hsum
+  change 2*m + A.length + ds.sum = 289 at htotal
+  have hd : 8 ≤ A.length := by omega
+  have hgood : GoodRef17 A := hlow p hd hu
+  have hb : ∀ x ∈ ds, x ≤ 15-A.length := by
+    intro x hx
+    obtain ⟨t, hmem, he⟩ := List.mem_map.mp hx
+    have hbound := hgood H s t (q t) (hst t hmem) hs (ht t hmem)
+      (fun a ha => hp a (List.mem_filter.mp ha).2) (hq t hmem)
+    omega
+  have hsum' := sum_le_length_mul ds (15-A.length) hb
+  rw [hl] at hsum'
+  omega
+
+#print axioms real13970_all_reference_exclusion
 
 end Erdos580.Target35Kernel
