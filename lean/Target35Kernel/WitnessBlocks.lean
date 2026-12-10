@@ -31,4 +31,14 @@ theorem numericSets_toList_append (a b : List (List Nat)) :
 #print axioms checkRows_append
 #print axioms numericSets_toList_append
 
+/-- Literal row tables can be joined without rechecking any witness. -/
+theorem checkRows_numeric_append (core : List (Nat × Nat)) (c : Nat)
+    (fixed : Finset Nat) (a b r s : List (List Nat))
+    (ha : checkRows core c fixed (numericSets a).toList r = true)
+    (hb : checkRows core c fixed (numericSets b).toList s = true) :
+    checkRows core c fixed (numericSets (a ++ b)).toList (r ++ s) = true := by
+  rw [numericSets_toList_append]
+  exact checkRows_append core c fixed _ _ r s ha hb
+
+#print axioms checkRows_numeric_append
 end Erdos580.Target35Kernel

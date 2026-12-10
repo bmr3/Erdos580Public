@@ -1,0 +1,283 @@
+name: Target27 complete Case 7 8 graph witnesses and final conclusions
+on:
+  push:
+    branches: [target35-kernel]
+    paths:
+      - '.github/workflows/target27-witness-full7.yml'
+      - 'tools/target27_witness_full7.py'
+      - 'tools/target27_finalize_witness7.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    defaults:
+      run:
+        shell: bash
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48456595887
+          github-token: ${{ github.token }}
+          name: target27-kernel-inputs
+          path: lean
+      - name: Verify exact generated inputs and generate local witness blocks
+        run: |
+          set -euo pipefail
+          sha256sum -c generated.sha256
+          python3 ../tools/target27_witness_full7.py
+      - name: Install Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Get pinned dependencies
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 8f9d9cff6bd728b17a24e163c9402775d9e6a365
+          test "$(git -C .lake/packages/Erdos548 rev-parse HEAD)" = 4d1fc53e731c1bf68538543c47634ee761459ee9
+          lake exe cache get
+          lean --version
+      - name: Build only the certificate dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p kernel-reports .lake/build/lib/lean/Generated
+          lake build Erdos580.CycleRelabel 2>&1 | tee kernel-reports/prerequisites.log
+      - name: Verify append rules and actual first middle and last blocks
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/{Target35Kernel,GeneratedWitness7} witness-logs
+          compile() {
+            local module="$1"
+            local log="witness-logs/${module//\//_}.log"
+            timeout 360 lake env lean --tstack=262144 -o ".lake/build/lib/lean/$module.olean" "$module.lean" 2>&1 | tee "$log"
+          }
+          compile Target35Kernel/WitnessBlocks
+          python3 ../tools/target35_axiom_audit.py witness-logs/Target35Kernel_WitnessBlocks.log Erdos580.Target35Kernel.checkRows_append Erdos580.Target35Kernel.numericSets_toList_append Erdos580.Target35Kernel.checkRows_numeric_append
+          compile GeneratedWitness7/Base
+          checked() {
+            local i="$1" name="Part$1"
+            compile "GeneratedWitness7/$name"
+            python3 ../tools/target35_axiom_audit.py "witness-logs/GeneratedWitness7_$name.log" "Case_7_8.witness_part$i"
+            cp ".lake/build/lib/lean/GeneratedWitness7/$name.olean" "witness-results/$name.olean"
+            cp "witness-logs/GeneratedWitness7_$name.log" "witness-results/$name.log"
+            sha256sum "GeneratedWitness7/$name.lean" > "witness-results/$name.sha256"
+          }
+          mkdir -p witness-results
+          while read -r i; do checked "$i"; done < GeneratedWitness7/pilot.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target27-witness7-pilot
+          path: lean/witness-results/
+          retention-days: 30
+  check:
+    needs: pilot
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    defaults:
+      run:
+        shell: bash
+        working-directory: lean
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48456595887
+          github-token: ${{ github.token }}
+          name: target27-kernel-inputs
+          path: lean
+      - name: Verify exact generated inputs and generate local witness blocks
+        run: |
+          set -euo pipefail
+          sha256sum -c generated.sha256
+          python3 ../tools/target27_witness_full7.py
+      - name: Install Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Get pinned dependencies
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 8f9d9cff6bd728b17a24e163c9402775d9e6a365
+          test "$(git -C .lake/packages/Erdos548 rev-parse HEAD)" = 4d1fc53e731c1bf68538543c47634ee761459ee9
+          lake exe cache get
+          lean --version
+      - name: Build only the certificate dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p kernel-reports .lake/build/lib/lean/Generated
+          lake build Erdos580.CycleRelabel 2>&1 | tee kernel-reports/prerequisites.log
+      - name: Verify every remaining witness assigned to this shard
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/{Target35Kernel,GeneratedWitness7} witness-logs
+          compile() {
+            local module="$1"
+            local log="witness-logs/${module//\//_}.log"
+            timeout 360 lake env lean --tstack=262144 -o ".lake/build/lib/lean/$module.olean" "$module.lean" 2>&1 | tee "$log"
+          }
+          compile Target35Kernel/WitnessBlocks
+          python3 ../tools/target35_axiom_audit.py witness-logs/Target35Kernel_WitnessBlocks.log Erdos580.Target35Kernel.checkRows_append Erdos580.Target35Kernel.numericSets_toList_append Erdos580.Target35Kernel.checkRows_numeric_append
+          compile GeneratedWitness7/Base
+          checked() {
+            local i="$1" name="Part$1"
+            compile "GeneratedWitness7/$name"
+            python3 ../tools/target35_axiom_audit.py "witness-logs/GeneratedWitness7_$name.log" "Case_7_8.witness_part$i"
+            cp ".lake/build/lib/lean/GeneratedWitness7/$name.olean" "witness-results/$name.olean"
+            cp "witness-logs/GeneratedWitness7_$name.log" "witness-results/$name.log"
+            sha256sum "GeneratedWitness7/$name.lean" > "witness-results/$name.sha256"
+          }
+          mkdir -p witness-results
+          count=$(cat GeneratedWitness7/count.txt)
+          for ((i=${{ matrix.shard }}; i<count; i+=4)); do
+            if grep -qx "$i" GeneratedWitness7/pilot.txt; then continue; fi
+            checked "$i"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target27-witness7-shard-${{ matrix.shard }}
+          path: lean/witness-results/
+          retention-days: 30
+  assemble:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    defaults:
+      run:
+        shell: bash
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48456595887
+          github-token: ${{ github.token }}
+          name: target27-kernel-inputs
+          path: lean
+      - name: Verify exact generated inputs and generate local witness blocks
+        run: |
+          set -euo pipefail
+          sha256sum -c generated.sha256
+          python3 ../tools/target27_witness_full7.py
+      - name: Install Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Get pinned dependencies
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 8f9d9cff6bd728b17a24e163c9402775d9e6a365
+          test "$(git -C .lake/packages/Erdos548 rev-parse HEAD)" = 4d1fc53e731c1bf68538543c47634ee761459ee9
+          lake exe cache get
+          lean --version
+      - name: Build only the certificate dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p kernel-reports .lake/build/lib/lean/Generated
+          lake build Erdos580.CycleRelabel 2>&1 | tee kernel-reports/prerequisites.log
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: target27-witness7-*
+          merge-multiple: true
+          path: lean/witness-results
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48483102423
+          github-token: ${{ github.token }}
+          name: target27-partition-pilot
+          path: lean
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48486747915
+          github-token: ${{ github.token }}
+          pattern: target27-partition-shard-*
+          merge-multiple: true
+          path: lean/partition-results
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48593060729
+          github-token: ${{ github.token }}
+          name: target27-case-7-8-root
+          path: root7
+      - name: Restore exact audited numerical refutation without recompilation
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/Target35Kernel
+          lake env lean -o .lake/build/lib/lean/Target35Kernel/FragmentedRefutation.olean Target35Kernel/FragmentedRefutation.lean
+          lake env lean -o .lake/build/lib/lean/Target35Kernel/LocalRefutation.olean Target35Kernel/LocalRefutation.lean
+          for i in $(seq 0 105); do
+            case "$i" in 21|72|90) continue;; esac
+            name="Block$i"
+            sha256sum -c "partition-results/$name.sha256"
+            python3 ../tools/target27_partition_audit.py "GeneratedPartition/$name.lean" "partition-results/$name.log"
+            cp "partition-results/$name.olean" ".lake/build/lib/lean/GeneratedPartition/$name.olean"
+          done
+          test "$(find .lake/build/lib/lean/GeneratedPartition -name 'Block*.olean' | wc -l)" -eq 106
+          python3 ../tools/target27_split_final.py
+          cmp GeneratedPartition/Root.lean ../root7/GeneratedPartition/Root.lean
+          cp ../root7/.lake/build/lib/lean/GeneratedPartition/Root.olean .lake/build/lib/lean/GeneratedPartition/
+          cp ../root7/kernel-reports/Root.log kernel-reports/
+      - name: Assemble all witnesses and prove original graph conclusions
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/{Target35Kernel,GeneratedWitness7} witness-logs
+          compile() {
+            local module="$1"
+            local log="witness-logs/${module//\//_}.log"
+            timeout 360 lake env lean --tstack=262144 -o ".lake/build/lib/lean/$module.olean" "$module.lean" 2>&1 | tee "$log"
+          }
+          compile Target35Kernel/WitnessBlocks
+          python3 ../tools/target35_axiom_audit.py witness-logs/Target35Kernel_WitnessBlocks.log Erdos580.Target35Kernel.checkRows_append Erdos580.Target35Kernel.numericSets_toList_append Erdos580.Target35Kernel.checkRows_numeric_append
+          compile GeneratedWitness7/Base
+          checked() {
+            local i="$1" name="Part$1"
+            compile "GeneratedWitness7/$name"
+            python3 ../tools/target35_axiom_audit.py "witness-logs/GeneratedWitness7_$name.log" "Case_7_8.witness_part$i"
+            cp ".lake/build/lib/lean/GeneratedWitness7/$name.olean" "witness-results/$name.olean"
+            cp "witness-logs/GeneratedWitness7_$name.log" "witness-results/$name.log"
+            sha256sum "GeneratedWitness7/$name.lean" > "witness-results/$name.sha256"
+          }
+          mkdir -p witness-results
+          count=$(cat GeneratedWitness7/count.txt)
+          for ((i=0; i<count; i++)); do
+            name="Part$i"
+            sha256sum -c "witness-results/$name.sha256"
+            python3 ../tools/target35_axiom_audit.py "witness-results/$name.log" "Case_7_8.witness_part$i"
+            cp "witness-results/$name.olean" ".lake/build/lib/lean/GeneratedWitness7/$name.olean"
+          done
+          timeout 1200 lake env lean --tstack=262144 -o .lake/build/lib/lean/GeneratedWitness7/All.olean GeneratedWitness7/All.lean 2>&1 | tee witness-logs/All.log
+          python3 ../tools/target35_axiom_audit.py witness-logs/All.log Case_7_8.witness_checked
+          python3 ../tools/target27_finalize_witness7.py
+          timeout 1200 lake env lean --tstack=262144 -o .lake/build/lib/lean/Generated/Case_7_8.olean GeneratedPartition/Final.lean 2>&1 | tee kernel-reports/Final.log
+          cat kernel-reports/Data.log kernel-reports/Final.log > kernel-reports/complete-case.log
+          python3 ../tools/target27_kernel_audit.py Case_7_8 kernel-reports/complete-case.log
+          echo "PASS: complete Case_7_8, all original graph conclusions and eleven reports"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target27-complete-case-7-8
+          path: |
+            lean/GeneratedWitness7/
+            lean/GeneratedPartition/
+            lean/.lake/build/lib/lean/GeneratedWitness7/
+            lean/.lake/build/lib/lean/GeneratedPartition/
+            lean/.lake/build/lib/lean/Generated/Case_7_8.olean
+            lean/.lake/build/lib/lean/Target35Kernel/
+            lean/kernel-reports/
+            lean/witness-logs/
+          include-hidden-files: true
+          retention-days: 30
