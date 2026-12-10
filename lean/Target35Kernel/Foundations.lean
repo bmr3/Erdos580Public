@@ -1415,4 +1415,127 @@ theorem real13970_reference16_density (m : Nat) (ds : List Nat)
 #print axioms real13970_reference16_bound
 #print axioms real13970_reference16_density
 
+
+def unrotate17 (s a : Fin 17) : Fin 17 :=
+  ⟨(a.val + 17 - s.val) % 17, Nat.mod_lt _ (by decide)⟩
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 2000000 in
+theorem rotate17_inverse (s a : Fin 17) :
+    rotate17 s (unrotate17 s a) = a := by
+  have h : (List.finRange 17).all (fun x =>
+    (List.finRange 17).all (fun y =>
+      decide (rotate17 x (unrotate17 x y) = y))) = true := by
+    decide +kernel
+  exact of_decide_eq_true (List.all_eq_true.mp
+    (List.all_eq_true.mp h s (List.mem_finRange s)) a (List.mem_finRange a))
+
+theorem rotate17_zero (s : Fin 17) : rotate17 s 0 = s := by
+  apply Fin.ext
+  change (0 + s.val) % 17 = s.val
+  simp [Nat.mod_eq_of_lt s.isLt]
+
+theorem filter_nodup_plain {α : Type} (p : α → Bool) (xs : List α)
+    (h : xs.Nodup) : (xs.filter p).Nodup := by
+  induction xs with
+  | nil => simp
+  | cons a as ih =>
+    have hparts : a ∉ as ∧ as.Nodup := by simpa using h
+    cases he : p a
+    · simpa [List.filter_cons, he] using ih hparts.2
+    · have ht := ih hparts.2
+      have ha : a ∉ as.filter p := by
+        intro hm
+        exact hparts.1 (List.mem_filter.mp hm).1
+      simpa [List.filter_cons, he] using
+        (show (a :: as.filter p).Nodup from List.nodup_cons.mpr ⟨ha, ht⟩)
+
+theorem rotate17_count_le (s : Fin 17) (q : Fin 17 → Bool) :
+    ((List.finRange 17).filter q).length ≤
+      ((List.finRange 17).filter (fun a => q (rotate17 s a))).length := by
+  let xs := (List.finRange 17).filter q
+  let ys := (List.finRange 17).filter (fun a => q (rotate17 s a))
+  have hn : xs.Nodup := filter_nodup_plain q (List.finRange 17) (by decide +kernel)
+  have hsub : xs ⊆ ys.map (rotate17 s) := by
+    intro a ha
+    have hq := (List.mem_filter.mp ha).2
+    refine List.mem_map.mpr ⟨unrotate17 s a, ?_, rotate17_inverse s a⟩
+    apply List.mem_filter.mpr
+    refine ⟨List.mem_finRange _, ?_⟩
+    change q (rotate17 s (unrotate17 s a)) = true
+    rw [rotate17_inverse]
+    exact hq
+  have hh := distinct_subset_length xs (ys.map (rotate17 s)) hn hsub
+  simpa [xs, ys] using hh
+
+/-- The degree-sixteen exclusion is independent of the cycle labeling. -/
+theorem real13970_reference16_any_label {V : Type}
+    (G : V → V → Prop) (lab : Fin 17 → V) (s t : V)
+    (missing : Fin 17) (N : Fin 17 → List V) (q : Fin 17 → Bool)
+    (hG : ∀ x y, G x y → G y x)
+    (hL : ∀ a b, lab a = lab b → a = b)
+    (hC : ∀ a b, cycle17 a b = true → G (lab a) (lab b))
+    (hst : s ≠ t) (hs : ∀ a, lab a ≠ s) (ht : ∀ a, lab a ≠ t)
+    (hdeg : ∀ a, (N a).Nodup ∧ 17 ≤ (N a).length)
+    (hN : ∀ a v, v ∈ N a → G (lab a) v)
+    (hS : ∀ a : Fin 17, a ≠ missing → G s (lab a))
+    (hq : ∀ a, q a = true → G t (lab a))
+    (hfree : ¬ ∃ g : Fin 17 → V, (∀ a b, g a = g b → a = b) ∧
+      (∀ a b, real13970Original a b = true → G (g a) (g b))) :
+    ((List.finRange 17).filter q).length ≤ 9 := by
+  let p := rotate17 missing
+  have hp := checkCycleMap_sound cycle17 p (rotate17_checked missing)
+  have hS' : ∀ a : Fin 17, a ≠ 0 → G s (lab (p a)) := by
+    intro a ha
+    apply hS
+    intro he
+    have he' : p a = p 0 := he.trans (rotate17_zero missing).symm
+    exact ha (hp.1 _ _ he')
+  have hh := real13970_reference16_bound G (fun a => lab (p a)) s t
+    (fun a => N (p a)) (fun a => q (p a)) hG
+    (fun a b he => hp.1 a b (hL _ _ he))
+    (fun a b he => hC _ _ (hp.2 _ _ he)) hst
+    (fun a => hs (p a)) (fun a => ht (p a))
+    (fun a => hdeg (p a)) (fun a v hv => hN (p a) v hv)
+    hS' (fun a ha => hq (p a) ha) hfree
+  exact Nat.le_trans (rotate17_count_le missing q) hh
+
+/-- Assemble the two density subcases on an arbitrary host with a
+Hamiltonian high side. The actual cut-degree identity is explicit. -/
+theorem real13970_reference16_host_exclusion {V : Type}
+    (G : V → V → Prop) (lab : Fin 17 → V) (s : V)
+    (missing : Fin 17) (N : Fin 17 → List V)
+    (ts : List V) (q : V → Fin 17 → Bool) (m : Nat)
+    (hm : m = 63 ∨ m = 64)
+    (hG : ∀ x y, G x y → G y x)
+    (hL : ∀ a b, lab a = lab b → a = b)
+    (hC : ∀ a b, cycle17 a b = true → G (lab a) (lab b))
+    (hs : ∀ a, lab a ≠ s)
+    (hst : ∀ t ∈ ts, s ≠ t) (ht : ∀ t ∈ ts, ∀ a, lab a ≠ t)
+    (hdeg : ∀ a, (N a).Nodup ∧ 17 ≤ (N a).length)
+    (hN : ∀ a v, v ∈ N a → G (lab a) v)
+    (hS : ∀ a : Fin 17, a ≠ missing → G s (lab a))
+    (hq : ∀ t ∈ ts, ∀ a, q t a = true → G t (lab a))
+    (hlen : ts.length = 16)
+    (htotal : 2*m + 16 +
+      (ts.map (fun t => ((List.finRange 17).filter (q t)).length)).sum = 289)
+    (hfree : ¬ ∃ g : Fin 17 → V, (∀ a b, g a = g b → a = b) ∧
+      (∀ a b, real13970Original a b = true → G (g a) (g b))) : False := by
+  let ds := ts.map (fun t => ((List.finRange 17).filter (q t)).length)
+  have hl : ds.length = 16 := by simpa [ds] using hlen
+  have hb : ∀ x ∈ ds, x ≤ 9 := by
+    intro x hx
+    obtain ⟨t, hmem, he⟩ := List.mem_map.mp hx
+    rw [← he]
+    exact real13970_reference16_any_label G lab s t missing N (q t)
+      hG hL hC (hst t hmem) hs (ht t hmem) hdeg hN hS (hq t hmem) hfree
+  exact real13970_reference16_density m ds hm hl hb htotal
+
+#print axioms rotate17_inverse
+#print axioms rotate17_zero
+#print axioms filter_nodup_plain
+#print axioms rotate17_count_le
+#print axioms real13970_reference16_any_label
+#print axioms real13970_reference16_host_exclusion
+
 end Erdos580.Target35Kernel
