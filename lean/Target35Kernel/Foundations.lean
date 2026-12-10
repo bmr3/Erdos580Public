@@ -339,4 +339,56 @@ theorem real13970_reject_collision :
 #print axioms real13970_reject_missing_leaf
 #print axioms real13970_reject_collision
 
+
+/-- A vertex with at least k distinct neighbors has a fresh neighbor
+whenever fewer than k vertices have already been used. -/
+theorem fresh_neighbor {V : Type} (N used : List V) (k : Nat)
+    (hn : N.Nodup) (hd : k ≤ N.length) (hu : used.length < k) :
+    ∃ v, v ∈ N ∧ v ∉ used := by
+  classical
+  by_cases h : ∃ v, v ∈ N ∧ v ∉ used
+  · exact h
+  · have hsub : N ⊆ used := by
+      intro v hv
+      by_cases hmem : v ∈ used
+      · exact hmem
+      · exact False.elim (h ⟨v, hv, hmem⟩)
+    have hlen := hn.length_le_of_subset hsub
+    omega
+
+/-- An ordered sequence of leaf assignments. Each chosen vertex
+belongs to its parent's neighborhood and differs from all vertices
+already used, including all previous choices. -/
+inductive FreshChoices {V : Type} : List V → List (List V) → List V → Prop
+  | nil (used : List V) : FreshChoices used [] []
+  | cons {used N : List V} {Ns : List (List V)} {v : V} {vs : List V}
+      (hN : v ∈ N) (hfresh : v ∉ used)
+      (hrest : FreshChoices (v :: used) Ns vs) :
+      FreshChoices used (N :: Ns) (v :: vs)
+
+theorem greedy_leaf_choices {V : Type} (k : Nat) (used : List V)
+    (Ns : List (List V))
+    (hsize : used.length + Ns.length ≤ k)
+    (hdeg : ∀ N ∈ Ns, N.Nodup ∧ k ≤ N.length) :
+    ∃ vs, FreshChoices used Ns vs := by
+  induction Ns generalizing used with
+  | nil => exact ⟨[], FreshChoices.nil used⟩
+  | cons N Ns ih =>
+    have hN := hdeg N (by simp)
+    have hu : used.length < k := by
+      simp only [List.length_cons] at hsize
+      omega
+    obtain ⟨v, hv, hf⟩ := fresh_neighbor N used k hN.1 hN.2 hu
+    have ht : (v :: used).length + Ns.length ≤ k := by
+      simp only [List.length_cons] at hsize ⊢
+      omega
+    have hrest : ∀ M ∈ Ns, M.Nodup ∧ k ≤ M.length := by
+      intro M hM
+      exact hdeg M (by simp [hM])
+    obtain ⟨vs, hvs⟩ := ih (v :: used) ht hrest
+    exact ⟨v :: vs, FreshChoices.cons hv hf hvs⟩
+
+#print axioms fresh_neighbor
+#print axioms greedy_leaf_choices
+
 end Erdos580.Target35Kernel
