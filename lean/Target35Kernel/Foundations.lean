@@ -677,4 +677,144 @@ theorem real13970_full_embedding {V : Type}
 #print axioms real13970_decode_labels
 #print axioms real13970_full_embedding
 
+
+/-- Finite enumeration of the placed vertices, including the two exterior images. -/
+def placedVertices (n : Nat) : List (Sum Bool (Fin n)) :=
+  [.inl false, .inl true] ++ (List.finRange n).map Sum.inr
+
+theorem placedVertices_cover {n : Nat} (a : Sum Bool (Fin n)) :
+    a ∈ placedVertices n := by
+  cases a with
+  | inl b => cases b <;> simp [placedVertices]
+  | inr a => exact List.mem_append.mpr (Or.inr
+      (List.mem_map.mpr ⟨a, List.mem_finRange a, rfl⟩))
+
+/-- Full-layout checks: each remaining leaf attaches only to its certified
+high-vertex parent, and no two remaining leaves are adjacent. -/
+def checkLeafParents {r n : Nat}
+    (T : Sum (Fin r) (Sum Bool (Fin n)) → Sum (Fin r) (Sum Bool (Fin n)) → Bool)
+    (parent : Fin r → Fin n) : Bool :=
+  (List.finRange r).all fun i => (placedVertices n).all fun a =>
+    decide (T (.inl i) (.inr a) = true → a = Sum.inr (parent i))
+
+def checkLeafIndependent {r n : Nat}
+    (T : Sum (Fin r) (Sum Bool (Fin n)) → Sum (Fin r) (Sum Bool (Fin n)) → Bool) : Bool :=
+  (List.finRange r).all fun i => (List.finRange r).all fun j =>
+    decide (T (.inl i) (.inl j) = false)
+
+theorem checkLeafParents_sound {r n : Nat}
+    (T : Sum (Fin r) (Sum Bool (Fin n)) → Sum (Fin r) (Sum Bool (Fin n)) → Bool)
+    (parent : Fin r → Fin n) (h : checkLeafParents T parent = true) :
+    ∀ i a, T (.inl i) (.inr a) = true → a = Sum.inr (parent i) := by
+  intro i a he
+  exact (of_decide_eq_true (List.all_eq_true.mp
+    (List.all_eq_true.mp h i (List.mem_finRange i)) a
+    (placedVertices_cover a))) he
+
+theorem checkLeafIndependent_sound {r n : Nat}
+    (T : Sum (Fin r) (Sum Bool (Fin n)) → Sum (Fin r) (Sum Bool (Fin n)) → Bool)
+    (h : checkLeafIndependent T = true) :
+    ∀ i j, ¬ T (.inl i) (.inl j) = true := by
+  intro i j he
+  have hf : T (.inl i) (.inl j) = false :=
+    of_decide_eq_true (List.all_eq_true.mp
+      (List.all_eq_true.mp h i (List.mem_finRange i)) j (List.mem_finRange j))
+  rw [hf] at he
+  contradiction
+
+def coreOf {r n : Nat}
+    (T : Sum (Fin r) (Sum Bool (Fin n)) → Sum (Fin r) (Sum Bool (Fin n)) → Bool)
+    (a b : Sum Bool (Fin n)) : Bool := T (.inr a) (.inr b)
+
+/-- A single soundness theorem for arbitrary marked-core data, not just
+the first archived map. The core is a restriction of the full target,
+so the certificate cannot silently discard an edge of the placed pattern. -/
+theorem checked_full_embedding {r n c k : Nat} {V : Type}
+    (T : Sum (Fin r) (Sum Bool (Fin n)) → Sum (Fin r) (Sum Bool (Fin n)) → Bool)
+    (H : Fin c → Fin c → Bool) (f : Fin n → Fin c)
+    (parent : Fin r → Fin n) (A B : List (Fin c))
+    (G : V → V → Prop) (lab : Fin c → V) (s t : V)
+    (N : Fin r → List V)
+    (hP : checkPlaced (coreOf T) H f = true)
+    (hI : checkOmitted (coreOf T) = true)
+    (hA : checkRequirements (coreOf T) f false A = true)
+    (hB : checkRequirements (coreOf T) f true B = true)
+    (hparent : checkLeafParents T parent = true)
+    (hno : checkLeafIndependent T = true)
+    (hsize : (placedVertices n).length + r ≤ k)
+    (hT : ∀ x y, T x y = true → T y x = true)
+    (hG : ∀ x y, G x y → G y x)
+    (hL : ∀ a b, lab a = lab b → a = b)
+    (hH : ∀ a b, H a b = true → G (lab a) (lab b))
+    (hst : s ≠ t) (hs : ∀ a, lab a ≠ s) (ht : ∀ a, lab a ≠ t)
+    (hS : ∀ a ∈ A, G s (lab a)) (hU : ∀ a ∈ B, G t (lab a))
+    (hdeg : ∀ i, (N i).Nodup ∧ k ≤ (N i).length)
+    (hN : ∀ i v, v ∈ N i → G (lab (f (parent i))) v) :
+    ∃ g : Sum (Fin r) (Sum Bool (Fin n)) → V,
+      (∀ x y, g x = g y → x = y) ∧
+      (∀ x y, T x y = true → G (g x) (g y)) := by
+  let p := fun a => lab (f a)
+  have hp := checkPlaced_sound (coreOf T) H f hP
+  have hpi := stitch_injective p s t
+    (fun a b he => hp.1 a b (hL _ _ he)) hst
+    (fun a => hs (f a)) (fun a => ht (f a))
+  have hsym : ∀ a b, coreOf T a b = true → coreOf T b a = true := by
+    intro a b he
+    exact hT _ _ he
+  have hreqA : Included (required (fun a b => coreOf T a b = true) p false) (G s) := by
+    intro w hw
+    obtain ⟨a, ha, rfl⟩ := hw
+    exact hS _ (checkRequirements_sound _ _ _ _ hA a ha)
+  have hreqB : Included (required (fun a b => coreOf T a b = true) p true) (G t) := by
+    intro w hw
+    obtain ⟨a, ha, rfl⟩ := hw
+    exact hU _ (checkRequirements_sound _ _ _ _ hB a ha)
+  have hpa := stitch_adj (fun a b => coreOf T a b = true) G p s t
+    hsym hG (checkOmitted_sound _ hI)
+    (fun a b he => hH _ _ (hp.2 a b he)) hreqA hreqB
+  exact extend_leaf_embedding
+    (fun a b => T a b = true) G (stitch p s t) (fun i => Sum.inr (parent i))
+    (placedVertices n) N placedVertices_cover hsize hpi hpa hT hG
+    (checkLeafParents_sound T parent hparent) (checkLeafIndependent_sound T hno)
+    hdeg hN
+
+/-- Transfer the full-layout embedding to the original target labels.
+No assertion that a partial pattern is absent is required. -/
+theorem transport_full_embedding {r n : Nat} {W V : Type}
+    (T : Sum (Fin r) (Sum Bool (Fin n)) → Sum (Fin r) (Sum Bool (Fin n)) → Bool)
+    (E : W → W → Prop) (G : V → V → Prop)
+    (decode : W → Sum (Fin r) (Sum Bool (Fin n)))
+    (hi : ∀ a b, decode a = decode b → a = b)
+    (he : ∀ a b, E a b → T (decode a) (decode b) = true)
+    (h : ∃ g : Sum (Fin r) (Sum Bool (Fin n)) → V,
+      (∀ x y, g x = g y → x = y) ∧
+      (∀ x y, T x y = true → G (g x) (g y))) :
+    ∃ g : W → V, (∀ a b, g a = g b → a = b) ∧
+      (∀ a b, E a b → G (g a) (g b)) := by
+  obtain ⟨g, hgi, hge⟩ := h
+  exact ⟨fun a => g (decode a), fun a b e => hi a b (hgi _ _ e),
+    fun a b e => hge _ _ (he a b e)⟩
+
+/-- Regression: the archived full tree passes the generic layout checker. -/
+theorem real13970_generic_layout :
+    checkLeafParents real13970FullT real13970ParentIndex = true ∧
+    checkLeafIndependent real13970FullT = true ∧
+    checkPlaced (coreOf real13970FullT) cycle17 real13970Map = true ∧
+    checkOmitted (coreOf real13970FullT) = true ∧
+    checkRequirements (coreOf real13970FullT) real13970Map false [0,4,1,2] = true ∧
+    checkRequirements (coreOf real13970FullT) real13970Map true [15,3] = true := by
+  decide +kernel
+
+theorem real13970_reject_wrong_parent :
+    checkLeafParents real13970FullT (fun _ => (0 : Fin 11)) = false := by
+  decide +kernel
+
+#print axioms placedVertices_cover
+#print axioms checkLeafParents_sound
+#print axioms checkLeafIndependent_sound
+#print axioms checked_full_embedding
+#print axioms transport_full_embedding
+#print axioms real13970_generic_layout
+#print axioms real13970_reject_wrong_parent
+
 end Erdos580.Target35Kernel
