@@ -2167,12 +2167,12 @@ theorem filtered_flatten_bound {c : Nat} (q : Fin c → Bool)
 incompatibility suffice, even if distinct groups overlap. -/
 theorem clique_cover_bound {c : Nat} (q : Fin c → Bool)
     (gs : List (List (Fin c)))
+    (hf : (List.finRange c).Nodup)
     (hc : ∀ a : Fin c, a ∈ gs.flatten)
     (hn : ∀ g ∈ gs, g.Nodup)
     (hp : ∀ g ∈ gs, ∀ a ∈ g, ∀ b ∈ g, a ≠ b →
       ¬ (q a = true ∧ q b = true)) :
     ((List.finRange c).filter q).length ≤ gs.length := by
-  have hf : (List.finRange c).Nodup := List.nodup_finRange
   have hsub : (List.finRange c).filter q ⊆ gs.flatten.filter q := by
     intro a ha
     exact List.mem_filter.mpr ⟨hc a,(List.mem_filter.mp ha).2⟩
@@ -2233,7 +2233,7 @@ theorem checked_cover17_sound {V : Type} (H : HamiltonHost17 V) (s t : V)
     ((List.finRange 17).filter q).length ≤ groups.length := by
   have hh := andTrueParts _ _ hcheck
   have hh' := andTrueParts _ _ hh.2
-  apply clique_cover_bound q groups
+  apply clique_cover_bound q groups (by decide +kernel)
   · intro a
     exact of_decide_eq_true (List.all_eq_true.mp hh.1 a (List.mem_finRange a))
   · intro g hg

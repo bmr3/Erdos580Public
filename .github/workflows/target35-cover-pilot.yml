@@ -4,6 +4,7 @@ on:
     branches: [target35-kernel]
     paths:
       - 'tools/target35_13970_emit_lean.py'
+      - 'lean/Target35Kernel/Foundations.lean'
       - '.github/workflows/target35-cover-pilot.yml'
   workflow_dispatch:
 permissions:
