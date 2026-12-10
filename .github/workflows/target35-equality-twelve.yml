@@ -1,0 +1,155 @@
+name: Target35 order 12 equality blocks in parallel
+on:
+  push:
+    branches: [target35-kernel]
+    paths:
+      - '.github/workflows/target35-equality-twelve.yml'
+      - 'tools/target35_block_equality_twelve.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard: [0,1,2,3]
+    defaults:
+      run:
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean and NetworkX
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          python3 -m pip install networkx==3.6.1
+      - name: Generate exact finite witnesses through order twelve
+        run: |
+          python3 ../tools/target35_strict_tree_base.py --max-order 12
+          python3 ../tools/target35_block_equality_twelve.py
+      - name: Build deductive prerequisites
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 8f9d9cff6bd728b17a24e163c9402775d9e6a365
+          lake exe cache get
+          lake build Erdos580.TreeWitness Erdos580.EqualityAssembly Erdos580.ExactDensity
+      - name: Check assigned equality blocks
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/GeneratedEquality .lake/build/lib/lean/Target35Kernel equality-block-logs
+          compile() {
+            local module="$1"
+            local log="equality-block-logs/${module//\//_}.log"
+            echo "Checking $module"
+            timeout 300 lake env lean --tstack=262144 -o ".lake/build/lib/lean/$module.olean" "$module.lean" 2>&1 | tee "$log"
+          }
+          compile Target35Kernel/EqualityBlocks
+          compile GeneratedEquality/Order12Data
+          for ((i=${{ matrix.shard }}; i<69; i+=4)); do
+            compile "GeneratedEquality/Order12Block$i"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target35-equality-twelve-shard-${{ matrix.shard }}
+          path: |
+            lean/GeneratedEquality/Order12*.lean
+            lean/equality-block-logs/
+            lean/.lake/build/lib/lean/GeneratedEquality/Order12Block*.olean
+          include-hidden-files: true
+          retention-days: 30
+  assemble:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: target35-equality-twelve-shard-*
+          path: shards
+      - name: Install pinned Lean and NetworkX
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          python3 -m pip install networkx==3.6.1
+      - name: Generate exact finite witnesses through order twelve
+        run: |
+          python3 ../tools/target35_strict_tree_base.py --max-order 12
+          python3 ../tools/target35_block_equality_twelve.py
+      - name: Build deductive prerequisites
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 8f9d9cff6bd728b17a24e163c9402775d9e6a365
+          lake exe cache get
+          lake build Erdos580.TreeWitness Erdos580.EqualityAssembly Erdos580.ExactDensity
+      - name: Verify exact shard coverage and assemble order 12 table
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/GeneratedEquality .lake/build/lib/lean/Target35Kernel equality-block-logs
+          compile() {
+            local module="$1"
+            local log="equality-block-logs/${module//\//_}.log"
+            echo "Checking $module"
+            timeout 300 lake env lean --tstack=262144 -o ".lake/build/lib/lean/$module.olean" "$module.lean" 2>&1 | tee "$log"
+          }
+          compile Target35Kernel/EqualityBlocks
+          compile GeneratedEquality/Order12Data
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil,re
+          shards=Path("../shards")
+          dest=Path(".lake/build/lib/lean/GeneratedEquality")
+          allowed={"propext","Classical.choice","Quot.sound"}
+          def audit(log,n):
+              m=re.search(r"'"+re.escape(n)+r"' (?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])",log,re.S)
+              assert m,n
+              assert {a.strip() for a in (m.group(1) or "").split(",") if a.strip()} <= allowed,n
+          for name in ("Order12Data.lean","Order12.lean"):
+              sources=list(shards.rglob(name))
+              assert len(sources)==4 and all(p.read_bytes()==Path("GeneratedEquality",name).read_bytes() for p in sources),name
+          for i in range(69):
+              stem=f"Order12Block{i}"
+              files=list(shards.rglob(stem+".olean"))
+              assert len(files)==1,(stem,files)
+              src=list(shards.rglob(stem+".lean"))
+              assert len(src)==4 and all(p.read_bytes()==Path("GeneratedEquality",stem+".lean").read_bytes() for p in src),stem
+              logs=list(shards.rglob("GeneratedEquality_"+stem+".log"))
+              assert len(logs)==1,stem
+              audit(logs[0].read_text(),f"Erdos580.GeneratedEquality.equality12_block{i}")
+              shutil.copyfile(files[0],dest/(stem+".olean"))
+          print("PASS: 69 distinct blocks with exact source and allowed axioms")
+          PY
+          compile GeneratedEquality/Order12
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          s=Path("equality-block-logs/GeneratedEquality_Order12.log").read_text()
+          m=re.search(r"'Erdos580\.GeneratedEquality\.equality_layouts12' (?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])",s,re.S)
+          assert m
+          assert {a.strip() for a in (m.group(1) or "").split(",") if a.strip()} <= {"propext","Classical.choice","Quot.sound"}
+          print("PASS: 551 layouts, full order-12 LayoutTableOK")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target35-equality-twelve-final
+          path: |
+            lean/GeneratedEquality/Order12*.lean
+            lean/.lake/build/lib/lean/GeneratedEquality/Order12*.olean
+            lean/.lake/build/lib/lean/Target35Kernel/EqualityBlocks.olean
+            lean/equality-block-logs/
+          include-hidden-files: true
+          retention-days: 30
