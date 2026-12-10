@@ -1,0 +1,54 @@
+name: Target35 Kopylov long cycle saturation
+on:
+  push:
+    branches: [target35-kernel]
+    paths:
+      - 'lean/Target35Kernel/KopylovSaturation.lean'
+      - '.github/workflows/target35-kopylov-saturation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Restore Mathlib and build dependencies
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 8f9d9cff6bd728b17a24e163c9402775d9e6a365
+          lake exe cache get
+          lake build Erdos580.EdgeCounts Erdos580.BlockArithmetic Erdos580.CircumferenceWoodall
+      - name: Verify actual graph deletion sequence and finite endpoint bound
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/Target35Kernel
+          lake env lean -o .lake/build/lib/lean/Target35Kernel/KopylovPeeling.olean Target35Kernel/KopylovPeeling.lean
+          lake env lean -o .lake/build/lib/lean/Target35Kernel/KopylovCore.olean Target35Kernel/KopylovCore.lean
+          lake env lean -o .lake/build/lib/lean/Target35Kernel/KopylovCrossPath.olean Target35Kernel/KopylovCrossPath.lean 2>&1 | tee kopylov-saturation.log
+          lake env lean -o .lake/build/lib/lean/Target35Kernel/KopylovSaturation.olean Target35Kernel/KopylovSaturation.lean 2>&1 | tee -a kopylov-saturation.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          s=Path("kopylov-saturation.log").read_text()
+          names=["le_addMissingEdge","pathSequence_mono_graph","circumference_mono_graph","rotated_missing_closure","long_path_of_added_cycle","exists_long_nonedge_supergraph"]
+          for n in names:
+              m=re.search(r"'Erdos580\.Target35Kernel\."+n+r"' (?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])",s,re.S)
+              assert m,n
+              assert {a.strip() for a in (m.group(1) or "").split(",") if a.strip()} <= {"propext","Classical.choice","Quot.sound"},n
+          print("PASS: six saturation declarations; 2-connectivity endpoint lemma remains separate")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target35-kopylov-saturation
+          path: lean/kopylov-saturation.log
