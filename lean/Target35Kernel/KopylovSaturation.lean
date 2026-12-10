@@ -70,7 +70,7 @@ theorem long_path_of_added_cycle (G : SimpleGraph V) (h : Nat) (hh : 3 ≤ h)
     refine ⟨z,⟨hz.1.1,?_⟩,?_⟩
     · intro i j hij
       exact hn i j (Or.inl hij)
-    · exact hn ⟨t-1,by omega⟩ ⟨0,ht⟩ (Or.inr ⟨by omega,rfl⟩)
+    · exact hn ⟨t-1,by omega⟩ ⟨0,ht⟩ (Or.inr ⟨by change t-1+1=t; omega,rfl⟩)
   obtain ⟨i,j,hij,hbad⟩ := hbad
   have hab := cycle_adjacency _ ht z hz i j hij
   change G.Adj (z i) (z j) ∨
@@ -148,6 +148,7 @@ theorem exists_long_nonedge_supergraph (G : SimpleGraph V) (h : Nat) (hh : 3 ≤
     (fun K : SimpleGraph V => K.Adj) (by
       intro A B he
       ext a b
+      change A.Adj = B.Adj at he
       rw [he])
   obtain ⟨H,hGH,hmax⟩ := Finite.exists_le_maximal
     (p := fun K : SimpleGraph V => CircumferenceLE K (h-1)) hf

@@ -1,0 +1,55 @@
+name: Target35 Kopylov core upper bound
+on:
+  push:
+    branches: [target35-kernel]
+    paths:
+      - 'lean/Target35Kernel/KopylovCoreUpper.lean'
+      - '.github/workflows/target35-kopylov-core-upper.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Restore Mathlib and build dependencies
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 8f9d9cff6bd728b17a24e163c9402775d9e6a365
+          lake exe cache get
+          lake build Erdos580.EdgeCounts Erdos580.BlockArithmetic Erdos580.CircumferenceWoodall
+      - name: Verify actual graph deletion sequence and finite endpoint bound
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/Target35Kernel
+          lake env lean -o .lake/build/lib/lean/Target35Kernel/KopylovPeeling.olean Target35Kernel/KopylovPeeling.lean
+          lake env lean -o .lake/build/lib/lean/Target35Kernel/KopylovCore.olean Target35Kernel/KopylovCore.lean
+          lake env lean -o .lake/build/lib/lean/Target35Kernel/KopylovCrossPath.olean Target35Kernel/KopylovCrossPath.lean 2>&1 | tee kopylov-core-upper.log
+          lake env lean -o .lake/build/lib/lean/Target35Kernel/KopylovSecondPeel.olean Target35Kernel/KopylovSecondPeel.lean
+          lake env lean -o .lake/build/lib/lean/Target35Kernel/KopylovCoreUpper.olean Target35Kernel/KopylovCoreUpper.lean 2>&1 | tee -a kopylov-core-upper.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          s=Path("kopylov-core-upper.log").read_text()
+          names=["clique_card_lt_circumference_threshold","nonempty_core_card_upper","saturated_block_bound"]
+          for n in names:
+              m=re.search(r"'Erdos580\.Target35Kernel\."+n+r"' (?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])",s,re.S)
+              assert m,n
+              assert {a.strip() for a in (m.group(1) or "").split(",") if a.strip()} <= {"propext","Classical.choice","Quot.sound"},n
+          print("PASS: three core upper bound declarations; saturation and endpoint-degree premises remain explicit")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target35-kopylov-core-upper
+          path: lean/kopylov-core-upper.log
