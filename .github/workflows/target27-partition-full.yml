@@ -1,0 +1,192 @@
+name: Target27 complete Case 7 8 partition
+on:
+  push:
+    branches: [target35-kernel]
+    paths:
+      - '.github/workflows/target27-partition-full.yml'
+      - 'tools/target27_partition_audit.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: target27-partition-full-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: lean
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard: [0,1,2,3,4,5,6,7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48456595887
+          github-token: ${{ github.token }}
+          name: target27-kernel-inputs
+          path: lean
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48483102423
+          github-token: ${{ github.token }}
+          name: target27-partition-pilot
+          path: lean
+      - name: Verify original certificate and pilot inputs
+        run: |
+          set -euo pipefail
+          sha256sum -c generated.sha256
+          test "$(find GeneratedPartition -name 'Block*.lean' | wc -l)" -eq 106
+          test "$(cat GeneratedPartition/pilot.txt | sort -n | xargs)" = "21 72 90"
+          test -f .lake/build/lib/lean/GeneratedPartition/Membership.olean
+          python3 ../tools/target27_partition_audit.py GeneratedPartition/Membership.lean kernel-reports/Membership.log
+          for i in 21 72 90; do
+            test -f ".lake/build/lib/lean/GeneratedPartition/Block$i.olean"
+            python3 ../tools/target27_partition_audit.py "GeneratedPartition/Block$i.lean" "kernel-reports/Block$i.log"
+          done
+      - name: Install Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Get pinned dependencies
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 8f9d9cff6bd728b17a24e163c9402775d9e6a365
+          test "$(git -C .lake/packages/Erdos548 rev-parse HEAD)" = 4d1fc53e731c1bf68538543c47634ee761459ee9
+          lake exe cache get
+          lean --version
+      - name: Build only the certificate dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p kernel-reports .lake/build/lib/lean/Generated
+          lake build Erdos580.CycleRelabel 2>&1 | tee kernel-reports/prerequisites.log
+      - name: Compile semantic fragment rules and generate the real pilot
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/Target35Kernel
+          lake env lean -o .lake/build/lib/lean/Target35Kernel/FragmentedRefutation.olean Target35Kernel/FragmentedRefutation.lean | tee kernel-reports/fragment-rules.log
+          lake env lean -o .lake/build/lib/lean/Target35Kernel/LocalRefutation.olean Target35Kernel/LocalRefutation.lean | tee kernel-reports/local-rules.log
+          # The successful pilot already produced the exact partition inputs.
+      - name: Check remaining assigned subtrees
+        run: |
+          set -euo pipefail
+          mkdir -p partition-results
+          bad=0
+          for ((i=${{ matrix.shard }}; i<106; i+=8)); do
+            case "$i" in 21|72|90) continue;; esac
+            name="Block$i"
+            log="partition-results/$name.log"
+            if timeout 300 lake env lean --tstack=262144 -o "partition-results/$name.olean" "GeneratedPartition/$name.lean" > "$log" 2>&1 && python3 ../tools/target27_partition_audit.py "GeneratedPartition/$name.lean" "$log"; then
+              sha256sum "GeneratedPartition/$name.lean" > "partition-results/$name.sha256"
+            else
+              echo "FAIL $name"
+              rm -f "partition-results/$name.olean"
+              tail -n 25 "$log"
+              bad=$((bad+1))
+            fi
+          done
+          test "$bad" -eq 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target27-partition-shard-${{ matrix.shard }}
+          path: lean/partition-results/
+          retention-days: 30
+  assemble:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48456595887
+          github-token: ${{ github.token }}
+          name: target27-kernel-inputs
+          path: lean
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48483102423
+          github-token: ${{ github.token }}
+          name: target27-partition-pilot
+          path: lean
+      - name: Verify original certificate and pilot inputs
+        run: |
+          set -euo pipefail
+          sha256sum -c generated.sha256
+          test "$(find GeneratedPartition -name 'Block*.lean' | wc -l)" -eq 106
+          test "$(cat GeneratedPartition/pilot.txt | sort -n | xargs)" = "21 72 90"
+          test -f .lake/build/lib/lean/GeneratedPartition/Membership.olean
+          python3 ../tools/target27_partition_audit.py GeneratedPartition/Membership.lean kernel-reports/Membership.log
+          for i in 21 72 90; do
+            test -f ".lake/build/lib/lean/GeneratedPartition/Block$i.olean"
+            python3 ../tools/target27_partition_audit.py "GeneratedPartition/Block$i.lean" "kernel-reports/Block$i.log"
+          done
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: target27-partition-shard-*
+          merge-multiple: true
+          path: lean/partition-results
+      - name: Install Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Get pinned dependencies
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 8f9d9cff6bd728b17a24e163c9402775d9e6a365
+          test "$(git -C .lake/packages/Erdos548 rev-parse HEAD)" = 4d1fc53e731c1bf68538543c47634ee761459ee9
+          lake exe cache get
+          lean --version
+      - name: Build only the certificate dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p kernel-reports .lake/build/lib/lean/Generated
+          lake build Erdos580.CycleRelabel 2>&1 | tee kernel-reports/prerequisites.log
+      - name: Compile semantic fragment rules and generate the real pilot
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/Target35Kernel
+          lake env lean -o .lake/build/lib/lean/Target35Kernel/FragmentedRefutation.olean Target35Kernel/FragmentedRefutation.lean | tee kernel-reports/fragment-rules.log
+          lake env lean -o .lake/build/lib/lean/Target35Kernel/LocalRefutation.olean Target35Kernel/LocalRefutation.lean | tee kernel-reports/local-rules.log
+          # The successful pilot already produced the exact partition inputs.
+      - name: Assemble all subtree conclusions and verify original graph claims
+        run: |
+          set -euo pipefail
+          for i in $(seq 0 105); do
+            case "$i" in 21|72|90) continue;; esac
+            name="Block$i"
+            sha256sum -c "partition-results/$name.sha256"
+            python3 ../tools/target27_partition_audit.py "GeneratedPartition/$name.lean" "partition-results/$name.log"
+            cp "partition-results/$name.olean" ".lake/build/lib/lean/GeneratedPartition/$name.olean"
+          done
+          test "$(find .lake/build/lib/lean/GeneratedPartition -name 'Block*.olean' | wc -l)" -eq 106
+          timeout 1800 lake env lean --tstack=262144 -o .lake/build/lib/lean/GeneratedPartition/Final.olean GeneratedPartition/Final.lean | tee kernel-reports/Final.log
+          python3 ../tools/target27_partition_audit.py GeneratedPartition/Final.lean kernel-reports/Final.log
+          # Data and Final are audited in their original namespace.
+          cat kernel-reports/Data.log kernel-reports/Final.log > kernel-reports/complete-case.log
+          python3 ../tools/target27_kernel_audit.py Case_7_8 kernel-reports/complete-case.log
+          echo "PASS: Case_7_8, all 106 subtrees and original graph conclusions"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target27-partition-case-7-8-final
+          path: |
+            lean/kernel-reports/
+            lean/GeneratedPartition/
+            lean/.lake/build/lib/lean/GeneratedPartition/
+          include-hidden-files: true
+          retention-days: 30
