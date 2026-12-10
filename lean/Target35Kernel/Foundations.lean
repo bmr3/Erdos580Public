@@ -1583,7 +1583,7 @@ theorem false_member_of_not_all {α : Type} (p : α → Bool) (W : List α)
   intro a ha
   cases hp : p a
   · exact False.elim (hn ⟨a, ha, hp⟩)
-  · exact hp
+  · rfl
 
 theorem filter_complement_length {α : Type} (p : α → Bool) (xs : List α) :
     (xs.filter p).length + (xs.filter (fun a => !(p a))).length = xs.length := by
@@ -1667,5 +1667,138 @@ theorem complement_checker_negative :
 #print axioms checked_complement_bound
 #print axioms complement_checker_positive
 #print axioms complement_checker_negative
+
+
+/-- A fully labeled target layout; the static checker checks original
+edges and decoding before the host-dependent witness is used. -/
+structure Layout17 (r n : Nat) where
+  label : Sum (Fin r) (Sum Bool (Fin n)) → Nat
+  parent : Fin r → Fin n
+
+def layoutAdj {r n : Nat} (L : Layout17 r n)
+    (a b : Sum (Fin r) (Sum Bool (Fin n))) : Bool :=
+  decide ((L.label a, L.label b) ∈ real13970Edges ∨
+          (L.label b, L.label a) ∈ real13970Edges)
+
+def layoutDecode {r n : Nat} (L : Layout17 r n) (a : Fin 17) :
+    Sum (Fin r) (Sum Bool (Fin n)) :=
+  let xs : List (Sum (Fin r) (Sum Bool (Fin n))) :=
+    (List.finRange r).map Sum.inl ++ (placedVertices n).map Sum.inr
+  (xs.find? (fun v => decide (L.label v = a.val))).getD (.inr (.inl false))
+
+def LayoutOK {r n : Nat} (L : Layout17 r n) : Prop :=
+  checkDecode real13970Original (layoutAdj L) (layoutDecode L) = true ∧
+  checkOmitted (coreOf (layoutAdj L)) = true ∧
+  checkLeafParents (layoutAdj L) L.parent = true ∧
+  checkLeafIndependent (layoutAdj L) = true ∧
+  (placedVertices n).length + r ≤ 17
+
+def layoutZero : Layout17 5 10 where
+  label
+    | .inl i => ([5,7,9,14,16] : List Nat)[i.val]!
+    | .inr (.inl false) => 2
+    | .inr (.inl true) => 0
+    | .inr (.inr i) => ([1,3,4,6,8,10,11,12,13,15] : List Nat)[i.val]!
+  parent i := ([2,3,4,8,9] : List (Fin 10))[i.val]!
+
+def layoutEleven : Layout17 5 10 where
+  label
+    | .inl i => ([5,7,9,14,16] : List Nat)[i.val]!
+    | .inr (.inl false) => 2
+    | .inr (.inl true) => 11
+    | .inr (.inr i) => ([0,1,3,4,6,8,10,12,13,15] : List Nat)[i.val]!
+  parent i := ([3,4,5,8,9] : List (Fin 10))[i.val]!
+
+def layoutFifteen : Layout17 4 11 where
+  label := real13970FullVertex
+  parent := real13970ParentIndex
+
+theorem layoutZero_ok : LayoutOK layoutZero := by
+  unfold LayoutOK
+  decide +kernel
+
+theorem layoutEleven_ok : LayoutOK layoutEleven := by
+  unfold LayoutOK
+  decide +kernel
+
+theorem layoutFifteen_ok : LayoutOK layoutFifteen := by
+  unfold LayoutOK
+  decide +kernel
+
+/-- All host assumptions used by the Hamiltonian certificates, except
+for the choice of the two distinct exterior vertices. -/
+structure HamiltonHost17 (V : Type) where
+  adj : V → V → Prop
+  lab : Fin 17 → V
+  neighbors : Fin 17 → List V
+  symm : ∀ x y, adj x y → adj y x
+  injective : ∀ a b, lab a = lab b → a = b
+  cycle : ∀ a b, cycle17 a b = true → adj (lab a) (lab b)
+  degree : ∀ a, (neighbors a).Nodup ∧ 17 ≤ (neighbors a).length
+  neighbor : ∀ a v, v ∈ neighbors a → adj (lab a) v
+  avoid : ¬ ∃ g : Fin 17 → V, (∀ a b, g a = g b → a = b) ∧
+    (∀ a b, real13970Original a b = true → adj (g a) (g b))
+
+inductive WitnessKind17 where
+  | zero | eleven | fifteen
+
+structure PairWitness17 where
+  kind : WitnessKind17
+  positions : List (Fin 17)
+  req : List (Fin 17)
+
+def witnessMap17 {n : Nat} (w : PairWitness17) (i : Fin n) : Fin 17 :=
+  w.positions[i.val]!
+
+def checkWitnessFor17 {r n : Nat} (L : Layout17 r n)
+    (h : Fin 17) (w : PairWitness17) : Bool :=
+  checkPlaced (coreOf (layoutAdj L)) cycle17 (witnessMap17 (n := n) w) &&
+    (checkRequirements (coreOf (layoutAdj L)) (witnessMap17 (n := n) w) false w.req &&
+     checkRequirements (coreOf (layoutAdj L)) (witnessMap17 (n := n) w) true [0,h])
+
+def checkWitness17 (h : Fin 17) (w : PairWitness17) : Bool :=
+  match w.kind with
+  | .zero => checkWitnessFor17 layoutZero h w
+  | .eleven => checkWitnessFor17 layoutEleven h w
+  | .fifteen => checkWitnessFor17 layoutFifteen h w
+
+theorem witnessFor17_sound {r n : Nat} {V : Type}
+    (L : Layout17 r n) (hL : LayoutOK L) (h : Fin 17) (w : PairWitness17)
+    (H : HamiltonHost17 V) (s t : V)
+    (hcheck : checkWitnessFor17 L h w = true)
+    (hst : s ≠ t) (hs : ∀ a, H.lab a ≠ s) (ht : ∀ a, H.lab a ≠ t) :
+    ¬ ((∀ a ∈ w.req, H.adj s (H.lab a)) ∧
+       (∀ b ∈ ([0,h] : List (Fin 17)), H.adj t (H.lab b))) := by
+  have hh := andTrueParts _ _ hcheck
+  have hr := andTrueParts _ _ hh.2
+  have hsym : ∀ a b, layoutAdj L a b = true → layoutAdj L b a = true := by
+    intro a b he
+    unfold layoutAdj at *
+    exact decide_eq_true ((of_decide_eq_true he).elim Or.inr Or.inl)
+  exact checked_full_pair_rule_sound real13970Original (layoutAdj L) (layoutDecode L)
+    cycle17 (witnessMap17 w) L.parent w.req [0,h] H.adj H.lab s t
+    (fun i => H.neighbors (witnessMap17 w (L.parent i)))
+    hL.1 hh.1 hL.2.1 hr.1 hr.2 hL.2.2.1 hL.2.2.2.1 hL.2.2.2.2
+    hsym H.symm H.injective H.cycle hst hs ht
+    (fun i => H.degree _) (fun i v hv => H.neighbor _ v hv) H.avoid
+
+theorem witness17_sound {V : Type} (h : Fin 17) (w : PairWitness17)
+    (H : HamiltonHost17 V) (s t : V)
+    (hcheck : checkWitness17 h w = true)
+    (hst : s ≠ t) (hs : ∀ a, H.lab a ≠ s) (ht : ∀ a, H.lab a ≠ t) :
+    ¬ ((∀ a ∈ w.req, H.adj s (H.lab a)) ∧
+       (∀ b ∈ ([0,h] : List (Fin 17)), H.adj t (H.lab b))) := by
+  cases w with
+  | mk kind positions req =>
+    cases kind
+    · exact witnessFor17_sound layoutZero layoutZero_ok h _ H s t hcheck hst hs ht
+    · exact witnessFor17_sound layoutEleven layoutEleven_ok h _ H s t hcheck hst hs ht
+    · exact witnessFor17_sound layoutFifteen layoutFifteen_ok h _ H s t hcheck hst hs ht
+
+#print axioms layoutZero_ok
+#print axioms layoutEleven_ok
+#print axioms layoutFifteen_ok
+#print axioms witnessFor17_sound
+#print axioms witness17_sound
 
 end Erdos580.Target35Kernel
