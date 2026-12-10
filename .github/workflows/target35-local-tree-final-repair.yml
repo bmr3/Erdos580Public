@@ -1,0 +1,100 @@
+name: Target35 final order 12 dependent index repair
+on:
+  push:
+    branches: [target35-kernel]
+    paths:
+      - '.github/workflows/target35-local-tree-final-repair.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    defaults:
+      run:
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48593060631
+          github-token: ${{ github.token }}
+          name: target35-local-tree-twelve-final
+          path: previous
+      - name: Install pinned Lean and NetworkX
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          python3 -m pip install networkx==3.6.1
+      - name: Restore exact previously checked sources and repair dependent bound
+        run: |
+          set -euo pipefail
+          cp -a ../previous/GeneratedTrees .
+          cp -a ../previous/GeneratedLocalTrees .
+          cp -a ../previous/local-tree-results .
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("GeneratedLocalTrees/Assembly.lean")
+          s=p.read_text()
+          old="  have hi := i.isLt\n  rw [hs] at hi"
+          assert s.count(old)==1
+          p.write_text(s.replace(old,"  have hi : i.val < 235 := lt_of_lt_of_eq i.isLt hs"))
+          PY
+      - name: Build deductive prerequisites
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 8f9d9cff6bd728b17a24e163c9402775d9e6a365
+          lake exe cache get
+          lake build Erdos580.TreeWitness Erdos580.EqualityAssembly Erdos580.ExactDensity
+      - name: Assemble all 235 sources and original universal coverage theorem
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/GeneratedTrees .lake/build/lib/lean/Target35Kernel .lake/build/lib/lean/GeneratedLocalTrees local-tree-logs
+          for f in ../previous/GeneratedTrees/*.lean; do
+            name=$(basename "$f" .lean)
+            if [ "$name" = All ] || [ ! -f "../previous/.lake/build/lib/lean/GeneratedTrees/$name.olean" ]; then continue; fi
+            # The old checkpoint contains blocked closure sources.
+            # Regenerate them before comparing the exact module sources.
+            cmp "$f" "GeneratedTrees/$name.lean"
+            cp "../previous/.lake/build/lib/lean/GeneratedTrees/$name.olean" ".lake/build/lib/lean/GeneratedTrees/$name.olean"
+          done
+          compile() {
+            local name="$1"
+            local log="local-tree-logs/${name//\//_}.log"
+            echo "Checking $name"
+            timeout 300 lake env lean --tstack=262144 -o ".lake/build/lib/lean/$name.olean" "$name.lean" 2>&1 | tee "$log"
+          }
+          compile Target35Kernel/TreeCoverage
+          compile GeneratedTrees/Level12
+          compile Target35Kernel/LocalTreeCoverage
+          for name in $(printf 'Source%s\n' $(seq 0 234)) $(printf 'Group%s\n' $(seq 0 14)); do
+            base="local-tree-results/$name"
+            sha256sum -c "$base.sha256"
+            python3 ../tools/target35_local_tree_audit.py "GeneratedLocalTrees/$name.lean" "$base.log"
+            cp "$base.olean" ".lake/build/lib/lean/GeneratedLocalTrees/$name.olean"
+          done
+          echo "PASS: reused all 235 source modules and 15 group modules"
+          compile GeneratedLocalTrees/Assembly
+          compile GeneratedTrees/All
+          python3 ../tools/target35_axiom_audit.py local-tree-logs/GeneratedLocalTrees_Assembly.log Erdos580.GeneratedTrees.closure11_local
+          python3 ../tools/target35_axiom_audit.py local-tree-logs/GeneratedTrees_All.log Erdos580.GeneratedTrees.complete_through12
+          echo "PASS: all 235 sources, 2585 attachments and complete_through12"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target35-local-tree-twelve-final
+          path: |
+            lean/GeneratedLocalTrees/
+            lean/GeneratedTrees/
+            lean/.lake/build/lib/lean/GeneratedLocalTrees/
+            lean/.lake/build/lib/lean/GeneratedTrees/
+            lean/.lake/build/lib/lean/Target35Kernel/LocalTreeCoverage.olean
+            lean/.lake/build/lib/lean/Target35Kernel/TreeCoverage.olean
+            lean/local-tree-logs/
+            lean/local-tree-results/
+          include-hidden-files: true
+          retention-days: 30

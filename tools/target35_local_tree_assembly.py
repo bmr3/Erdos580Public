@@ -26,8 +26,7 @@ lines += [pre,"theorem closure11_local : ∀ Q ∈ levelGraphs 11 level11, ∀ p
           "  apply source_coverage_complete 11 level11 level12",
           "  intro i",
           "  have hs : level11.size = 235 := by decide +kernel",
-          "  have hi := i.isLt",
-          "  rw [hs] at hi",
+          "  have hi : i.val < 235 := lt_of_lt_of_eq i.isLt hs",
           "  have hcases : "+" ∨ ".join(f"({j*chunk} ≤ i.val ∧ i.val < {min((j+1)*chunk,size)})" for j in range(groups))+" := by omega",
           "  rcases hcases with "+" | ".join(f"h{j}" for j in range(groups))]
 for j in range(groups):
