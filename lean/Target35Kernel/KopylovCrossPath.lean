@@ -148,7 +148,8 @@ theorem cross_nonedge_degree_small (G : SimpleGraph V) (h : Nat)
     intro w hw
     exact Finset.mem_inter.mpr ⟨(Finset.mem_inter.mp hw).1,hR hw⟩
   have hh := hend t ht z (by omega) hz.1
-  exact ⟨_,hz.2.1,_,hz.2.2.1,by omega⟩
+  refine ⟨z ⟨0,ht⟩, hz.2.1, z ⟨t-1,by omega⟩, hz.2.2.1, ?_⟩
+  exact lt_of_le_of_lt (Nat.add_le_add hbL hbR) hh
 
 theorem terminal_core_clique (G : SimpleGraph V) (h : Nat)
     (hfree : CircumferenceLE G (h-1)) (hsat : LongNonedges G h)

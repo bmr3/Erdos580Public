@@ -1,9 +1,10 @@
-name: Target35 Kopylov maximal cross paths
+name: Target35 Kopylov cross paths and second peeling
 on:
   push:
     branches: [target35-kernel]
     paths:
       - 'lean/Target35Kernel/KopylovCrossPath.lean'
+      - 'lean/Target35Kernel/KopylovSecondPeel.lean'
       - '.github/workflows/target35-kopylov-cross-path.yml'
   workflow_dispatch:
 permissions:
@@ -34,17 +35,18 @@ jobs:
           mkdir -p .lake/build/lib/lean/Target35Kernel
           lake env lean -o .lake/build/lib/lean/Target35Kernel/KopylovPeeling.olean Target35Kernel/KopylovPeeling.lean
           lake env lean -o .lake/build/lib/lean/Target35Kernel/KopylovCore.olean Target35Kernel/KopylovCore.lean
-          lake env lean Target35Kernel/KopylovCrossPath.lean | tee kopylov-cross-path.log
+          lake env lean -o .lake/build/lib/lean/Target35Kernel/KopylovCrossPath.olean Target35Kernel/KopylovCrossPath.lean 2>&1 | tee kopylov-cross-path.log
+          lake env lean -o .lake/build/lib/lean/Target35Kernel/KopylovSecondPeel.olean Target35Kernel/KopylovSecondPeel.lean 2>&1 | tee -a kopylov-cross-path.log
           python3 - <<'PY'
           import re
           from pathlib import Path
           s=Path("kopylov-cross-path.log").read_text()
-          names=["crossPath_reverse","maximal_crossPath_right","cross_nonedge_degree_small","terminal_core_clique"]
+          names=["crossPath_reverse","maximal_crossPath_right","cross_nonedge_degree_small","terminal_core_clique","clique_cutDegree","outside_core_nonedge","core_second_peeling","block_bound_nonempty_core"]
           for n in names:
               m=re.search(r"'Erdos580\.Target35Kernel\."+n+r"' (?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])",s,re.S)
               assert m,n
               assert {a.strip() for a in (m.group(1) or "").split(",") if a.strip()} <= {"propext","Classical.choice","Quot.sound"},n
-          print("PASS: four cross-path and conditional core-clique declarations; saturation and endpoint cycle lemma remain explicit premises")
+          print("PASS: eight cross-path and second-peeling declarations; graph-theoretic premises remain explicit")
           PY
       - uses: actions/upload-artifact@v4
         if: always()
