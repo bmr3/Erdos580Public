@@ -1,0 +1,116 @@
+name: Target35 exhaustive representative cover checks
+on:
+  push:
+    branches: [target35-kernel]
+    paths:
+      - '.github/workflows/target35-cover-full.yml'
+      - 'tools/target35_cover_audit.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: target35-cover-full-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate the complete representative inputs
+        run: |
+          set -euo pipefail
+          python3 -m pip install networkx==3.6.1
+          python3 tools/target35_13970_emit_lean.py --full --out lean/GeneratedCovers17
+          cd lean/GeneratedCovers17
+          sha256sum Cover*.lean expected.txt > manifest.sha256
+          test "$(wc -l < expected.txt)" -eq 4984
+      - uses: actions/upload-artifact@v4
+        with:
+          name: target35-full-cover-inputs
+          path: lean/GeneratedCovers17/
+  verify:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: [0,1,2,3,4,5,6,7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: target35-full-cover-inputs
+          path: lean/GeneratedCovers17
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Check input hashes
+        working-directory: lean/GeneratedCovers17
+        run: sha256sum -c manifest.sha256
+      - name: Compile shared kernel foundations
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          export LEAN_PATH=.
+          lean --version
+          lean -o Target35Kernel/Foundations.olean Target35Kernel/Foundations.lean > foundations-full.log
+      - name: Check every module in this shard
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          export LEAN_PATH=.
+          mkdir -p cover-reports
+          shard=${{ matrix.shard }}
+          bad=0
+          for src in GeneratedCovers17/Cover*.lean; do
+            name=$(basename "$src" .lean)
+            idx=${name#Cover}
+            if [ "$((idx % 8))" -ne "$shard" ]; then continue; fi
+            log="cover-reports/$name.log"
+            if timeout 180 lean -o "GeneratedCovers17/$name.olean" "$src" > "$log" 2>&1 && python3 ../tools/target35_cover_audit.py "$src" "$log" > "cover-reports/$name.pass"; then
+              echo "PASS $name"
+            else
+              echo "FAIL $name"
+              rm -f "cover-reports/$name.pass"
+              tail -n 40 "$log"
+              bad=$((bad+1))
+            fi
+          done
+          test "$bad" -eq 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target35-cover-shard-${{ matrix.shard }}
+          path: |
+            lean/cover-reports/
+            lean/GeneratedCovers17/*.olean
+          retention-days: 30
+  summary:
+    needs: [prepare, verify]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: target35-full-cover-inputs
+          path: input
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: target35-cover-shard-*
+          path: results
+      - name: Check exact representative identity and completeness
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          names=Path("input/expected.txt").read_text().splitlines()
+          expected={n.removesuffix("_checked") for n in names if n.endswith("_checked")}
+          passed=[n for p in Path("results").rglob("*.pass") for n in p.read_text().splitlines()]
+          print(f"Accepted {len(set(passed)&expected)} / {len(expected)} representative certificates")
+          print("Missing:",sorted(expected-set(passed)))
+          assert len(expected)==2492 and len(passed)==len(expected) and set(passed)==expected
+          print("PASS: all generated representative certificates; semantic orbit coverage is a separate obligation")
+          PY
