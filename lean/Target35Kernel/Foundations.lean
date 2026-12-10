@@ -517,10 +517,14 @@ theorem extend_leaf_embedding {α V : Type} {r k : Nat}
     | inl i =>
       cases y with
       | inl j => exact congrArg Sum.inl (hi i j h)
-      | inr a => exact False.elim (hfr i (h.symm ▸ hmem a))
+      | inr a =>
+        change g i = f a at h
+        exact False.elim (hfr i (by rw [h]; exact hmem a))
     | inr a =>
       cases y with
-      | inl i => exact False.elim (hfr i (h ▸ hmem a))
+      | inl i =>
+        change f a = g i at h
+        exact False.elim (hfr i (by rw [← h]; exact hmem a))
       | inr b => exact congrArg Sum.inr (hf a b h)
   · intro x y h
     cases x with
