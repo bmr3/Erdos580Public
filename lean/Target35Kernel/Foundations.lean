@@ -570,6 +570,7 @@ def real13970FullT (a b : Real13970Full) : Bool :=
           (real13970FullVertex b, real13970FullVertex a) ∈ real13970Edges)
 
 def real13970Decode (i : Fin 17) : Real13970Full :=
+  letI : Inhabited Real13970Full := ⟨.inl 0⟩
   ([.inr (.inr 0), .inr (.inr 1), .inr (.inl false), .inr (.inr 2),
     .inr (.inr 3), .inl 0, .inr (.inr 4), .inl 1,
     .inr (.inr 5), .inl 2, .inr (.inr 6), .inr (.inr 7),
