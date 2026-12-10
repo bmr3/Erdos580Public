@@ -340,6 +340,44 @@ theorem real13970_reject_collision :
 #print axioms real13970_reject_collision
 
 
+
+/-- Split a list at a chosen occurrence, without a decidable equality
+instance and without depending on later library cardinality lemmas. -/
+theorem split_at_member {V : Type} (a : V) (ys : List V) (h : a ∈ ys) :
+    ∃ l r : List V, ys = l ++ a :: r := by
+  induction ys with
+  | nil => simp at h
+  | cons b ys ih =>
+    rcases List.mem_cons.mp h with he | he
+    · subst b
+      exact ⟨[], ys, rfl⟩
+    · obtain ⟨l, r, hr⟩ := ih he
+      exact ⟨b :: l, r, by simp [hr]⟩
+
+/-- A distinct list included in another list cannot be longer.
+The proof removes one matching occurrence at each induction step. -/
+theorem distinct_subset_length {V : Type} (xs ys : List V)
+    (hn : xs.Nodup) (hsub : xs ⊆ ys) : xs.length ≤ ys.length := by
+  induction xs generalizing ys with
+  | nil => simp
+  | cons a xs ih =>
+    have hn' : a ∉ xs ∧ xs.Nodup := by simpa using hn
+    have ha : a ∈ ys := hsub (by simp)
+    obtain ⟨l, r, hy⟩ := split_at_member a ys ha
+    have ht : xs ⊆ l ++ r := by
+      intro v hv
+      have hv' : v ∈ ys := hsub (List.mem_cons.mpr (Or.inr hv))
+      have hne : v ≠ a := fun he => hn'.1 (he ▸ hv)
+      rw [hy] at hv'
+      simpa [hne] using hv'
+    have hh := ih (l ++ r) hn'.2 ht
+    rw [hy]
+    simp only [List.length_cons, List.length_append] at hh ⊢
+    omega
+
+#print axioms split_at_member
+#print axioms distinct_subset_length
+
 /-- A vertex with at least k distinct neighbors has a fresh neighbor
 whenever fewer than k vertices have already been used. -/
 theorem fresh_neighbor {V : Type} (N used : List V) (k : Nat)
@@ -353,7 +391,7 @@ theorem fresh_neighbor {V : Type} (N used : List V) (k : Nat)
       by_cases hmem : v ∈ used
       · exact hmem
       · exact False.elim (h ⟨v, hv, hmem⟩)
-    have hlen := hn.length_le_of_subset hsub
+    have hlen := distinct_subset_length N used hn hsub
     omega
 
 /-- An ordered sequence of leaf assignments. Each chosen vertex
