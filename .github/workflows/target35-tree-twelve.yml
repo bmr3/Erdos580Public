@@ -1,0 +1,169 @@
+name: Target35 order 12 tree coverage blocks
+on:
+  push:
+    branches: [target35-kernel]
+    paths:
+      - '.github/workflows/target35-tree-twelve.yml'
+      - 'tools/target35_block_tree_twelve.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: lean
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48481674186
+          github-token: ${{ github.token }}
+          name: target35-tree-eleven-checkpoint
+          path: previous
+      - name: Install pinned Lean and NetworkX
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          python3 -m pip install networkx==3.6.1
+      - name: Generate exact finite witnesses through order twelve
+        run: |
+          python3 ../tools/target35_generate_inputs.py --max-order 12
+          python3 ../tools/target35_block_tree_ten.py
+          python3 ../tools/target35_block_tree_eleven.py
+          python3 ../tools/target35_block_tree_twelve.py
+          test "$(find GeneratedTrees -name 'Closure11Block*.lean' | wc -l)" -eq 59
+      - name: Build deductive prerequisites
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 8f9d9cff6bd728b17a24e163c9402775d9e6a365
+          lake exe cache get
+          lake build Erdos580.TreeWitness Erdos580.EqualityAssembly Erdos580.ExactDensity
+      - name: Check assigned attachment blocks
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/GeneratedTrees .lake/build/lib/lean/Target35Kernel tree-reports
+          compile() {
+            local module="$1"
+            local log="tree-reports/${module//\//_}.log"
+            echo "Checking $module"
+            timeout 300 lake env lean --tstack=262144 -o ".lake/build/lib/lean/$module.olean" "$module.lean" 2>&1 | tee "$log"
+          }
+          # Only reuse exact source matches from the verified order-11 checkpoint.
+          for f in ../previous/GeneratedTrees/*.lean; do
+            name=$(basename "$f" .lean)
+            if [ "$name" = All ]; then continue; fi
+            cmp "$f" "GeneratedTrees/$name.lean"
+            cp "../previous/.lake/build/lib/lean/GeneratedTrees/$name.olean" ".lake/build/lib/lean/GeneratedTrees/$name.olean"
+          done
+          compile Target35Kernel/TreeCoverage
+          compile GeneratedTrees/Level12
+          compile GeneratedTrees/Closure11Data
+          mkdir -p shard-results
+          for ((i=${{ matrix.shard }}; i<59; i+=4)); do
+            name="Closure11Block$i"
+            compile "GeneratedTrees/$name"
+            python3 ../tools/target35_axiom_audit.py "tree-reports/GeneratedTrees_$name.log" "Erdos580.GeneratedTrees.closure11_block$i"
+            cp ".lake/build/lib/lean/GeneratedTrees/$name.olean" "shard-results/$name.olean"
+            cp "tree-reports/GeneratedTrees_$name.log" "shard-results/$name.log"
+            sha256sum "GeneratedTrees/$name.lean" > "shard-results/$name.sha256"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target35-tree-twelve-shard-${{ matrix.shard }}
+          path: lean/shard-results/
+          retention-days: 30
+  assemble:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48481674186
+          github-token: ${{ github.token }}
+          name: target35-tree-eleven-checkpoint
+          path: previous
+      - name: Install pinned Lean and NetworkX
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          python3 -m pip install networkx==3.6.1
+      - name: Generate exact finite witnesses through order twelve
+        run: |
+          python3 ../tools/target35_generate_inputs.py --max-order 12
+          python3 ../tools/target35_block_tree_ten.py
+          python3 ../tools/target35_block_tree_eleven.py
+          python3 ../tools/target35_block_tree_twelve.py
+          test "$(find GeneratedTrees -name 'Closure11Block*.lean' | wc -l)" -eq 59
+      - name: Build deductive prerequisites
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 8f9d9cff6bd728b17a24e163c9402775d9e6a365
+          lake exe cache get
+          lake build Erdos580.TreeWitness Erdos580.EqualityAssembly Erdos580.ExactDensity
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: target35-tree-twelve-shard-*
+          merge-multiple: true
+          path: lean/shard-results
+      - name: Assemble exact order-12 tree coverage
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/GeneratedTrees .lake/build/lib/lean/Target35Kernel tree-reports
+          compile() {
+            local module="$1"
+            local log="tree-reports/${module//\//_}.log"
+            echo "Checking $module"
+            timeout 300 lake env lean --tstack=262144 -o ".lake/build/lib/lean/$module.olean" "$module.lean" 2>&1 | tee "$log"
+          }
+          # Only reuse exact source matches from the verified order-11 checkpoint.
+          for f in ../previous/GeneratedTrees/*.lean; do
+            name=$(basename "$f" .lean)
+            if [ "$name" = All ]; then continue; fi
+            cmp "$f" "GeneratedTrees/$name.lean"
+            cp "../previous/.lake/build/lib/lean/GeneratedTrees/$name.olean" ".lake/build/lib/lean/GeneratedTrees/$name.olean"
+          done
+          compile Target35Kernel/TreeCoverage
+          compile GeneratedTrees/Level12
+          compile GeneratedTrees/Closure11Data
+          for i in $(seq 0 58); do
+            name="Closure11Block$i"
+            sha256sum -c "shard-results/$name.sha256"
+            python3 ../tools/target35_axiom_audit.py "shard-results/$name.log" "Erdos580.GeneratedTrees.closure11_block$i"
+            cp "shard-results/$name.olean" ".lake/build/lib/lean/GeneratedTrees/$name.olean"
+          done
+          compile GeneratedTrees/Closure11
+          compile GeneratedTrees/All
+          python3 ../tools/target35_axiom_audit.py tree-reports/GeneratedTrees_Closure11.log Erdos580.GeneratedTrees.closure11
+          python3 ../tools/target35_axiom_audit.py tree-reports/GeneratedTrees_All.log Erdos580.GeneratedTrees.complete_through12
+          echo "PASS: 59 attachment blocks and complete_through12"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target35-tree-twelve-final
+          path: |
+            lean/GeneratedTrees/
+            lean/.lake/build/lib/lean/GeneratedTrees/
+            lean/.lake/build/lib/lean/Target35Kernel/TreeCoverage.olean
+            lean/tree-reports/
+            lean/shard-results/
+          include-hidden-files: true
+          retention-days: 30
