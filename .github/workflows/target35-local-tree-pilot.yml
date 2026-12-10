@@ -1,0 +1,77 @@
+name: Target35 local attachment isomorphism pilot
+on:
+  push:
+    branches: [target35-kernel]
+    paths:
+      - 'lean/Target35Kernel/LocalTreeCoverage.lean'
+      - 'tools/target35_local_tree_pilot.py'
+      - '.github/workflows/target35-local-tree-pilot.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48481674186
+          github-token: ${{ github.token }}
+          name: target35-tree-eleven-checkpoint
+          path: previous
+      - name: Install pinned Lean and NetworkX
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          python3 -m pip install networkx==3.6.1
+      - name: Generate exact finite witnesses through order twelve
+        run: |
+          python3 ../tools/target35_generate_inputs.py --max-order 12
+          cmp GeneratedTrees/Level11.lean ../previous/GeneratedTrees/Level11.lean
+          python3 ../tools/target35_local_tree_pilot.py --order 12
+      - name: Build deductive prerequisites
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 8f9d9cff6bd728b17a24e163c9402775d9e6a365
+          lake exe cache get
+          lake build Erdos580.TreeWitness Erdos580.EqualityAssembly Erdos580.ExactDensity
+      - name: Compile local closure semantics and 33 real attachment maps
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/GeneratedTrees .lake/build/lib/lean/Target35Kernel local-tree-logs
+          cp ../previous/.lake/build/lib/lean/GeneratedTrees/Level11.olean .lake/build/lib/lean/GeneratedTrees/
+          lake env lean -o .lake/build/lib/lean/GeneratedTrees/Level12.olean GeneratedTrees/Level12.lean
+          lake env lean -o .lake/build/lib/lean/Target35Kernel/LocalTreeCoverage.olean Target35Kernel/LocalTreeCoverage.lean | tee local-tree-logs/rules.log
+          for n in level_member_of_lookup source_coverage_of_literal source_coverage_complete; do
+            python3 ../tools/target35_axiom_audit.py local-tree-logs/rules.log "Erdos580.Target35Kernel.$n"
+          done
+          for src in GeneratedLocalTrees/Source*.lean; do
+            name=$(basename "$src" .lean)
+            echo "Checking $name"
+            timeout 300 lake env lean --tstack=262144 "$src" | tee "local-tree-logs/$name.log"
+            python3 - "$src" "local-tree-logs/$name.log" <<'PY'
+          import re,sys,subprocess
+          from pathlib import Path
+          src,log=map(Path,sys.argv[1:])
+          names=re.findall(r"(?m)^#print axioms (\w+)$",src.read_text())
+          assert sum("_attach" in n for n in names)==11
+          assert sum(n.endswith("_covered") for n in names)==1
+          subprocess.run([sys.executable,"../tools/target35_axiom_audit.py",str(log)]+["Erdos580.GeneratedTrees."+n for n in names],check=True)
+          PY
+          done
+          echo "PASS: 33 literal attachments and three complete source proofs; not universal coverage"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target35-local-tree-pilot
+          path: |
+            lean/GeneratedLocalTrees/
+            lean/local-tree-logs/
