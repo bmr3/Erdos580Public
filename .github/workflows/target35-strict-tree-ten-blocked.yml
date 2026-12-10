@@ -1,0 +1,102 @@
+name: Target35 blocked tree coverage through order 10
+on:
+  push:
+    branches: [target35-kernel]
+    paths:
+      - '.github/workflows/target35-strict-tree-ten-blocked.yml'
+      - 'tools/target35_block_tree_ten.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  base:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48470637833
+          github-token: ${{ github.token }}
+          name: target35-strict-tree-base
+          path: previous
+      - name: Install pinned Lean and NetworkX
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          python3 -m pip install networkx==3.6.1
+      - name: Generate exact finite witnesses through order ten
+        run: |
+          python3 ../tools/target35_strict_tree_base.py --max-order 10
+          python3 ../tools/target35_block_tree_ten.py
+      - name: Build deductive prerequisites
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 8f9d9cff6bd728b17a24e163c9402775d9e6a365
+          lake exe cache get
+          lake build Erdos580.TreeWitness Erdos580.EqualityAssembly Erdos580.ExactDensity
+      - name: Verify every attachment and layout, then assemble universal results
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/GeneratedTrees .lake/build/lib/lean/GeneratedEquality strict-base-logs
+          mkdir -p .lake/build/lib/lean/Target35Kernel
+          compile() {
+            local module="$1"
+            local log="strict-base-logs/${module//\//_}.log"
+            echo "Checking $module"
+            timeout 300 lake env lean --tstack=262144 -o ".lake/build/lib/lean/$module.olean" "$module.lean" 2>&1 | tee "$log"
+          }
+          # Reuse only modules whose generated source matches exactly.
+          reuse() {
+            local module="$1"
+            echo "Reusing $module"
+            cmp "$module.lean" "../previous/$module.lean"
+            cp "../previous/.lake/build/lib/lean/$module.olean" ".lake/build/lib/lean/$module.olean"
+            local log="strict-base-logs/${module//\//_}.log"
+            cp "../previous/$log" "$log"
+          }
+          for n in $(seq 1 9); do reuse "GeneratedTrees/Level$n"; done
+          for n in $(seq 1 8); do reuse "GeneratedTrees/Closure$n"; done
+          compile GeneratedTrees/Level10
+          compile Target35Kernel/TreeCoverage
+          compile GeneratedTrees/Closure9Data
+          for src in GeneratedTrees/Closure9Block*.lean; do compile "${src%.lean}"; done
+          compile GeneratedTrees/Closure9
+          compile GeneratedTrees/All
+          for n in $(seq 2 9); do reuse "GeneratedEquality/Order$n"; done
+          compile GeneratedEquality/Order10
+          compile GeneratedEquality/All
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          names=[f"Erdos580.GeneratedTrees.closure{n}" for n in range(1,10)]+["Erdos580.GeneratedTrees.complete_through10"]
+          names += [f"Erdos580.GeneratedTrees.closure9_block{i}" for i in range(12)]
+          names += [f"Erdos580.GeneratedEquality.{stem}{n}" for n in range(2,11) for stem in ("equality_layouts","same_rows","cover")]
+          names += [f"Erdos580.GeneratedEquality.{stem}10" for stem in ("equality_fin_through","equality_through","clique_partition_through","regularEquality_through","strict_density_through")]
+          names[-1] += "_of_nondvd"
+          names += ["Erdos580.GeneratedEquality.lower_m_through10","Erdos580.GeneratedEquality.external_degree_cap_through10"]
+          s="\n".join(p.read_text() for p in Path("strict-base-logs").glob("*.log"))
+          for name in names:
+              m=re.search(r"'"+re.escape(name)+r"' (?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])",s,re.S)
+              assert m,name
+              assert {a.strip() for a in (m.group(1) or "").split(",") if a.strip()} <= {"propext","Classical.choice","Quot.sound"},name
+          print(f"PASS: {len(names)} declarations; exhaustive tree coverage and equality through order 10")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target35-strict-tree-ten-blocked
+          path: |
+            lean/GeneratedTrees/
+            lean/GeneratedEquality/
+            lean/strict-base-logs/
+            lean/.lake/build/lib/lean/GeneratedTrees/
+            lean/.lake/build/lib/lean/GeneratedEquality/
+          include-hidden-files: true
+          retention-days: 30
