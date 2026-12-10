@@ -1,4 +1,4 @@
-"""Generate complete local witnesses for the original Case_7_8.
+"""Generate complete local witnesses for the original selected case.
 All rows are included once, in the original order. The original conclusion
 will use the assembled proof by definitional equality, checked by Lean."""
 import ast,re,sys
@@ -29,11 +29,11 @@ size=8
 count=(len(cs)+size-1)//size
 for i in range(count):
     a,b=cs[i*size:(i+1)*size],rs[i*size:(i+1)*size]
-    (p/f"Part{i}.lean").write_text("import GeneratedWitness7.Base\n"+pre+
+    (p/f"Part{i}.lean").write_text("import GeneratedWitnessFinal.Base\n"+pre+
       f"def raw{i} : List (List Nat) := {a}\ndef rows{i} : List (List Nat) := {b}\n"+
       f"theorem witness_part{i} : checkRows coreEdges {c} fixedEdges (numericSets raw{i}).toList rows{i} = true := by decide +kernel\n"+
       f"#print axioms witness_part{i}\n"+end)
-lines=[f"import GeneratedWitness7.Part{i}" for i in range(count)]+[pre]
+lines=[f"import GeneratedWitnessFinal.Part{i}" for i in range(count)]+[pre]
 # Balanced joins keep elaboration depth bounded and avoid repeated checks.
 nodes=[(f"raw{i}",f"rows{i}",f"witness_part{i}") for i in range(count)]
 j=0
