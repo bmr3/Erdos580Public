@@ -23,13 +23,25 @@ jobs:
         run: |
           set -euo pipefail
           lean --version
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          for path in Path("Target35Kernel").rglob("*.lean"):
+              source = path.read_text()
+              forbidden = r"\b(?:native_decide|bv_decide|sorry|admit|trustCompiler|ofReduceBool|ofReduceNat|skipKernelTC)\b|\+native|(?m:^[ \t]*(?:axiom|unsafe)\b)"
+              if re.search(forbidden, source):
+                  raise SystemExit("Forbidden proof mechanism in " + str(path))
+          PY
           lean Target35Kernel/Foundations.lean | tee target35-foundations.log
           python3 - <<'PY'
           import re
           from pathlib import Path
           log = Path("target35-foundations.log").read_text()
           allowed = {"propext", "Classical.choice", "Quot.sound"}
-          names = ["included_trans", "compatible_mono", "sum_le_length_mul", "degree_certificate_sound"]
+          source = Path("Target35Kernel/Foundations.lean").read_text()
+          names = re.findall(r"(?m)^theorem\s+([A-Za-z_][A-Za-z0-9_]*)\b", source)
+          if len(names) < 12:
+              raise SystemExit("Missing expected theorem declarations")
           for name in names:
               pattern = r"'Erdos580\.Target35Kernel\." + name + r"' (?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])"
               match = re.search(pattern, log)
@@ -38,7 +50,7 @@ jobs:
               axioms = set(x.strip() for x in (match.group(1) or "").split(",") if x.strip())
               if not axioms <= allowed:
                   raise SystemExit("Unapproved axioms: " + repr(axioms - allowed))
-          print("All four axiom reports passed")
+          print(f"All {len(names)} axiom reports passed")
           PY
       - uses: actions/upload-artifact@v4
         if: always()
