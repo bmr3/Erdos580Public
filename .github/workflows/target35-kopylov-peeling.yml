@@ -1,0 +1,50 @@
+name: Target35 graph peeling edge budget
+on:
+  push:
+    branches: [target35-kernel]
+    paths:
+      - 'lean/Target35Kernel/KopylovPeeling.lean'
+      - '.github/workflows/target35-kopylov-peeling.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Restore Mathlib and build dependencies
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 8f9d9cff6bd728b17a24e163c9402775d9e6a365
+          lake exe cache get
+          lake build Erdos580.EdgeCounts Erdos580.BlockArithmetic
+      - name: Verify actual graph deletion sequence and finite endpoint bound
+        run: |
+          set -euo pipefail
+          lake env lean Target35Kernel/KopylovPeeling.lean | tee kopylov-peeling.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          s=Path("kopylov-peeling.log").read_text()
+          names=[f"peelRow{h}_ok" for h in range(5,18)]+["induced_insert_edges","peels_edge_budget","peels_prefix","induced_clique_cap","peels_clique_budget","peel_rows_checked","peel_numeric_bound","block_bound_of_peeling"]
+          for n in names:
+              m=re.search(r"'Erdos580\.Target35Kernel\."+n+r"' (?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])",s,re.S)
+              assert m,n
+              assert {a.strip() for a in (m.group(1) or "").split(",") if a.strip()} <= {"propext","Classical.choice","Quot.sound"},n
+          print("PASS: 21 graph peeling and numerical endpoint declarations; structural alternative remains open")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target35-kopylov-peeling
+          path: lean/kopylov-peeling.log
