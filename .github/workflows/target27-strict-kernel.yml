@@ -1,0 +1,128 @@
+name: Target27 strict kernel replay (84 certificates)
+on:
+  workflow_dispatch:
+  push:
+    branches: [target35-kernel]
+    paths:
+      - '.github/workflows/target27-strict-kernel.yml'
+      - 'tools/target27_kernel_*.py'
+permissions:
+  contents: read
+concurrency:
+  group: target27-strict-kernel-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify archived input and reconstruct witness modules
+        run: |
+          set -euo pipefail
+          python3 -m pip install networkx==3.6.1
+          python3 emit_packed.py
+          python3 emit_graph_witness.py
+          python3 emit_core_theorems.py
+          python3 ../tools/target27_kernel_convert.py
+          sha256sum ../certificates26.json.gz
+          find Generated -name '*.lean' -print0 | sort -z | xargs -0 sha256sum > generated.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: target27-kernel-inputs
+          path: |
+            lean/Generated/*.lean
+            lean/Erdos580/GraphEncoding.lean
+            lean/generated.sha256
+          retention-days: 14
+  check:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        core: [1,2,3,4,5,6,7,8,9,10,11,12,13,14]
+    defaults:
+      run:
+        shell: bash
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: target27-kernel-inputs
+          path: lean
+      - name: Verify exact generated inputs
+        run: sha256sum -c generated.sha256
+      - name: Install Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Get pinned dependencies
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 8f9d9cff6bd728b17a24e163c9402775d9e6a365
+          test "$(git -C .lake/packages/Erdos548 rev-parse HEAD)" = 4d1fc53e731c1bf68538543c47634ee761459ee9
+          lake exe cache get
+          lean --version
+      - name: Build only the certificate dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p kernel-reports .lake/build/lib/lean/Generated
+          lake build Erdos580.CycleRelabel 2>&1 | tee kernel-reports/prerequisites.log
+      - name: Check all six circumference cases of this core
+        run: |
+          set -euo pipefail
+          mkdir -p kernel-reports
+          core=${{ matrix.core }}
+          bad=0
+          for c in 8 9 10 11 12 13; do
+            name="Case_${core}_${c}"
+            log="kernel-reports/$name.log"
+            limit=900
+            if [ "$name" = Case_14_8 ]; then limit=3600; fi
+            rc=0
+            timeout "$limit" lake env lean -o ".lake/build/lib/lean/Generated/$name.olean" "Generated/$name.lean" > "$log" 2>&1 || rc=$?
+            if [ "$rc" -eq 0 ] && python3 ../tools/target27_kernel_audit.py "$name" "$log"; then
+              printf '%s\tPASS\t0\n' "$name" | tee -a kernel-reports/status.tsv
+            else
+              printf '%s\tFAIL\t%s\n' "$name" "$rc" | tee -a kernel-reports/status.tsv
+              tail -n 30 "$log"
+              bad=$((bad+1))
+            fi
+          done
+          test "$bad" -eq 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target27-kernel-core-${{ matrix.core }}
+          path: lean/kernel-reports/
+          retention-days: 30
+  summary:
+    needs: [prepare, check]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: target27-kernel-core-*
+          path: results
+      - name: Require exact coverage of 84 successful modules
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          expected={f"Case_{i}_{c}" for i in range(1,15) for c in range(8,14)}
+          rows=[line.split("\t") for p in Path("results").rglob("status.tsv") for line in p.read_text().splitlines()]
+          passed={r[0] for r in rows if r[1:]==["PASS","0"]}
+          print(f"Accepted {len(passed & expected)} / 84")
+          print("Not accepted:", sorted(expected-passed))
+          assert len(rows)==84 and passed==expected
+          PY
