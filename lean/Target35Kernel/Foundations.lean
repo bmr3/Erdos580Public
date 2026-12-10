@@ -1215,4 +1215,94 @@ theorem kernel_missing_pair_center3 (x y : Fin 3) (hxy : x ≠ y) :
 #print axioms density_table_negative
 #print axioms kernel_missing_pair_center3
 
+
+/-- Branch-and-prune checker for reference degrees. An already forbidden
+prefix blocks all extensions. The two length cutoffs are exact and
+do not require materializing the full powerset. -/
+def checkUpper {c : Nat}
+    (rules : List (List (Fin c) × List (Fin c)))
+    (A : List (Fin c)) (D : Nat) (chosen : List (Fin c)) :
+    List (Fin c) → Bool
+  | rest =>
+    if A.length < chosen.length then true
+    else if chosen.length + rest.length ≤ D then true
+    else if pairBlocked rules A chosen then true
+    else match rest with
+      | [] => false
+      | a :: as => checkUpper rules A D chosen as &&
+          checkUpper rules A D (chosen ++ [a]) as
+termination_by rest => rest.length
+
+theorem filter_length_le_plain {α : Type} (p : α → Bool) (xs : List α) :
+    (xs.filter p).length ≤ xs.length := by
+  induction xs with
+  | nil => simp
+  | cons a as ih =>
+    cases h : p a <;> simp [List.filter_cons, h] <;> omega
+
+theorem checkUpper_sound {c : Nat}
+    (rules : List (List (Fin c) × List (Fin c))) (A : List (Fin c))
+    (D : Nat) (rest chosen : List (Fin c)) (p : Fin c → Bool)
+    (hcheck : checkUpper rules A D chosen rest = true)
+    (hmax : (chosen ++ rest.filter p).length ≤ A.length)
+    (havoid : ∀ q ∈ rules, ¬ ((∀ a ∈ q.1, a ∈ A) ∧
+      (∀ b ∈ q.2, b ∈ chosen ++ rest.filter p))) :
+    (chosen ++ rest.filter p).length ≤ D := by
+  induction rest generalizing chosen with
+  | nil =>
+    have hmax' : ¬ A.length < chosen.length := by simpa using hmax
+    by_cases hcap : chosen.length ≤ D
+    · simpa using hcap
+    · by_cases hblock : pairBlocked rules A chosen = true
+      · obtain ⟨q, hq, ha, hb⟩ := pairBlocked_sound rules A chosen hblock
+        exact False.elim (havoid q hq ⟨ha, fun b hm => by simpa using hb b hm⟩)
+      · simp [checkUpper, hmax', hcap, hblock] at hcheck
+  | cons a as ih =>
+    have hmax' : ¬ A.length < chosen.length := by
+      simp only [List.length_append] at hmax
+      omega
+    by_cases hcap : chosen.length + (a :: as).length ≤ D
+    · have hf := filter_length_le_plain p (a :: as)
+      simp only [List.length_append]
+      omega
+    · by_cases hblock : pairBlocked rules A chosen = true
+      · obtain ⟨q, hq, ha, hb⟩ := pairBlocked_sound rules A chosen hblock
+        exact False.elim (havoid q hq ⟨ha, fun b hm =>
+          List.mem_append.mpr (Or.inl (hb b hm))⟩)
+      · have hh : (checkUpper rules A D chosen as &&
+            checkUpper rules A D (chosen ++ [a]) as) = true := by
+          simpa [checkUpper, hmax', hcap, hblock] using hcheck
+        cases hp : p a
+        · simp only [List.filter_cons, hp, Bool.false_eq_true, if_false] at hmax havoid ⊢
+          exact ih chosen (andTrueParts _ _ hh).1 hmax havoid
+        · simp only [List.filter_cons, hp, if_true] at hmax havoid ⊢
+          have he : (chosen ++ [a]) ++ as.filter p = chosen ++ a :: as.filter p := by
+            simp [List.append_assoc]
+          rw [← he] at hmax havoid ⊢
+          exact ih (chosen ++ [a]) (andTrueParts _ _ hh).2 hmax havoid
+
+theorem pruned_reference_bound {c : Nat}
+    (rules : List (List (Fin c) × List (Fin c))) (A : List (Fin c))
+    (D : Nat) (p : Fin c → Bool)
+    (hcheck : checkUpper rules A D [] (List.finRange c) = true)
+    (hmax : ((List.finRange c).filter p).length ≤ A.length)
+    (havoid : ∀ q ∈ rules, ¬ ((∀ a ∈ q.1, a ∈ A) ∧
+      (∀ b ∈ q.2, b ∈ (List.finRange c).filter p))) :
+    ((List.finRange c).filter p).length ≤ D := by
+  exact checkUpper_sound rules A D (List.finRange c) [] p hcheck hmax havoid
+
+theorem pruned_reference_positive :
+    checkUpper (c := 2) [([0], [0]), ([0], [1])] [0] 0 [] (List.finRange 2) = true := by
+  decide +kernel
+
+theorem pruned_reference_negative :
+    checkUpper (c := 2) [([0], [0])] [0] 0 [] (List.finRange 2) = false := by
+  decide +kernel
+
+#print axioms filter_length_le_plain
+#print axioms checkUpper_sound
+#print axioms pruned_reference_bound
+#print axioms pruned_reference_positive
+#print axioms pruned_reference_negative
+
 end Erdos580.Target35Kernel
