@@ -817,4 +817,117 @@ theorem real13970_reject_wrong_parent :
 #print axioms real13970_generic_layout
 #print axioms real13970_reject_wrong_parent
 
+
+/-- Check the original target's labels and edges, rather than trusting
+a proposed relabeling or a generator's assertion of isomorphism. -/
+def checkDecode {r n k : Nat}
+    (E : Fin k → Fin k → Bool)
+    (T : Sum (Fin r) (Sum Bool (Fin n)) → Sum (Fin r) (Sum Bool (Fin n)) → Bool)
+    (decode : Fin k → Sum (Fin r) (Sum Bool (Fin n))) : Bool :=
+  (List.finRange k).all fun a => (List.finRange k).all fun b =>
+    decide (decode a = decode b → a = b) &&
+    decide (E a b = true → T (decode a) (decode b) = true)
+
+theorem checkDecode_sound {r n k : Nat}
+    (E : Fin k → Fin k → Bool)
+    (T : Sum (Fin r) (Sum Bool (Fin n)) → Sum (Fin r) (Sum Bool (Fin n)) → Bool)
+    (decode : Fin k → Sum (Fin r) (Sum Bool (Fin n)))
+    (h : checkDecode E T decode = true) :
+    (∀ a b, decode a = decode b → a = b) ∧
+    (∀ a b, E a b = true → T (decode a) (decode b) = true) := by
+  have hh (a b : Fin k) :=
+    List.all_eq_true.mp (List.all_eq_true.mp h a (List.mem_finRange a))
+      b (List.mem_finRange b)
+  constructor
+  · intro a b he
+    exact (of_decide_eq_true (andTrueParts _ _ (hh a b)).1) he
+  · intro a b he
+    exact (of_decide_eq_true (andTrueParts _ _ (hh a b)).2) he
+
+/-- Sound forbidden mask pair for an original tree-free host.
+All layout and relabeling conditions are finite checks; adjacency,
+distinctness, and neighbor-list hypotheses remain graph obligations. -/
+theorem checked_full_pair_rule_sound {r n c k : Nat} {V : Type}
+    (E : Fin k → Fin k → Bool)
+    (T : Sum (Fin r) (Sum Bool (Fin n)) → Sum (Fin r) (Sum Bool (Fin n)) → Bool)
+    (decode : Fin k → Sum (Fin r) (Sum Bool (Fin n)))
+    (H : Fin c → Fin c → Bool) (f : Fin n → Fin c)
+    (parent : Fin r → Fin n) (A B : List (Fin c))
+    (G : V → V → Prop) (lab : Fin c → V) (s t : V)
+    (N : Fin r → List V)
+    (hD : checkDecode E T decode = true)
+    (hP : checkPlaced (coreOf T) H f = true)
+    (hI : checkOmitted (coreOf T) = true)
+    (hA : checkRequirements (coreOf T) f false A = true)
+    (hB : checkRequirements (coreOf T) f true B = true)
+    (hparent : checkLeafParents T parent = true)
+    (hno : checkLeafIndependent T = true)
+    (hsize : (placedVertices n).length + r ≤ k)
+    (hT : ∀ x y, T x y = true → T y x = true)
+    (hG : ∀ x y, G x y → G y x)
+    (hL : ∀ a b, lab a = lab b → a = b)
+    (hH : ∀ a b, H a b = true → G (lab a) (lab b))
+    (hst : s ≠ t) (hs : ∀ a, lab a ≠ s) (ht : ∀ a, lab a ≠ t)
+    (hdeg : ∀ i, (N i).Nodup ∧ k ≤ (N i).length)
+    (hN : ∀ i v, v ∈ N i → G (lab (f (parent i))) v)
+    (hfree : ¬ ∃ g : Fin k → V, (∀ a b, g a = g b → a = b) ∧
+      (∀ a b, E a b = true → G (g a) (g b))) :
+    ¬ ((∀ a ∈ A, G s (lab a)) ∧ (∀ b ∈ B, G t (lab b))) := by
+  intro h
+  have hdec := checkDecode_sound E T decode hD
+  apply hfree
+  exact transport_full_embedding T (fun a b => E a b = true) G decode
+    hdec.1 hdec.2
+    (checked_full_embedding T H f parent A B G lab s t N
+      hP hI hA hB hparent hno hsize hT hG hL hH hst hs ht
+      h.1 h.2 hdeg hN)
+
+def real13970Original (a b : Fin 17) : Bool :=
+  decide ((a.val, b.val) ∈ real13970Edges ∨ (b.val, a.val) ∈ real13970Edges)
+
+theorem real13970_checked_decode :
+    checkDecode real13970Original real13970FullT real13970Decode = true := by
+  decide +kernel
+
+theorem real13970_reject_constant_decode :
+    checkDecode real13970Original real13970FullT
+      (fun _ => real13970Decode 0) = false := by
+  decide +kernel
+
+/-- The actual archived mask rule now follows from the generic checker,
+with absence of the original 17-vertex tree as its only avoidance premise. -/
+theorem real13970_generic_forbidden {V : Type}
+    (G : V → V → Prop) (lab : Fin 17 → V) (s t : V)
+    (N : Fin 4 → List V)
+    (hG : ∀ x y, G x y → G y x)
+    (hL : ∀ a b, lab a = lab b → a = b)
+    (hC : ∀ a b, cycle17 a b = true → G (lab a) (lab b))
+    (hst : s ≠ t) (hs : ∀ a, lab a ≠ s) (ht : ∀ a, lab a ≠ t)
+    (hdeg : ∀ i, (N i).Nodup ∧ 17 ≤ (N i).length)
+    (hN : ∀ i v, v ∈ N i → G (lab (real13970Map (real13970ParentIndex i))) v)
+    (hfree : ¬ ∃ g : Fin 17 → V, (∀ a b, g a = g b → a = b) ∧
+      (∀ a b, real13970Original a b = true → G (g a) (g b))) :
+    ¬ ((∀ a ∈ ([0,4,1,2] : List (Fin 17)), G s (lab a)) ∧
+       (∀ b ∈ ([15,3] : List (Fin 17)), G t (lab b))) := by
+  have hsym : ∀ a b, real13970FullT a b = true → real13970FullT b a = true := by
+    intro a b he
+    unfold real13970FullT at *
+    exact decide_eq_true ((of_decide_eq_true he).elim Or.inr Or.inl)
+  have hsize : (placedVertices 11).length + 4 ≤ 17 := by decide +kernel
+  exact checked_full_pair_rule_sound real13970Original real13970FullT real13970Decode
+    cycle17 real13970Map real13970ParentIndex [0,4,1,2] [15,3] G lab s t N
+    real13970_checked_decode
+    real13970_generic_layout.2.2.1
+    real13970_generic_layout.2.2.2.1
+    real13970_generic_layout.2.2.2.2.1
+    real13970_generic_layout.2.2.2.2.2
+    real13970_generic_layout.1 real13970_generic_layout.2.1
+    hsize hsym hG hL hC hst hs ht hdeg hN hfree
+
+#print axioms checkDecode_sound
+#print axioms checked_full_pair_rule_sound
+#print axioms real13970_checked_decode
+#print axioms real13970_reject_constant_decode
+#print axioms real13970_generic_forbidden
+
 end Erdos580.Target35Kernel
