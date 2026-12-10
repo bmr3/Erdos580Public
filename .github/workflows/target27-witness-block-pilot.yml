@@ -1,0 +1,63 @@
+name: Target27 Case 7 8 local graph witness pilot
+on:
+  push:
+    branches: [target35-kernel]
+    paths:
+      - '.github/workflows/target27-witness-block-pilot.yml'
+      - 'lean/Target35Kernel/WitnessBlocks.lean'
+      - 'tools/target27_witness_block_pilot.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48456595887
+          github-token: ${{ github.token }}
+          name: target27-kernel-inputs
+          path: lean
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Restore dependencies and exact original input
+        run: |
+          set -euo pipefail
+          sha256sum -c generated.sha256
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 8f9d9cff6bd728b17a24e163c9402775d9e6a365
+          lake exe cache get
+          lake build Erdos580.GraphConnection Erdos580.Packed
+          python3 ../tools/target27_witness_block_pilot.py
+      - name: Check append rule and three original witness blocks
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/Target35Kernel .lake/build/lib/lean/GeneratedWitnessPilot witness-logs
+          lake env lean -o .lake/build/lib/lean/Target35Kernel/WitnessBlocks.olean Target35Kernel/WitnessBlocks.lean | tee witness-logs/rules.log
+          python3 ../tools/target35_axiom_audit.py witness-logs/rules.log Erdos580.Target35Kernel.checkRows_append Erdos580.Target35Kernel.numericSets_toList_append
+          for j in 0 1 2; do
+            timeout 240 lake env lean --tstack=262144 -o ".lake/build/lib/lean/GeneratedWitnessPilot/Block$j.olean" "GeneratedWitnessPilot/Block$j.lean" | tee "witness-logs/Block$j.log"
+            python3 ../tools/target35_axiom_audit.py "witness-logs/Block$j.log" "Erdos580.Target35Kernel.WitnessPilot$j.witness_block"
+          done
+          echo "PASS: 24 real witness rows and two append rules; original full case still open"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target27-witness-block-pilot
+          path: |
+            lean/GeneratedWitnessPilot/
+            lean/witness-logs/
+            lean/.lake/build/lib/lean/GeneratedWitnessPilot/
+            lean/.lake/build/lib/lean/Target35Kernel/WitnessBlocks.olean
+          include-hidden-files: true
+          retention-days: 30
