@@ -1,0 +1,151 @@
+name: Target27 audit archived modules and assemble nine complete cores
+on:
+  push:
+    branches: [target35-kernel]
+    paths:
+      - '.github/workflows/target27-archived-cores.yml'
+      - 'tools/target27_restore_core_parts.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48456595887
+          github-token: ${{ github.token }}
+          name: target27-kernel-inputs
+          path: lean
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48471128594
+          github-token: ${{ github.token }}
+          name: target27-kernel-core-2
+          path: archived/a0
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48471128594
+          github-token: ${{ github.token }}
+          name: target27-kernel-core-3
+          path: archived/a1
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48471128594
+          github-token: ${{ github.token }}
+          name: target27-kernel-core-4
+          path: archived/a2
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48472937671
+          github-token: ${{ github.token }}
+          name: target27-kernel-core-5
+          path: archived/a3
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48472937671
+          github-token: ${{ github.token }}
+          name: target27-kernel-core-6
+          path: archived/a4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48472937671
+          github-token: ${{ github.token }}
+          name: target27-kernel-core-7
+          path: archived/a5
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48472937671
+          github-token: ${{ github.token }}
+          name: target27-kernel-core-8
+          path: archived/a6
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48477451105
+          github-token: ${{ github.token }}
+          name: target27-kernel-core-9
+          path: archived/a7
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48477451105
+          github-token: ${{ github.token }}
+          name: target27-kernel-core-11
+          path: archived/a8
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48477451105
+          github-token: ${{ github.token }}
+          name: target27-kernel-core-13
+          path: archived/a9
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48481455068
+          github-token: ${{ github.token }}
+          name: target27-kernel-core-14
+          path: archived/a10
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48483102476
+          github-token: ${{ github.token }}
+          name: target27-isolated-Case_10_11
+          path: archived/a11
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48483102476
+          github-token: ${{ github.token }}
+          name: target27-isolated-Case_10_12
+          path: archived/a12
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48483102476
+          github-token: ${{ github.token }}
+          name: target27-isolated-Case_10_13
+          path: archived/a13
+      - name: Verify exact original generated inputs
+        run: sha256sum -c generated.sha256
+      - name: Install Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Get pinned dependencies
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 8f9d9cff6bd728b17a24e163c9402775d9e6a365
+          test "$(git -C .lake/packages/Erdos548 rev-parse HEAD)" = 4d1fc53e731c1bf68538543c47634ee761459ee9
+          lake exe cache get
+          lean --version
+      - name: Build only the certificate dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p kernel-reports .lake/build/lib/lean/Generated
+          lake build Erdos580.CycleRelabel 2>&1 | tee kernel-reports/prerequisites.log
+      - name: Restore 66 audited modules and prove all currently complete core theorems
+        run: |
+          set -euo pipefail
+          python3 ../tools/target27_restore_core_parts.py
+          mkdir -p .lake/build/lib/lean/GeneratedCoreParts core-part-reports
+          while read -r i; do
+            timeout 600 lake env lean --tstack=262144 -o ".lake/build/lib/lean/GeneratedCoreParts/Core$i.olean" "GeneratedCoreParts/Core$i.lean" 2>&1 | tee "core-part-reports/Core$i.log"
+            python3 ../tools/target35_axiom_audit.py "core-part-reports/Core$i.log" "core_${i}_of_long_cycle"
+          done < GeneratedCoreParts/ready.txt
+          echo "PASS: nine original complete core theorems"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target27-archived-core-parts
+          path: |
+            lean/GeneratedCoreParts/
+            lean/.lake/build/lib/lean/GeneratedCoreParts/
+            lean/.lake/build/lib/lean/Generated/
+            lean/core-part-reports/
+          include-hidden-files: true
+          retention-days: 30
