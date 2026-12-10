@@ -1,0 +1,96 @@
+name: Target35 order 11 coverage checkpoint
+on:
+  push:
+    branches: [target35-kernel]
+    paths:
+      - '.github/workflows/target35-tree-eleven-checkpoint.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  base:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48474764665
+          github-token: ${{ github.token }}
+          name: target35-strict-tree-ten-blocked
+          path: previous
+      - name: Install pinned Lean and NetworkX
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          python3 -m pip install networkx==3.6.1
+      - name: Generate exact finite witnesses through order eleven
+        run: |
+          python3 ../tools/target35_strict_tree_base.py --max-order 11
+          python3 ../tools/target35_block_tree_ten.py
+          python3 ../tools/target35_block_tree_eleven.py
+      - name: Build deductive prerequisites
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 8f9d9cff6bd728b17a24e163c9402775d9e6a365
+          lake exe cache get
+          lake build Erdos580.TreeWitness Erdos580.EqualityAssembly Erdos580.ExactDensity
+      - name: Rebuild verified tree coverage and save it independently
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/GeneratedTrees .lake/build/lib/lean/GeneratedEquality strict-base-logs
+          mkdir -p .lake/build/lib/lean/Target35Kernel
+          compile() {
+            local module="$1"
+            local log="strict-base-logs/${module//\//_}.log"
+            echo "Checking $module"
+            timeout 300 lake env lean --tstack=262144 -o ".lake/build/lib/lean/$module.olean" "$module.lean" 2>&1 | tee "$log"
+          }
+          # Reuse only modules whose generated source matches exactly.
+          reuse() {
+            local module="$1"
+            echo "Reusing $module"
+            cmp "$module.lean" "../previous/$module.lean"
+            cp "../previous/.lake/build/lib/lean/$module.olean" ".lake/build/lib/lean/$module.olean"
+            local log="strict-base-logs/${module//\//_}.log"
+            cp "../previous/$log" "$log"
+          }
+          for n in $(seq 1 10); do reuse "GeneratedTrees/Level$n"; done
+          for n in $(seq 1 8); do reuse "GeneratedTrees/Closure$n"; done
+          compile Target35Kernel/TreeCoverage
+          reuse GeneratedTrees/Closure9Data
+          for src in GeneratedTrees/Closure9Block*.lean; do reuse "${src%.lean}"; done
+          reuse GeneratedTrees/Closure9
+          compile GeneratedTrees/Level11
+          compile GeneratedTrees/Closure10Data
+          for src in GeneratedTrees/Closure10Block*.lean; do compile "${src%.lean}"; done
+          compile GeneratedTrees/Closure10
+          compile GeneratedTrees/All
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          s="\n".join(p.read_text() for p in Path("strict-base-logs").glob("*.log"))
+          names=["Erdos580.GeneratedTrees.complete_through11","Erdos580.GeneratedTrees.closure10"]+[f"Erdos580.GeneratedTrees.closure10_block{i}" for i in range(27)]
+          for n in names:
+              m=re.search(r"'"+re.escape(n)+r"' (?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])",s,re.S)
+              assert m,n
+              assert {a.strip() for a in (m.group(1) or "").split(",") if a.strip()} <= {"propext","Classical.choice","Quot.sound"},n
+          print("PASS: all 27 new attachment blocks and complete_through11")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target35-tree-eleven-checkpoint
+          path: |
+            lean/GeneratedTrees/
+            lean/strict-base-logs/
+            lean/.lake/build/lib/lean/GeneratedTrees/
+            lean/.lake/build/lib/lean/Target35Kernel/TreeCoverage.olean
+          include-hidden-files: true
+          retention-days: 30
