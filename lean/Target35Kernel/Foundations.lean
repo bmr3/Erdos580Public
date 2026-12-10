@@ -2128,4 +2128,147 @@ theorem real13970_reference12_density_exclusion {V : Type}
 #print axioms real13970_reference12_bound
 #print axioms real13970_reference12_density_exclusion
 
+
+/-- A clique of forbidden pairs contains at most one selected vertex. -/
+theorem filter_one_of_pairs {c : Nat} (q : Fin c → Bool) (xs : List (Fin c))
+    (hn : xs.Nodup)
+    (hp : ∀ a ∈ xs, ∀ b ∈ xs, a ≠ b → ¬ (q a = true ∧ q b = true)) :
+    (xs.filter q).length ≤ 1 := by
+  have hnd := filter_nodup_plain q xs hn
+  cases he : xs.filter q with
+  | nil => simp
+  | cons a rest =>
+    cases rest with
+    | nil => simp
+    | cons b bs =>
+      rw [he] at hnd
+      have hne : a ≠ b := by
+        intro h
+        subst b
+        exact (List.nodup_cons.mp hnd).1 (by simp)
+      have ha : a ∈ xs.filter q := by rw [he]; simp
+      have hb : b ∈ xs.filter q := by rw [he]; simp
+      have h1 := List.mem_filter.mp ha
+      have h2 := List.mem_filter.mp hb
+      exact False.elim (hp a h1.1 b h2.1 hne ⟨h1.2,h2.2⟩)
+
+theorem filtered_flatten_bound {c : Nat} (q : Fin c → Bool)
+    (gs : List (List (Fin c))) (h : ∀ g ∈ gs, (g.filter q).length ≤ 1) :
+    (gs.flatten.filter q).length ≤ gs.length := by
+  induction gs with
+  | nil => simp
+  | cons g gs ih =>
+    have hg := h g (by simp)
+    have ht := ih (fun x hx => h x (List.mem_cons.mpr (Or.inr hx)))
+    simp only [List.flatten_cons, List.filter_append, List.length_append, List.length_cons]
+    omega
+
+/-- The cover need not be a partition. Explicit coverage and pairwise
+incompatibility suffice, even if distinct groups overlap. -/
+theorem clique_cover_bound {c : Nat} (q : Fin c → Bool)
+    (gs : List (List (Fin c)))
+    (hc : ∀ a : Fin c, a ∈ gs.flatten)
+    (hn : ∀ g ∈ gs, g.Nodup)
+    (hp : ∀ g ∈ gs, ∀ a ∈ g, ∀ b ∈ g, a ≠ b →
+      ¬ (q a = true ∧ q b = true)) :
+    ((List.finRange c).filter q).length ≤ gs.length := by
+  have hf : (List.finRange c).Nodup := List.nodup_finRange
+  have hsub : (List.finRange c).filter q ⊆ gs.flatten.filter q := by
+    intro a ha
+    exact List.mem_filter.mpr ⟨hc a,(List.mem_filter.mp ha).2⟩
+  exact Nat.le_trans (distinct_subset_length _ _ (filter_nodup_plain q _ hf) hsub)
+    (filtered_flatten_bound q gs (fun g hg => filter_one_of_pairs q g (hn g hg) (hp g hg)))
+
+structure ShiftedRule17 where
+  shift : Fin 17
+  gap : Fin 17
+  witness : PairWitness17
+
+def ruleLeft17 (r : ShiftedRule17) : Fin 17 := rotate17 r.shift 0
+def ruleRight17 (r : ShiftedRule17) : Fin 17 := rotate17 r.shift r.gap
+
+def checkShiftedRule17 (A : List (Fin 17)) (r : ShiftedRule17) : Bool :=
+  checkWitness17 r.gap r.witness &&
+    (r.witness.req.all fun x => decide (rotate17 r.shift x ∈ A))
+
+theorem shifted_rule_sound17 {V : Type} (H : HamiltonHost17 V) (s t : V)
+    (A : List (Fin 17)) (r : ShiftedRule17) (q : Fin 17 → Bool)
+    (hcheck : checkShiftedRule17 A r = true)
+    (hst : s ≠ t) (hs : ∀ a, H.lab a ≠ s) (ht : ∀ a, H.lab a ≠ t)
+    (hA : ∀ a ∈ A, H.adj s (H.lab a))
+    (hq : ∀ a, q a = true → H.adj t (H.lab a)) :
+    ¬ (q (ruleLeft17 r) = true ∧ q (ruleRight17 r) = true) := by
+  intro he
+  have hh := andTrueParts _ _ hcheck
+  apply witness17_sound r.gap r.witness (rotateHost17 H r.shift) s t
+    hh.1 hst (fun a => hs _) (fun a => ht _)
+  constructor
+  · intro a ha
+    exact hA _ (of_decide_eq_true (List.all_eq_true.mp hh.2 a ha))
+  · intro a ha
+    have ha' : a = 0 ∨ a = r.gap := by simpa using ha
+    rcases ha' with rfl | rfl
+    · exact hq _ he.1
+    · exact hq _ he.2
+
+def connects17 (r : ShiftedRule17) (a b : Fin 17) : Bool :=
+  decide ((ruleLeft17 r = a ∧ ruleRight17 r = b) ∨
+          (ruleLeft17 r = b ∧ ruleRight17 r = a))
+
+def checkCover17 (A : List (Fin 17)) (groups : List (List (Fin 17)))
+    (rules : List ShiftedRule17) : Bool :=
+  ((List.finRange 17).all fun a => decide (a ∈ groups.flatten)) &&
+    ((rules.all (checkShiftedRule17 A)) &&
+      (groups.all fun g => decide g.Nodup &&
+        (g.all fun a => g.all fun b => decide (a = b) ||
+          rules.any (fun r => connects17 r a b))))
+
+theorem checked_cover17_sound {V : Type} (H : HamiltonHost17 V) (s t : V)
+    (A : List (Fin 17)) (groups : List (List (Fin 17)))
+    (rules : List ShiftedRule17) (q : Fin 17 → Bool)
+    (hcheck : checkCover17 A groups rules = true)
+    (hst : s ≠ t) (hs : ∀ a, H.lab a ≠ s) (ht : ∀ a, H.lab a ≠ t)
+    (hA : ∀ a ∈ A, H.adj s (H.lab a))
+    (hq : ∀ a, q a = true → H.adj t (H.lab a)) :
+    ((List.finRange 17).filter q).length ≤ groups.length := by
+  have hh := andTrueParts _ _ hcheck
+  have hh' := andTrueParts _ _ hh.2
+  apply clique_cover_bound q groups
+  · intro a
+    exact of_decide_eq_true (List.all_eq_true.mp hh.1 a (List.mem_finRange a))
+  · intro g hg
+    exact of_decide_eq_true (andTrueParts _ _ (List.all_eq_true.mp hh'.2 g hg)).1
+  · intro g hg a ha b hb hne hab
+    have hgroup := (andTrueParts _ _ (List.all_eq_true.mp hh'.2 g hg)).2
+    have hab' := List.all_eq_true.mp (List.all_eq_true.mp hgroup a ha) b hb
+    have hr : rules.any (fun r => connects17 r a b) = true := by
+      simpa [hne] using hab'
+    obtain ⟨r,hm,hcon⟩ := List.any_eq_true.mp hr
+    have hban := shifted_rule_sound17 H s t A r q
+      (List.all_eq_true.mp hh'.1 r hm) hst hs ht hA hq
+    have he : (ruleLeft17 r = a ∧ ruleRight17 r = b) ∨
+        (ruleLeft17 r = b ∧ ruleRight17 r = a) := of_decide_eq_true hcon
+    rcases he with he | he
+    · apply hban
+      rw [he.1,he.2]
+      exact hab
+    · apply hban
+      rw [he.1,he.2]
+      exact ⟨hab.2,hab.1⟩
+
+theorem cover17_reject_missing_vertices :
+    checkCover17 [] [[0,1]] [] = false := by decide +kernel
+
+theorem cover17_accept_singletons :
+    checkCover17 [] ((List.finRange 17).map fun a => [a]) [] = true := by
+  decide +kernel
+
+#print axioms filter_one_of_pairs
+#print axioms filtered_flatten_bound
+#print axioms clique_cover_bound
+#print axioms shifted_rule_sound17
+#print axioms checked_cover17_sound
+#print axioms cover17_reject_missing_vertices
+#print axioms cover17_accept_singletons
+
 end Erdos580.Target35Kernel
