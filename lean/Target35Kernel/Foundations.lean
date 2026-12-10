@@ -983,7 +983,10 @@ theorem checkedCycleMap_comp {c : Nat} (H : Fin c → Fin c → Bool)
     fun he => hq'.1 a b (hp'.1 _ _ he)
   have he : H a b = true → H (p (q a)) (p (q b)) = true :=
     fun he => hp'.2 _ _ (hq'.2 _ _ he)
-  simp [hi, he]
+  change (decide (p (q a) = p (q b) → a = b) &&
+    decide (H a b = true → H (p (q a)) (p (q b)) = true)) = true
+  rw [decide_eq_true hi, decide_eq_true he]
+  rfl
 
 /-- Transport the concrete forbidden rule through any checked cycle map.
 Neighbor lists are available uniformly at every high vertex, so the
@@ -1069,13 +1072,16 @@ theorem checked_reference_bound {c : Nat}
     ((List.finRange c).filter p).length ≤ D := by
   let B := (List.finRange c).filter p
   have hh := List.all_eq_true.mp hcheck B (filter_mem_maskSubsets p (List.finRange c))
-  by_contra hnot
-  have h1 : decide (B.length ≤ D) = false := decide_eq_false hnot
-  have h2 : decide (A.length < B.length) = false := decide_eq_false (by omega)
-  have hb : pairBlocked rules A B = true := by
-    simpa [h1, h2] using hh
-  obtain ⟨q, hq, hA, hB⟩ := pairBlocked_sound rules A B hb
-  exact havoid q hq ⟨hA, hB⟩
+  by_cases hgood : B.length ≤ D
+  · exact hgood
+  · exfalso
+    have h1 : decide (B.length ≤ D) = false := by simp [hgood]
+    have hn : ¬ A.length < B.length := Nat.not_lt.mpr hmax
+    have h2 : decide (A.length < B.length) = false := by simp [hn]
+    have hb : pairBlocked rules A B = true := by
+      simpa [h1, h2] using hh
+    obtain ⟨q, hq, hA, hB⟩ := pairBlocked_sound rules A B hb
+    exact havoid q hq ⟨hA, hB⟩
 
 theorem small_reference_positive :
     checkReferenceBound (c := 2) [([0], [0]), ([0], [1])] [0] 0 = true := by
@@ -1096,5 +1102,30 @@ theorem small_reference_negative :
 #print axioms checked_reference_bound
 #print axioms small_reference_positive
 #print axioms small_reference_negative
+
+
+/-- The per-reference checker and the degree-sum lemma combine into a
+contradiction for the entire list of other exterior neighborhoods. -/
+theorem checked_profile_degree_contradiction {c : Nat}
+    (k m D : Nat) (rules : List (List (Fin c) × List (Fin c)))
+    (A : List (Fin c)) (ps : List (Fin c → Bool))
+    (hcheck : checkReferenceBound rules A D = true)
+    (hlen : ps.length = k - 1)
+    (htotal : 2 * m + A.length +
+      (ps.map (fun p => ((List.finRange c).filter p).length)).sum = k * k)
+    (hmax : ∀ p ∈ ps, ((List.finRange c).filter p).length ≤ A.length)
+    (havoid : ∀ p ∈ ps, ∀ q ∈ rules,
+      ¬ ((∀ a ∈ q.1, a ∈ A) ∧ (∀ b ∈ q.2, b ∈ (List.finRange c).filter p)))
+    (hstrict : 2 * m + A.length + (k - 1) * D < k * k) : False := by
+  let ds := ps.map (fun p => ((List.finRange c).filter p).length)
+  have hl : ds.length = k - 1 := by simpa [ds] using hlen
+  have hb : ∀ x ∈ ds, x ≤ D := by
+    intro x hx
+    obtain ⟨p, hp, he⟩ := List.mem_map.mp hx
+    rw [← he]
+    exact checked_reference_bound rules A D p hcheck (hmax p hp) (havoid p hp)
+  exact degree_certificate_sound k m A.length D ds hl htotal hb hstrict
+
+#print axioms checked_profile_degree_contradiction
 
 end Erdos580.Target35Kernel
