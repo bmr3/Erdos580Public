@@ -1,0 +1,82 @@
+name: Target35 joined orbit proof pilot
+on:
+  push:
+    branches: [target35-kernel]
+    paths:
+      - 'tools/target35_13970_join.py'
+      - 'lean/Target35Kernel/JoinedOrbitAssembly.lean'
+      - '.github/workflows/target35-joined-pilot.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48462726350
+          github-token: ${{ github.token }}
+          name: target35-full-cover-inputs
+          path: lean/GeneratedCovers17
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48462726350
+          github-token: ${{ github.token }}
+          pattern: target35-cover-shard-*
+          merge-multiple: true
+          path: lean
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          python3 -m pip install networkx==3.6.1
+      - name: Validate cover inputs and generate joined proofs
+        run: |
+          set -euo pipefail
+          (cd lean/GeneratedCovers17 && sha256sum -c manifest.sha256)
+          python3 tools/target35_13970_join.py --covers lean/GeneratedCovers17 --out lean/GeneratedJoined17
+          python3 - <<'PY'
+          from pathlib import Path
+          expected={p.stem for p in Path("lean/GeneratedCovers17").glob("Cover*.lean")}
+          found={p.stem for p in Path("lean/GeneratedCovers17").glob("Cover*.olean")}
+          assert expected==found,(len(expected),len(found),sorted(expected-found))
+          assert len(found)==156
+          print("Reusing",len(found),"compiled cover modules")
+          PY
+      - name: Compile joined proof terms
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          export LEAN_PATH=.
+          lean -o Target35Kernel/Foundations.olean Target35Kernel/Foundations.lean > joined-foundations.log
+          lean -o Target35Kernel/MaskCoverage.olean Target35Kernel/MaskCoverage.lean > joined-mask.log
+          lean -o Target35Kernel/LocalOrbitCoverage.olean Target35Kernel/LocalOrbitCoverage.lean > joined-local.log
+          lean -o Target35Kernel/JoinedOrbitAssembly.olean Target35Kernel/JoinedOrbitAssembly.lean | tee joined-assembly.log
+          for src in GeneratedJoined17/Prefix*.lean; do
+            timeout 180 lean "$src" | tee "${src%.lean}.log"
+          done
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          names=[]
+          for src in Path("GeneratedJoined17").glob("Prefix*.lean"):
+              log=src.with_suffix(".log").read_text()
+              for n in re.findall(r"(?m)^#print axioms (\w+)$",src.read_text()):
+                  m=re.search(r"'Erdos580\.Target35Kernel\."+re.escape(n)+r"' (?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])",log)
+                  assert m,n
+                  assert {x.strip() for x in (m.group(1) or "").split(",") if x.strip()} <= {"propext","Classical.choice","Quot.sound"},n
+                  names.append(n)
+          assert len(set(names))==4
+          print("PASS: four joined orbit blocks, no assumed representative-goodness premise")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target35-joined-pilot
+          path: |
+            lean/GeneratedJoined17/
+            lean/joined-*.log
