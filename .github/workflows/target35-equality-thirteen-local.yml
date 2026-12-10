@@ -1,0 +1,67 @@
+name: Target35 order 13 literal equality pilot
+on:
+  push:
+    branches: [target35-kernel]
+    paths:
+      - 'tools/target35_local_equality_thirteen.py'
+      - 'lean/Target35Kernel/LocalEquality.lean'
+      - '.github/workflows/target35-equality-thirteen-local.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean and NetworkX
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          python3 -m pip install networkx==3.6.1
+      - name: Generate order thirteen equality inputs only
+        run: |
+          python3 ../tools/target35_local_equality_thirteen.py
+          test "$(find GeneratedEquality -name 'Order13Local*.lean' | wc -l)" -eq 163
+      - name: Build deductive prerequisites
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 8f9d9cff6bd728b17a24e163c9402775d9e6a365
+          lake exe cache get
+          lake build Erdos580.TreeWitness Erdos580.EqualityAssembly Erdos580.ExactDensity
+      - name: Check three equality blocks across the actual order 13 inventory
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/GeneratedEquality .lake/build/lib/lean/Target35Kernel equality13-pilot
+          compile() {
+            local module="$1"
+            local log="equality13-pilot/${module//\//_}.log"
+            echo "Checking $module"
+            timeout 300 lake env lean --tstack=262144 -o ".lake/build/lib/lean/$module.olean" "$module.lean" 2>&1 | tee "$log"
+          }
+          compile Target35Kernel/LocalEquality
+          python3 ../tools/target35_axiom_audit.py equality13-pilot/Target35Kernel_LocalEquality.log Erdos580.Target35Kernel.layout_table_append
+          compile GeneratedEquality/Order13Data
+          for i in 0 81 162; do
+            name="Order13Local$i"
+            compile "GeneratedEquality/$name"
+            python3 ../tools/target35_axiom_audit.py "equality13-pilot/GeneratedEquality_$name.log" "Erdos580.GeneratedEquality.equality13_local$i"
+          done
+          echo "PASS: three literal order-13 blocks, 21 layouts; universal table not yet certified"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target35-equality-thirteen-local
+          path: |
+            lean/GeneratedEquality/Order13*.lean
+            lean/.lake/build/lib/lean/GeneratedEquality/Order13*.olean
+            lean/.lake/build/lib/lean/Target35Kernel/LocalEquality.olean
+            lean/equality13-pilot/
+          include-hidden-files: true
+          retention-days: 30
