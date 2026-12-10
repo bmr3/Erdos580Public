@@ -36,12 +36,12 @@ jobs:
           import re
           from pathlib import Path
           s=Path("path-core-general.log").read_text()
-          names=["Erdos580.Target35Kernel."+n for n in ["path_core_embedding","cycle_core_embedding","path_core_certificate_sound","path_core_certificate_long_cycle","pathPilot_ok","pathPilot_contains"]]+["Erdos580.Screening.normalized_pathShape_contains"]
+          names=["Erdos580.Target35Kernel."+n for n in ["path_prefix_general","path_core_embedding","cycle_core_embedding","path_core_certificate_sound","path_core_certificate_long_cycle","pathPilot_ok","pathPilot_contains"]]+["Erdos580.Screening.normalized_pathShape_contains"]
           for n in names:
               m=re.search(r"'"+re.escape(n)+r"' (?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])",s,re.S)
               assert m,n
               assert {a.strip() for a in (m.group(1) or "").split(",") if a.strip()} <= {"propext","Classical.choice","Quot.sound"},n
-          print("PASS: seven generic path core and normalized path declarations")
+          print("PASS: eight generic path core and normalized path declarations")
           PY
       - uses: actions/upload-artifact@v4
         if: always()

@@ -74,6 +74,16 @@ theorem path_core_certificate_sound (k c : Nat) (es : List (Nat × Nat))
   · exact hcert.2.1
   · exact hcert.2.2
 
+/-- Restrict a path to a prefix, without importing any certificate module. -/
+theorem path_prefix_general {V : Type*} (G : SimpleGraph V) {d n : Nat}
+    (h : d ≤ n) (z : Fin n → V) (hz : PathSequence G z) :
+    PathSequence G (z ∘ Fin.castLE h) := by
+  refine ⟨hz.1.comp (Fin.castLE_injective h), ?_⟩
+  intro i j hij
+  exact hz.2 (Fin.castLE h i) (Fin.castLE h j) hij
+
+#print axioms path_prefix_general
+
 /-- The degree and path proof works at every longer circumference, not
 just the particular length used to construct the certificate. -/
 theorem path_core_certificate_long_cycle (k d c : Nat) (hdc : d ≤ c)
@@ -86,7 +96,7 @@ theorem path_core_certificate_long_cycle (k d c : Nat) (hdc : d ≤ c)
     (hcycle : CycleSequence (G.induce (L : Set (Fin (2*k)))) hc z) :
     Contains G (pattern k es) :=
   path_core_certificate_sound k d es A parent p hcert G L hdeg
-    (z ∘ Fin.castLE hdc) (pathSequence_prefix _ hdc z hcycle.1)
+    (z ∘ Fin.castLE hdc) (path_prefix_general _ hdc z hcycle.1)
 
 /-- One nontrivial caterpillar at order 17, with a 9-vertex spine.
 This is a pilot, not an assertion about its historical inventory index. -/
