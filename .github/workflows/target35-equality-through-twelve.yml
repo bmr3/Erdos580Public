@@ -1,0 +1,110 @@
+name: Target35 universal equality through order 12
+on:
+  push:
+    branches: [target35-kernel]
+    paths:
+      - '.github/workflows/target35-equality-through-twelve.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48498020904
+          github-token: ${{ github.token }}
+          name: target35-equality-through11
+          path: base11
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48596216303
+          github-token: ${{ github.token }}
+          name: target35-local-tree-twelve-final
+          path: trees12
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48484319088
+          github-token: ${{ github.token }}
+          name: target35-equality-twelve-final
+          path: layouts12
+      - name: Install pinned Lean and NetworkX
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          python3 -m pip install networkx==3.6.1
+      - name: Restore exact checked inputs and generate only the universal assembly
+        run: |
+          set -euo pipefail
+          cp -a ../trees12/GeneratedTrees .
+          cp -a ../trees12/GeneratedLocalTrees .
+          cp -a ../base11/GeneratedEquality .
+          cp ../layouts12/GeneratedEquality/Order12*.lean GeneratedEquality/
+          python3 - <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0,"../tools")
+          from target35_generate_inputs import replace_once,execute
+          source=Path("../tools/assemble_equality.py").read_text()
+          source=replace_once(source,[("range(2,14)","range(2,13)"),('["rfl"]*12','["rfl"]*11'),("13","12"),("by native_decide","by first | rfl | decide +kernel")])
+          execute(source,"assemble_equality.py")
+          p=Path("GeneratedEquality/All.lean")
+          s=p.read_text()
+          reports="\n".join(f"#print axioms {stem}{n}" for n in range(2,13) for stem in ("same_rows","cover"))
+          p.write_text(s.replace("end Erdos580.GeneratedEquality",reports+"\nend Erdos580.GeneratedEquality").replace("set_option maxRecDepth 4096","set_option maxRecDepth 100000").replace("set_option maxHeartbeats 4000000","set_option maxHeartbeats 0"))
+          PY
+      - name: Build pinned deductive prerequisites
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 8f9d9cff6bd728b17a24e163c9402775d9e6a365
+          lake exe cache get
+          lake build Erdos580.TreeWitness Erdos580.EqualityAssembly Erdos580.ExactDensity
+      - name: Restore verified modules and audit their final declarations
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/{GeneratedTrees,GeneratedLocalTrees,GeneratedEquality,Target35Kernel} equality-through12-logs
+          cp ../trees12/.lake/build/lib/lean/GeneratedTrees/*.olean .lake/build/lib/lean/GeneratedTrees/
+          cp ../trees12/.lake/build/lib/lean/GeneratedLocalTrees/*.olean .lake/build/lib/lean/GeneratedLocalTrees/
+          cp ../trees12/.lake/build/lib/lean/Target35Kernel/*.olean .lake/build/lib/lean/Target35Kernel/
+          for f in ../base11/.lake/build/lib/lean/GeneratedEquality/*.olean; do
+            if [ "$(basename "$f")" != All.olean ]; then cp "$f" .lake/build/lib/lean/GeneratedEquality/; fi
+          done
+          cp ../layouts12/.lake/build/lib/lean/GeneratedEquality/Order12*.olean .lake/build/lib/lean/GeneratedEquality/
+          cp ../layouts12/.lake/build/lib/lean/Target35Kernel/EqualityBlocks.olean .lake/build/lib/lean/Target35Kernel/
+          python3 ../tools/target35_axiom_audit.py ../trees12/local-tree-logs/GeneratedTrees_All.log Erdos580.GeneratedTrees.complete_through12
+          python3 ../tools/target35_axiom_audit.py ../layouts12/equality-block-logs/GeneratedEquality_Order12.log Erdos580.GeneratedEquality.equality_layouts12
+      - name: Assemble and audit universal reductions
+        run: |
+          set -euo pipefail
+          timeout 900 lake env lean --tstack=262144 -o .lake/build/lib/lean/GeneratedEquality/All.olean GeneratedEquality/All.lean | tee equality-through12-logs/All.log
+          python3 - <<'PY'
+          import subprocess,sys
+          names=[f"Erdos580.GeneratedEquality.{stem}{n}" for n in range(2,13) for stem in ("same_rows","cover")]
+          names += ["Erdos580.GeneratedEquality."+n for n in ("equality_fin_through12","equality_through12","clique_partition_through12","regularEquality_through12","strict_density_through12_of_nondvd","lower_m_through12","external_degree_cap_through12")]
+          subprocess.run([sys.executable,"../tools/target35_axiom_audit.py","equality-through12-logs/All.log"]+names,check=True)
+          print("PASS: 29 universal assembly declarations through order 12")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target35-equality-through12
+          path: |
+            lean/GeneratedEquality/
+            lean/GeneratedTrees/
+            lean/GeneratedLocalTrees/
+            lean/.lake/build/lib/lean/GeneratedEquality/
+            lean/.lake/build/lib/lean/GeneratedTrees/
+            lean/.lake/build/lib/lean/GeneratedLocalTrees/
+            lean/.lake/build/lib/lean/Target35Kernel/*.olean
+            lean/equality-through12-logs/
+          include-hidden-files: true
+          retention-days: 30
