@@ -1,0 +1,101 @@
+name: Target27 independent subtree partition pilot
+on:
+  push:
+    branches: [target35-kernel]
+    paths:
+      - '.github/workflows/target27-partition-pilot.yml'
+      - 'tools/target27_partition_case.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: target27-partition-pilot-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        case: [Case_7_8]
+    defaults:
+      run:
+        shell: bash
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48456595887
+          github-token: ${{ github.token }}
+          name: target27-kernel-inputs
+          path: lean
+      - name: Verify exact generated inputs
+        run: sha256sum -c generated.sha256
+      - name: Install Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Get pinned dependencies
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 8f9d9cff6bd728b17a24e163c9402775d9e6a365
+          test "$(git -C .lake/packages/Erdos548 rev-parse HEAD)" = 4d1fc53e731c1bf68538543c47634ee761459ee9
+          lake exe cache get
+          lean --version
+      - name: Build only the certificate dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p kernel-reports .lake/build/lib/lean/Generated
+          lake build Erdos580.CycleRelabel 2>&1 | tee kernel-reports/prerequisites.log
+      - name: Compile semantic fragment rules and generate the real pilot
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/Target35Kernel
+          lake env lean -o .lake/build/lib/lean/Target35Kernel/FragmentedRefutation.olean Target35Kernel/FragmentedRefutation.lean | tee kernel-reports/fragment-rules.log
+          lake env lean -o .lake/build/lib/lean/Target35Kernel/LocalRefutation.olean Target35Kernel/LocalRefutation.lean | tee kernel-reports/local-rules.log
+          python3 ../tools/target27_partition_case.py
+      - name: Compile shared clause membership and three disjoint subtrees
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/GeneratedPartition
+          compile() {
+            local name="$1"
+            echo "Checking $name"
+            timeout 900 lake env lean --tstack=262144 -o ".lake/build/lib/lean/GeneratedPartition/$name.olean" "GeneratedPartition/$name.lean" | tee "kernel-reports/$name.log"
+          }
+          compile Data
+          compile Membership
+          while read -r i; do compile "Block$i"; done < GeneratedPartition/pilot.txt
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          root=Path("GeneratedPartition")
+          selected=["Membership"]+["Block"+i for i in (root/"pilot.txt").read_text().splitlines()]
+          total=0
+          for name in selected:
+              src=(root/(name+".lean")).read_text()
+              log=Path("kernel-reports/"+name+".log").read_text()
+              names=re.findall(r"(?m)^#print axioms (\w+)$",src)
+              assert names,name
+              for n in names:
+                  m=re.search(r"'Case_7_8\."+re.escape(n)+r"' (?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])",log,re.S)
+                  assert m,n
+                  assert {a.strip() for a in (m.group(1) or "").split(",") if a.strip()} <= {"propext","Classical.choice","Quot.sound"},n
+              total+=len(names)
+          print(f"PASS: three independent subtrees and shared membership; {total} declarations; complete certificate not yet claimed")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target27-partition-pilot
+          path: |
+            lean/kernel-reports/
+            lean/GeneratedPartition/
+            lean/.lake/build/lib/lean/GeneratedPartition/
+          include-hidden-files: true
+          retention-days: 30

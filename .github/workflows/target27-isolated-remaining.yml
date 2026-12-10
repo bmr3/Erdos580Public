@@ -1,0 +1,101 @@
+name: Target27 isolated remaining numeric cases
+on:
+  push:
+    branches: [target35-kernel]
+    paths:
+      - '.github/workflows/target27-isolated-remaining.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: target27-isolated-remaining-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        case: [Case_10_10, Case_10_11, Case_10_12, Case_10_13, Case_10_9]
+    defaults:
+      run:
+        shell: bash
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48456595887
+          github-token: ${{ github.token }}
+          name: target27-kernel-inputs
+          path: lean
+      - name: Verify exact generated inputs
+        run: sha256sum -c generated.sha256
+      - name: Install Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Get pinned dependencies
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 8f9d9cff6bd728b17a24e163c9402775d9e6a365
+          test "$(git -C .lake/packages/Erdos548 rev-parse HEAD)" = 4d1fc53e731c1bf68538543c47634ee761459ee9
+          lake exe cache get
+          lean --version
+      - name: Build only the certificate dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p kernel-reports .lake/build/lib/lean/Generated
+          lake build Erdos580.CycleRelabel 2>&1 | tee kernel-reports/prerequisites.log
+      - name: Check one outstanding certificate
+        run: |
+          set -euo pipefail
+          mkdir -p kernel-reports
+          name=${{ matrix.case }}
+          log="kernel-reports/$name.log"
+          echo "Checking $name"
+          rc=0
+          timeout 900 lake env lean -o ".lake/build/lib/lean/Generated/$name.olean" "Generated/$name.lean" > "$log" 2>&1 || rc=$?
+          if [ "$rc" -eq 0 ] && python3 ../tools/target27_kernel_audit.py "$name" "$log"; then
+            printf '%s\tPASS\t0\n' "$name" | tee -a kernel-reports/status.tsv
+          else
+            printf '%s\tFAIL\t%s\n' "$name" "$rc" | tee -a kernel-reports/status.tsv
+            head -n 50 "$log"
+            tail -n 30 "$log"
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target27-isolated-${{ matrix.case }}
+          path: |
+            lean/kernel-reports/
+            lean/.lake/build/lib/lean/Generated/*.olean
+          include-hidden-files: true
+          retention-days: 30
+  summary:
+    needs: check
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: target27-isolated-*
+          path: results
+      - name: Require exact coverage of the selected modules
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          expected={f"Case_10_{c}" for c in range(9,14)}
+          rows=[line.split("\t") for p in Path("results").rglob("status.tsv") for line in p.read_text().splitlines()]
+          passed={r[0] for r in rows if r[1:]==["PASS","0"]}
+          print(f"Accepted {len(passed & expected)} / {len(expected)}")
+          print("Not accepted:", sorted(expected-passed))
+          assert len(rows)==len(expected) and passed==expected
+          PY
