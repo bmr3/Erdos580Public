@@ -1,0 +1,107 @@
+name: Target27 recover eleven already audited modules
+on:
+  push:
+    branches: [target35-kernel]
+    paths:
+      - '.github/workflows/target27-restore-accepted.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: target27-restore-accepted-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        case: [Case_1_8, Case_1_9, Case_1_10, Case_1_11, Case_1_12, Case_1_13, Case_12_9, Case_12_10, Case_12_11, Case_12_12, Case_12_13]
+    defaults:
+      run:
+        shell: bash
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48456595887
+          github-token: ${{ github.token }}
+          name: target27-kernel-inputs
+          path: lean
+      - name: Verify exact generated inputs
+        run: sha256sum -c generated.sha256
+      - name: Install Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Get pinned dependencies
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 8f9d9cff6bd728b17a24e163c9402775d9e6a365
+          test "$(git -C .lake/packages/Erdos548 rev-parse HEAD)" = 4d1fc53e731c1bf68538543c47634ee761459ee9
+          lake exe cache get
+          lean --version
+      - name: Build only the certificate dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p kernel-reports .lake/build/lib/lean/Generated
+          lake build Erdos580.CycleRelabel 2>&1 | tee kernel-reports/prerequisites.log
+      - name: Recover one previously accepted certificate
+        run: |
+          set -euo pipefail
+          mkdir -p kernel-reports
+          name=${{ matrix.case }}
+          log="kernel-reports/$name.log"
+          echo "Checking $name"
+          rc=0
+          timeout 1800 lake env lean --tstack=262144 -o ".lake/build/lib/lean/Generated/$name.olean" "Generated/$name.lean" > "$log" 2>&1 || rc=$?
+          if [ "$rc" -eq 0 ] && python3 ../tools/target27_kernel_audit.py "$name" "$log"; then
+            printf '%s\tPASS\t0\n' "$name" | tee -a kernel-reports/status.tsv
+          else
+            printf '%s\tFAIL\t%s\n' "$name" "$rc" | tee -a kernel-reports/status.tsv
+            head -n 50 "$log"
+            tail -n 30 "$log"
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target27-restored-${{ matrix.case }}
+          path: |
+            lean/kernel-reports/
+            lean/generated.sha256
+            lean/.lake/build/lib/lean/Generated/*.olean
+          include-hidden-files: true
+          retention-days: 30
+  summary:
+    needs: check
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: target27-restored-*
+          path: results
+      - name: Verify every recovered module exists and passed
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          expected={f"Case_1_{c}" for c in range(8,14)} | {f"Case_12_{c}" for c in range(9,14)}
+          actual=set()
+          for p in Path("results").rglob("status.tsv"):
+              for line in p.read_text().splitlines():
+                  name,status,rc=line.split("\t")
+                  if status=="PASS" and rc=="0":
+                      module=list(p.parent.parent.rglob(name+".olean"))
+                      assert len(module)==1 and module[0].stat().st_size>0,name
+                      assert name not in actual,name
+                      actual.add(name)
+          print("Recovered:",sorted(actual))
+          print("Missing:",sorted(expected-actual))
+          assert actual==expected
+          PY

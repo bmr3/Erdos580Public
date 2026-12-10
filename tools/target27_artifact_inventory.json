@@ -1,0 +1,181 @@
+{
+  "description": "Artifact inventory from completed strict certificate jobs. Historical acceptance is not a substitute for an importable checked module.",
+  "inputs": {
+    "run": 48456595887,
+    "artifact": "target27-kernel-inputs"
+  },
+  "sources": [
+    {
+      "run": 48471128594,
+      "artifact": "target27-kernel-core-2",
+      "cases": [
+        "Case_2_8",
+        "Case_2_9",
+        "Case_2_10",
+        "Case_2_11",
+        "Case_2_12",
+        "Case_2_13"
+      ]
+    },
+    {
+      "run": 48471128594,
+      "artifact": "target27-kernel-core-3",
+      "cases": [
+        "Case_3_8",
+        "Case_3_9",
+        "Case_3_10",
+        "Case_3_11",
+        "Case_3_12",
+        "Case_3_13"
+      ]
+    },
+    {
+      "run": 48471128594,
+      "artifact": "target27-kernel-core-4",
+      "cases": [
+        "Case_4_8",
+        "Case_4_9",
+        "Case_4_10",
+        "Case_4_11",
+        "Case_4_12",
+        "Case_4_13"
+      ]
+    },
+    {
+      "run": 48472937671,
+      "artifact": "target27-kernel-core-5",
+      "cases": [
+        "Case_5_8",
+        "Case_5_9",
+        "Case_5_10",
+        "Case_5_11",
+        "Case_5_12",
+        "Case_5_13"
+      ]
+    },
+    {
+      "run": 48472937671,
+      "artifact": "target27-kernel-core-6",
+      "cases": [
+        "Case_6_8",
+        "Case_6_9",
+        "Case_6_10",
+        "Case_6_11",
+        "Case_6_12",
+        "Case_6_13"
+      ]
+    },
+    {
+      "run": 48472937671,
+      "artifact": "target27-kernel-core-7",
+      "cases": [
+        "Case_7_9",
+        "Case_7_10",
+        "Case_7_11",
+        "Case_7_12",
+        "Case_7_13"
+      ]
+    },
+    {
+      "run": 48472937671,
+      "artifact": "target27-kernel-core-8",
+      "cases": [
+        "Case_8_8",
+        "Case_8_9",
+        "Case_8_10",
+        "Case_8_11",
+        "Case_8_12",
+        "Case_8_13"
+      ]
+    },
+    {
+      "run": 48477451105,
+      "artifact": "target27-kernel-core-9",
+      "cases": [
+        "Case_9_8",
+        "Case_9_9",
+        "Case_9_10",
+        "Case_9_11",
+        "Case_9_12",
+        "Case_9_13"
+      ]
+    },
+    {
+      "run": 48477451105,
+      "artifact": "target27-kernel-core-11",
+      "cases": [
+        "Case_11_8",
+        "Case_11_9",
+        "Case_11_10",
+        "Case_11_11",
+        "Case_11_12",
+        "Case_11_13"
+      ]
+    },
+    {
+      "run": 48477451105,
+      "artifact": "target27-kernel-core-13",
+      "cases": [
+        "Case_13_8",
+        "Case_13_9",
+        "Case_13_10",
+        "Case_13_11",
+        "Case_13_12",
+        "Case_13_13"
+      ]
+    },
+    {
+      "run": 48481455068,
+      "artifact": "target27-kernel-core-14",
+      "cases": [
+        "Case_14_10",
+        "Case_14_11",
+        "Case_14_12",
+        "Case_14_13"
+      ]
+    },
+    {
+      "run": 48483102476,
+      "artifact": "target27-isolated-Case_10_11",
+      "cases": [
+        "Case_10_11"
+      ]
+    },
+    {
+      "run": 48483102476,
+      "artifact": "target27-isolated-Case_10_12",
+      "cases": [
+        "Case_10_12"
+      ]
+    },
+    {
+      "run": 48483102476,
+      "artifact": "target27-isolated-Case_10_13",
+      "cases": [
+        "Case_10_13"
+      ]
+    }
+  ],
+  "recover": [
+    "Case_1_8",
+    "Case_1_9",
+    "Case_1_10",
+    "Case_1_11",
+    "Case_1_12",
+    "Case_1_13",
+    "Case_12_9",
+    "Case_12_10",
+    "Case_12_11",
+    "Case_12_12",
+    "Case_12_13"
+  ],
+  "pending": [
+    "Case_7_8",
+    "Case_10_8",
+    "Case_10_9",
+    "Case_10_10",
+    "Case_12_8",
+    "Case_14_8",
+    "Case_14_9"
+  ]
+}
