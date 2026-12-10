@@ -1128,4 +1128,91 @@ theorem checked_profile_degree_contradiction {c : Nat}
 
 #print axioms checked_profile_degree_contradiction
 
+
+/-- A density table must cover every possible maximum neighborhood, not
+just a list of candidates supplied by an external generator. -/
+def checkDensityTable {c : Nat}
+    (k m U : Nat) (rules : List (List (Fin c) × List (Fin c)))
+    (bound : List (Fin c) → Nat) : Bool :=
+  (maskSubsets (List.finRange c)).all fun A =>
+    decide (U < A.length) ||
+    decide (2 * m + k * A.length < k * k) ||
+    (checkReferenceBound rules A (bound A) &&
+      decide (2 * m + A.length + (k - 1) * bound A < k * k))
+
+theorem checked_density_table {c : Nat}
+    (k m U : Nat) (rules : List (List (Fin c) × List (Fin c)))
+    (bound : List (Fin c) → Nat) (p0 : Fin c → Bool)
+    (ps : List (Fin c → Bool))
+    (hk : 1 ≤ k)
+    (hcheck : checkDensityTable k m U rules bound = true)
+    (hlen : ps.length = k - 1)
+    (htotal : 2 * m + ((List.finRange c).filter p0).length +
+      (ps.map (fun p => ((List.finRange c).filter p).length)).sum = k * k)
+    (hcap : ((List.finRange c).filter p0).length ≤ U)
+    (hmax : ∀ p ∈ ps,
+      ((List.finRange c).filter p).length ≤ ((List.finRange c).filter p0).length)
+    (havoid : ∀ p ∈ ps, ∀ q ∈ rules,
+      ¬ ((∀ a ∈ q.1, a ∈ (List.finRange c).filter p0) ∧
+         (∀ b ∈ q.2, b ∈ (List.finRange c).filter p))) : False := by
+  let A := (List.finRange c).filter p0
+  let ds := ps.map (fun p => ((List.finRange c).filter p).length)
+  have hl : ds.length = k - 1 := by simpa [ds] using hlen
+  have hb : ∀ x ∈ ds, x ≤ A.length := by
+    intro x hx
+    obtain ⟨p, hp, he⟩ := List.mem_map.mp hx
+    rw [← he]
+    exact hmax p hp
+  have hs := sum_le_length_mul ds A.length hb
+  rw [hl] at hs
+  have hprod : (k - 1) * A.length + A.length = k * A.length := by
+    calc
+      _ = ((k - 1) + 1) * A.length := by rw [Nat.add_mul, Nat.one_mul]
+      _ = _ := by rw [Nat.sub_add_cancel hk]
+  have ht : 2 * m + A.length + ds.sum = k * k := htotal
+  have hd : k * k ≤ 2 * m + k * A.length := by omega
+  have hc : ¬ U < A.length := Nat.not_lt.mpr hcap
+  have hd' : ¬ 2 * m + k * A.length < k * k := Nat.not_lt.mpr hd
+  have hh := List.all_eq_true.mp hcheck A (filter_mem_maskSubsets p0 (List.finRange c))
+  have hboth : (checkReferenceBound rules A (bound A) &&
+      decide (2 * m + A.length + (k - 1) * bound A < k * k)) = true := by
+    simpa [hc, hd'] using hh
+  exact checked_profile_degree_contradiction k m (bound A) rules A ps
+    (andTrueParts _ _ hboth).1 hlen htotal hmax havoid
+    (of_decide_eq_true (andTrueParts _ _ hboth).2)
+
+theorem density_table_positive :
+    checkDensityTable (c := 2) 2 1 1
+      [([0],[0]),([0],[1]),([1],[0]),([1],[1])] (fun _ => 0) = true := by
+  decide +kernel
+
+theorem density_table_negative :
+    checkDensityTable (c := 2) 2 1 1
+      [([0],[0]),([0],[1]),([1],[0])] (fun _ => 0) = false := by
+  decide +kernel
+
+/-- Independent arithmetic replacement for the finite three-vertex
+lemma used in the original small-order base. -/
+theorem kernel_missing_pair_center3 (x y : Fin 3) (hxy : x ≠ y) :
+    ∃ p : Fin 3, ∀ u v : Fin 3, u ≠ v → u ≠ p → v ≠ p →
+      (u = x ∧ v = y) ∨ (u = y ∧ v = x) := by
+  have hxyn : x.val ≠ y.val := fun he => hxy (Fin.ext he)
+  let p : Fin 3 := ⟨3 - x.val - y.val, by omega⟩
+  refine ⟨p, ?_⟩
+  intro u v huv hup hvp
+  have huvn : u.val ≠ v.val := fun he => huv (Fin.ext he)
+  have hupn : u.val ≠ p.val := fun he => hup (Fin.ext he)
+  have hvpn : v.val ≠ p.val := fun he => hvp (Fin.ext he)
+  have hp : p.val = 3 - x.val - y.val := rfl
+  have h : (u.val = x.val ∧ v.val = y.val) ∨
+      (u.val = y.val ∧ v.val = x.val) := by omega
+  rcases h with h | h
+  · exact Or.inl ⟨Fin.ext h.1, Fin.ext h.2⟩
+  · exact Or.inr ⟨Fin.ext h.1, Fin.ext h.2⟩
+
+#print axioms checked_density_table
+#print axioms density_table_positive
+#print axioms density_table_negative
+#print axioms kernel_missing_pair_center3
+
 end Erdos580.Target35Kernel
