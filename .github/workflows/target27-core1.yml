@@ -1,0 +1,88 @@
+name: Target27 assemble recovered core 1
+on:
+  push:
+    branches: [target35-kernel]
+    paths:
+      - '.github/workflows/target27-core1.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48456595887
+          github-token: ${{ github.token }}
+          name: target27-kernel-inputs
+          path: lean
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48630755703
+          github-token: ${{ github.token }}
+          pattern: target27-restored-Case_1_*
+          path: recovered
+      - name: Verify exact original generated inputs
+        run: sha256sum -c generated.sha256
+      - name: Install Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Get pinned dependencies
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 8f9d9cff6bd728b17a24e163c9402775d9e6a365
+          test "$(git -C .lake/packages/Erdos548 rev-parse HEAD)" = 4d1fc53e731c1bf68538543c47634ee761459ee9
+          lake exe cache get
+          lean --version
+      - name: Build only the certificate dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p kernel-reports .lake/build/lib/lean/Generated
+          lake build Erdos580.CycleRelabel 2>&1 | tee kernel-reports/prerequisites.log
+      - name: Restore six audited cases and prove original core 1
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/GeneratedCoreParts GeneratedCoreParts core-part-reports
+          python3 - <<'PY'
+          from pathlib import Path
+          import re,shutil,subprocess,sys
+          cases=[f"Case_1_{c}" for c in range(8,14)]
+          for case in cases:
+              root=Path("../recovered")/("target27-restored-"+case)
+              logs=list(root.rglob(case+".log"))
+              mods=list(root.rglob(case+".olean"))
+              assert len(logs)==len(mods)==1,(case,logs,mods)
+              subprocess.run([sys.executable,"../tools/target27_kernel_audit.py",case,str(logs[0])],check=True)
+              shutil.copy2(mods[0],Path(".lake/build/lib/lean/Generated"))
+          s=Path("Generated/CoreTheorems.lean").read_text()
+          starts=list(re.finditer(r"(?m)^theorem core_(\d+)_of_long_cycle\b",s))
+          assert [int(m[1]) for m in starts]==list(range(1,15))
+          section=s[starts[0].start():starts[1].start()]
+          assert "#print axioms core_1_of_long_cycle" in section
+          imports="\n".join("import Generated."+c for c in cases)
+          pre="\nopen Erdos580 Erdos580.GraphConnection\nset_option maxHeartbeats 0\nset_option warningAsError true\n"
+          Path("GeneratedCoreParts/Core1.lean").write_text(imports+pre+section)
+          PY
+          timeout 600 lake env lean --tstack=262144 -o .lake/build/lib/lean/GeneratedCoreParts/Core1.olean GeneratedCoreParts/Core1.lean 2>&1 | tee core-part-reports/Core1.log
+          python3 ../tools/target35_axiom_audit.py core-part-reports/Core1.log core_1_of_long_cycle
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target27-core1
+          path: |
+            lean/GeneratedCoreParts/
+            lean/.lake/build/lib/lean/GeneratedCoreParts/
+            lean/.lake/build/lib/lean/Generated/
+            lean/core-part-reports/
+          include-hidden-files: true
+          retention-days: 30
