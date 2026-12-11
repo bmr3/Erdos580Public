@@ -1,0 +1,141 @@
+name: Target27 assemble cores 7 and 12 independently
+on:
+  push:
+    branches: [target35-kernel]
+    paths:
+      - '.github/workflows/target27-core7-12.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - core: 7
+            run: 48626962643
+            artifact: target27-complete-case-7-8
+          - core: 12
+            run: 48627185745
+            artifact: target27-remaining-partition-Case_12_8
+    defaults:
+      run:
+        shell: bash
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48456595887
+          github-token: ${{ github.token }}
+          name: target27-kernel-inputs
+          path: lean
+      - uses: actions/download-artifact@v4
+        if: matrix.core == 7
+        with:
+          run-id: 48630982927
+          github-token: ${{ github.token }}
+          name: target27-archived-core-parts
+          path: archived
+      - uses: actions/download-artifact@v4
+        if: matrix.core == 12
+        with:
+          run-id: 48630755703
+          github-token: ${{ github.token }}
+          pattern: target27-restored-Case_12_*
+          path: recovered
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ matrix.run }}
+          github-token: ${{ github.token }}
+          name: ${{ matrix.artifact }}
+          path: special
+      - name: Verify exact original generated inputs
+        run: sha256sum -c generated.sha256
+      - name: Install Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Get pinned dependencies
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 8f9d9cff6bd728b17a24e163c9402775d9e6a365
+          test "$(git -C .lake/packages/Erdos548 rev-parse HEAD)" = 4d1fc53e731c1bf68538543c47634ee761459ee9
+          lake exe cache get
+          lean --version
+      - name: Build only the certificate dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p kernel-reports .lake/build/lib/lean/Generated
+          lake build Erdos580.CycleRelabel 2>&1 | tee kernel-reports/prerequisites.log
+      - name: Restore partition prerequisites and original core theorem
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/{GeneratedCoreParts,Target35Kernel} GeneratedCoreParts core-part-reports
+          for m in FragmentedRefutation LocalRefutation WitnessBlocks; do
+            lake env lean -o ".lake/build/lib/lean/Target35Kernel/$m.olean" "Target35Kernel/$m.lean"
+          done
+          python3 - <<'PY'
+          from pathlib import Path
+          import re,shutil,subprocess,sys
+          core=int("${{ matrix.core }}")
+          case=f"Case_{core}_8"
+          lib=Path(".lake/build/lib/lean")
+          special=Path("../special")
+          def one(root,name):
+              xs=list(root.rglob(name))
+              assert len(xs)==1,(name,xs)
+              return xs[0]
+          def audit(case,log):
+              subprocess.run([sys.executable,"../tools/target27_kernel_audit.py",case,str(log)],check=True)
+          # Restore the exact auxiliary modules without combining different
+          # cases' GeneratedPartition namespaces in one runner.
+          for package in ["GeneratedPartition","GeneratedWitness7","GeneratedWitnessFinal"]:
+              for f in special.rglob("*.olean"):
+                  if f.parent.name==package:
+                      dest=lib/package/f.name
+                      dest.parent.mkdir(parents=True,exist_ok=True)
+                      shutil.copy2(f,dest)
+          if core==7:
+              audit(case,one(special,"complete-case.log"))
+              shutil.copy2(one(special,case+".olean"),lib/"Generated"/(case+".olean"))
+              for c in range(9,14):
+                  n=f"Case_7_{c}"
+                  shutil.copy2(one(Path("../archived"),n+".olean"),lib/"Generated"/(n+".olean"))
+          else:
+              audit(case,one(special,"Final.log"))
+              shutil.copy2(one(special,"Final.olean"),lib/"Generated"/(case+".olean"))
+              for c in range(9,14):
+                  n=f"Case_12_{c}"
+                  root=Path("../recovered")/("target27-restored-"+n)
+                  audit(n,one(root,n+".log"))
+                  shutil.copy2(one(root,n+".olean"),lib/"Generated"/(n+".olean"))
+          cases=[f"Case_{core}_{c}" for c in range(8,14)]
+          s=Path("Generated/CoreTheorems.lean").read_text()
+          starts=list(re.finditer(r"(?m)^theorem core_(\d+)_of_long_cycle\b",s))
+          assert [int(m[1]) for m in starts]==list(range(1,15))
+          section=s[starts[core-1].start():starts[core].start()]
+          assert f"#print axioms core_{core}_of_long_cycle" in section
+          imports="\n".join("import Generated."+c for c in cases)
+          pre="\nopen Erdos580 Erdos580.GraphConnection\nset_option maxHeartbeats 0\nset_option warningAsError true\n"
+          Path(f"GeneratedCoreParts/Core{core}.lean").write_text(imports+pre+section)
+          PY
+          n=${{ matrix.core }}
+          timeout 600 lake env lean --tstack=262144 -o ".lake/build/lib/lean/GeneratedCoreParts/Core$n.olean" "GeneratedCoreParts/Core$n.lean" 2>&1 | tee "core-part-reports/Core$n.log"
+          python3 ../tools/target35_axiom_audit.py "core-part-reports/Core$n.log" "core_${n}_of_long_cycle"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target27-core${{ matrix.core }}-isolated
+          path: |
+            lean/GeneratedCoreParts/
+            lean/.lake/build/lib/lean/GeneratedCoreParts/
+            lean/.lake/build/lib/lean/Generated/
+            lean/core-part-reports/
+          include-hidden-files: true
+          retention-days: 30
