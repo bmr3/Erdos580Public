@@ -1,0 +1,115 @@
+name: Target27 assemble Case 10 8 numerical root from all 210 audited blocks
+on:
+  push:
+    branches: [target35-kernel]
+    paths:
+      - '.github/workflows/target27-case108-root.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48456595887
+          github-token: ${{ github.token }}
+          name: target27-kernel-inputs
+          path: lean
+      - name: Verify exact generated inputs
+        run: sha256sum -c generated.sha256
+      - name: Install Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Get pinned dependencies
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 8f9d9cff6bd728b17a24e163c9402775d9e6a365
+          test "$(git -C .lake/packages/Erdos548 rev-parse HEAD)" = 4d1fc53e731c1bf68538543c47634ee761459ee9
+          lake exe cache get
+          lean --version
+      - name: Build only the certificate dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p kernel-reports .lake/build/lib/lean/Generated
+          lake build Erdos580.CycleRelabel 2>&1 | tee kernel-reports/prerequisites.log
+      - name: Compile semantic fragment rules and generate the real pilot
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/Target35Kernel
+          lake env lean -o .lake/build/lib/lean/Target35Kernel/FragmentedRefutation.olean Target35Kernel/FragmentedRefutation.lean | tee kernel-reports/fragment-rules.log
+          lake env lean -o .lake/build/lib/lean/Target35Kernel/LocalRefutation.olean Target35Kernel/LocalRefutation.lean | tee kernel-reports/local-rules.log
+          python3 ../tools/target27_partition_remaining.py --case 'Case_10_8' --threshold 384
+          python3 ../tools/target27_split_remaining.py 'Case_10_8'
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48695767422
+          github-token: ${{ github.token }}
+          pattern: target27-case108-shard-*
+          path: shards
+      - name: Verify exact union and assemble numerical root
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/GeneratedPartition partition-progress
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,shutil,subprocess,sys
+          out=Path(".lake/build/lib/lean/GeneratedPartition")
+          reports=Path("kernel-reports")
+          src=Path("GeneratedPartition")
+          def one(root,n):
+              xs=list(root.rglob(n))
+              assert len(xs)==1,(root,n,xs)
+              return xs[0]
+          def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          shards=[Path("../shards")/f"target27-case108-shard-{i}" for i in range(4)]
+          def restore(root,name,audit=True,hashed=False):
+              source=src/(name+".lean")
+              assert digest(source)==digest(one(root,name+".lean"))
+              mod=one(root,name+".olean")
+              log=one(root,name+".log")
+              if hashed:
+                  assert digest(source)==one(root,name+".sha256").read_text().split()[0]
+                  assert digest(mod)==one(root,name+".olean.sha256").read_text().split()[0]
+              if audit:
+                  subprocess.run([sys.executable,"../tools/target27_partition_audit_generic.py","Case_10_8",str(source),str(log)],check=True)
+              else:
+                  assert "error:" not in log.read_text()
+              shutil.copy2(mod,out/mod.name)
+              shutil.copy2(log,reports/log.name)
+          restore(shards[0],"Data",False)
+          restore(shards[0],"Membership")
+          for i,root in enumerate(shards):
+              for n in ["Data","Membership"]:
+                  assert digest(one(root,n+".olean"))==digest(out/(n+".olean")),(i,n)
+          for i in range(210):
+              root=shards[i%4]
+              assert str(i) in one(root,"accepted.txt").read_text().split()
+              restore(root,f"Block{i}",True,True)
+          assert len(list(out.glob("Block*.olean")))==210
+          Path("partition-progress/accepted.txt").write_text("\n".join(map(str,range(210)))+"\n")
+          PY
+          timeout 1200 lake env lean --tstack=262144 -o .lake/build/lib/lean/GeneratedPartition/Root.olean GeneratedPartition/Root.lean 2>&1 | tee kernel-reports/Root.log
+          python3 ../tools/target27_partition_audit_generic.py Case_10_8 GeneratedPartition/Root.lean kernel-reports/Root.log
+          echo "PASS NUMERICAL ROOT Case_10_8" | tee partition-progress/root-pass.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target27-case108-root
+          path: |
+            lean/GeneratedPartition/
+            lean/.lake/build/lib/lean/GeneratedPartition/
+            lean/kernel-reports/
+            lean/partition-progress/
+          include-hidden-files: true
+          retention-days: 30
