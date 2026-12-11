@@ -1,0 +1,127 @@
+name: Target27 migrate two completed witness certificates
+on:
+  push:
+    branches: [target35-kernel]
+    paths:
+      - '.github/workflows/target27-integrate-witnesses.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [Case_10_9, Case_14_9]
+    defaults:
+      run:
+        shell: bash
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48456595887
+          github-token: ${{ github.token }}
+          name: target27-kernel-inputs
+          path: lean
+      - name: Verify exact generated inputs
+        run: sha256sum -c generated.sha256
+      - name: Install Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Get pinned dependencies
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 8f9d9cff6bd728b17a24e163c9402775d9e6a365
+          test "$(git -C .lake/packages/Erdos548 rev-parse HEAD)" = 4d1fc53e731c1bf68538543c47634ee761459ee9
+          lake exe cache get
+          lean --version
+      - name: Build only the certificate dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p kernel-reports .lake/build/lib/lean/Generated
+          lake build Erdos580.CycleRelabel 2>&1 | tee kernel-reports/prerequisites.log
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48675365195
+          github-token: ${{ github.token }}
+          name: target27-finalized-${{ matrix.case }}
+          path: old
+      - name: Relocate original checked sources and compile with distinct module identities
+        run: |
+          set -euo pipefail
+          ns='${{ matrix.case }}'
+          mkdir -p .lake/build/lib/lean/Target35Kernel kernel-reports
+          for m in FragmentedRefutation LocalRefutation WitnessBlocks; do
+            lake env lean -o ".lake/build/lib/lean/Target35Kernel/$m.olean" "Target35Kernel/$m.lean"
+          done
+          python3 ../tools/target27_kernel_audit.py "$ns" "$(find ../old -name complete-case.log -print -quit)"
+          python3 - "$ns" <<'PY'
+          from pathlib import Path
+          import re,sys
+          ns=sys.argv[1]
+          root=Path("../old")
+          mapping={"GeneratedPartition":f"Target27Strict.{ns}","GeneratedWitnessFinal":f"Target27Strict.{ns}.Witness"}
+          for package,new in mapping.items():
+              sources=list(root.rglob(package))
+              sources=[p for p in sources if p.is_dir() and list(p.glob("*.lean"))]
+              assert len(sources)==1,(package,sources)
+              for src in sources[0].glob("*.lean"):
+                  original=src.read_text()
+                  text=original
+                  for a,b in mapping.items():
+                      text=re.sub(r"(?m)^import "+a+r"\.", "import "+b+".",text)
+                  restored=text
+                  for a,b in reversed(list(mapping.items())):
+                      restored=re.sub(r"(?m)^import "+re.escape(b)+r"\.","import "+a+".",restored)
+                  assert restored==original,src
+                  dest=Path(*new.split("."))/src.name
+                  if package=="GeneratedPartition" and src.stem=="Final":dest=Path("Generated")/(ns+".lean")
+                  dest.parent.mkdir(parents=True,exist_ok=True)
+                  dest.write_text(text)
+          PY
+          compile() {
+            local module="$1" log="$2"
+            mkdir -p "$(dirname ".lake/build/lib/lean/$module.olean")"
+            timeout 900 lake env lean --tstack=262144 -o ".lake/build/lib/lean/$module.olean" "$module.lean" 2>&1 | tee "$log"
+          }
+          p="Target27Strict/$ns"
+          compile "$p/Data" kernel-reports/Data.log
+          compile "$p/Membership" kernel-reports/Membership.log
+          python3 ../tools/target27_partition_audit_generic.py "$ns" "$p/Membership.lean" kernel-reports/Membership.log
+          for f in "$p"/Block*.lean; do
+            name=$(basename "$f" .lean)
+            compile "$p/$name" "kernel-reports/$name.log"
+            python3 ../tools/target27_partition_audit_generic.py "$ns" "$f" "kernel-reports/$name.log"
+          done
+          compile "$p/Root" kernel-reports/Root.log
+          python3 ../tools/target27_partition_audit_generic.py "$ns" "$p/Root.lean" kernel-reports/Root.log
+          compile "$p/Witness/Base" kernel-reports/WitnessBase.log
+          for f in "$p"/Witness/Part*.lean; do
+            name=$(basename "$f" .lean)
+            compile "$p/Witness/$name" "kernel-reports/Witness$name.log"
+            python3 ../tools/target35_axiom_audit.py "kernel-reports/Witness$name.log" "$ns.witness_part${name#Part}"
+          done
+          compile "$p/Witness/All" kernel-reports/WitnessAll.log
+          python3 ../tools/target35_axiom_audit.py kernel-reports/WitnessAll.log "$ns.witness_checked"
+          compile "Generated/$ns" kernel-reports/Final.log
+          cat kernel-reports/Data.log kernel-reports/Root.log kernel-reports/Final.log > kernel-reports/complete-case.log
+          python3 ../tools/target27_kernel_audit.py "$ns" kernel-reports/complete-case.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target27-integrated-${{ matrix.case }}
+          path: |
+            lean/Target27Strict/
+            lean/Generated/${{ matrix.case }}.lean
+            lean/.lake/build/lib/lean/Target27Strict/
+            lean/.lake/build/lib/lean/Generated/
+            lean/kernel-reports/
+          include-hidden-files: true
+          retention-days: 30
