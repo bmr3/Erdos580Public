@@ -1,0 +1,127 @@
+name: Target27 resume Case 7 8 integration and audit root explicitly
+on:
+  push:
+    branches: [target35-kernel]
+    paths:
+      - '.github/workflows/target27-resume-integrate-case78.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [Case_7_8]
+    defaults:
+      run:
+        shell: bash
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48456595887
+          github-token: ${{ github.token }}
+          name: target27-kernel-inputs
+          path: lean
+      - name: Verify exact generated inputs
+        run: sha256sum -c generated.sha256
+      - name: Install Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Get pinned dependencies
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 8f9d9cff6bd728b17a24e163c9402775d9e6a365
+          test "$(git -C .lake/packages/Erdos548 rev-parse HEAD)" = 4d1fc53e731c1bf68538543c47634ee761459ee9
+          lake exe cache get
+          lean --version
+      - name: Build only the certificate dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p kernel-reports .lake/build/lib/lean/Generated
+          lake build Erdos580.CycleRelabel 2>&1 | tee kernel-reports/prerequisites.log
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48724657655
+          github-token: ${{ github.token }}
+          name: target27-integrated-Case_7_8
+          path: checkpoint
+      - name: Recover accepted relocated blocks and finish original conclusions
+        run: |
+          set -euo pipefail
+          ns=Case_7_8
+          mkdir -p .lake/build/lib/lean/Target35Kernel kernel-reports
+          for m in FragmentedRefutation LocalRefutation WitnessBlocks; do
+            lake env lean -o ".lake/build/lib/lean/Target35Kernel/$m.olean" "Target35Kernel/$m.lean"
+          done
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil,subprocess,sys
+          old=Path("../checkpoint")
+          p=Path("Target27Strict/Case_7_8")
+          shutil.copytree(old/"Target27Strict",Path("Target27Strict"),dirs_exist_ok=True)
+          shutil.copy2(old/"Generated/Case_7_8.lean",Path("Generated"))
+          out=Path(".lake/build/lib/lean")/p
+          out.mkdir(parents=True,exist_ok=True)
+          def one(n):
+              xs=list(old.rglob(n))
+              assert len(xs)==1,(n,xs)
+              return xs[0]
+          names=["Data","Membership"]+[f"Block{i}" for i in range(106)]
+          assert len(list(p.glob("Block*.lean")))==106
+          for name in names:
+              src=p/(name+".lean")
+              log=one(name+".log")
+              if name!="Data":
+                  subprocess.run([sys.executable,"../tools/target27_partition_audit_generic.py","Case_7_8",str(src),str(log)],check=True)
+              else:
+                  assert "error:" not in log.read_text()
+              shutil.copy2(one(name+".olean"),out)
+              shutil.copy2(log,Path("kernel-reports"))
+          # Historical Case_7_8 root intentionally left the check_ok
+          # report in Final. Add an explicit report, never skip the audit.
+          root=p/"Root.lean"
+          text=root.read_text()
+          assert "theorem check_ok" in text
+          assert "#print axioms check_ok" not in text
+          assert text.count("end Case_7_8")==1
+          root.write_text(text.replace("end Case_7_8","#print axioms check_ok\nend Case_7_8"))
+          PY
+          compile() {
+            local module="$1" log="$2"
+            mkdir -p "$(dirname ".lake/build/lib/lean/$module.olean")"
+            timeout 900 lake env lean --tstack=262144 -o ".lake/build/lib/lean/$module.olean" "$module.lean" 2>&1 | tee "$log"
+          }
+          p="Target27Strict/$ns"
+          compile "$p/Root" kernel-reports/Root.log
+          python3 ../tools/target27_partition_audit_generic.py "$ns" "$p/Root.lean" kernel-reports/Root.log
+          compile "$p/Witness/Base" kernel-reports/WitnessBase.log
+          for f in "$p"/Witness/Part*.lean; do
+            name=$(basename "$f" .lean)
+            compile "$p/Witness/$name" "kernel-reports/Witness$name.log"
+            python3 ../tools/target35_axiom_audit.py "kernel-reports/Witness$name.log" "$ns.witness_part${name#Part}"
+          done
+          compile "$p/Witness/All" kernel-reports/WitnessAll.log
+          python3 ../tools/target35_axiom_audit.py kernel-reports/WitnessAll.log "$ns.witness_checked"
+          compile "Generated/$ns" kernel-reports/Final.log
+          cat kernel-reports/Data.log kernel-reports/Root.log kernel-reports/Final.log > kernel-reports/complete-case.log
+          python3 ../tools/target27_kernel_audit.py "$ns" kernel-reports/complete-case.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target27-integrated-Case_7_8-recovered
+          path: |
+            lean/Target27Strict/
+            lean/Generated/${{ matrix.case }}.lean
+            lean/.lake/build/lib/lean/Target27Strict/
+            lean/.lake/build/lib/lean/Generated/
+            lean/kernel-reports/
+          include-hidden-files: true
+          retention-days: 30
