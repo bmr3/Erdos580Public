@@ -1,0 +1,130 @@
+name: Target27 collision-free integration pilot from accepted sources
+on:
+  push:
+    branches: [target35-kernel]
+    paths:
+      - '.github/workflows/target27-integration-pilot.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48456595887
+          github-token: ${{ github.token }}
+          name: target27-kernel-inputs
+          path: lean
+      - name: Verify exact generated inputs
+        run: sha256sum -c generated.sha256
+      - name: Install Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Get pinned dependencies
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 8f9d9cff6bd728b17a24e163c9402775d9e6a365
+          test "$(git -C .lake/packages/Erdos548 rev-parse HEAD)" = 4d1fc53e731c1bf68538543c47634ee761459ee9
+          lake exe cache get
+          lean --version
+      - name: Build only the certificate dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p kernel-reports .lake/build/lib/lean/Generated
+          lake build Erdos580.CycleRelabel 2>&1 | tee kernel-reports/prerequisites.log
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48627185745
+          github-token: ${{ github.token }}
+          name: target27-remaining-partition-Case_10_10
+          path: old1010
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48627185745
+          github-token: ${{ github.token }}
+          name: target27-remaining-partition-Case_12_8
+          path: old128
+      - name: Recompile only two small colliding certificates with unique imports
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/Target35Kernel kernel-reports
+          for m in FragmentedRefutation LocalRefutation; do
+            lake env lean -o ".lake/build/lib/lean/Target35Kernel/$m.olean" "Target35Kernel/$m.lean"
+          done
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          for ns,old,count in [("Case_10_10","old1010",2),("Case_12_8","old128",11)]:
+              root=Path("../"+old)
+              assert any(p.read_text().strip()=="PASS COMPLETE "+ns for p in root.rglob("complete-pass.txt"))
+              dest=Path("Target27Strict")/ns
+              dest.mkdir(parents=True,exist_ok=True)
+              expected=["Data","Membership"]+[f"Block{i}" for i in range(count)]+["Root","Final"]
+              for name in expected:
+                  src=list(root.rglob(name+".lean"))
+                  assert len(src)==1,(ns,name,src)
+                  original=src[0].read_text()
+                  # Only module import paths change, never declarations.
+                  new=re.sub(r"(?m)^import GeneratedPartition\.",f"import Target27Strict.{ns}.",original)
+                  assert new.replace(f"import Target27Strict.{ns}.","import GeneratedPartition.")==original
+                  target=(Path("Generated")/(ns+".lean")) if name=="Final" else dest/(name+".lean")
+                  target.write_text(new)
+          PY
+          compile() {
+            local module="$1" log="$2"
+            mkdir -p "$(dirname ".lake/build/lib/lean/$module.olean")"
+            timeout 900 lake env lean --tstack=262144 -o ".lake/build/lib/lean/$module.olean" "$module.lean" 2>&1 | tee "$log"
+          }
+          for ns in Case_10_10 Case_12_8; do
+            p="Target27Strict/$ns"
+            mkdir -p "kernel-reports/$ns"
+            logs="kernel-reports/$ns"
+            compile "$p/Data" "$logs/Data.log"
+            compile "$p/Membership" "$logs/Membership.log"
+            python3 ../tools/target27_partition_audit_generic.py "$ns" "$p/Membership.lean" "$logs/Membership.log"
+            for f in "$p"/Block*.lean; do
+              name=$(basename "$f" .lean)
+              compile "$p/$name" "$logs/$name.log"
+              python3 ../tools/target27_partition_audit_generic.py "$ns" "$f" "$logs/$name.log"
+            done
+            compile "$p/Root" "$logs/Root.log"
+            python3 ../tools/target27_partition_audit_generic.py "$ns" "$p/Root.lean" "$logs/Root.log"
+            compile "Generated/$ns" "$logs/Final.log"
+            python3 ../tools/target27_kernel_audit.py "$ns" "$logs/Final.log"
+          done
+          cat > IntegrationPilot.lean <<'LEAN'
+          import Generated.Case_10_10
+          import Generated.Case_12_8
+          set_option warningAsError true
+          #print axioms Case_10_10.no_unlabeled_graph
+          #print axioms Case_12_8.no_unlabeled_graph
+          LEAN
+          compile IntegrationPilot kernel-reports/IntegrationPilot.log
+          python3 ../tools/target35_axiom_audit.py kernel-reports/IntegrationPilot.log Case_10_10.no_unlabeled_graph Case_12_8.no_unlabeled_graph
+          echo "PASS: two original certificates coexist under unique module identities"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target27-collision-free-pilot
+          path: |
+            lean/Target27Strict/
+            lean/Generated/Case_10_10.lean
+            lean/Generated/Case_12_8.lean
+            lean/IntegrationPilot.lean
+            lean/.lake/build/lib/lean/Target27Strict/
+            lean/.lake/build/lib/lean/Generated/
+            lean/.lake/build/lib/lean/IntegrationPilot.olean
+            lean/kernel-reports/
+          include-hidden-files: true
+          retention-days: 30
