@@ -1,0 +1,51 @@
+name: Target35 full replay with detailed evidence
+on:
+  workflow_dispatch:
+  push:
+    branches: [audit/target35-full-0f1078e]
+    paths: ['review35/REPLAY_REQUEST.txt']
+permissions:
+  contents: read
+jobs:
+  full:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 359
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Confirm frozen package
+        run: git diff --exit-code 0f1078ed21dfeedd18785dd97500c6de8c196d77 HEAD -- target35/
+      - name: Reproduce and capture evidence
+        run: |
+          set +e
+          timeout --kill-after=30s 325m bash review35/run-review.sh full "$RUNNER_TEMP/target35-evidence"
+          rc=$?
+          set -e
+          mkdir -p "$RUNNER_TEMP/target35-evidence"
+          echo "$rc" > "$RUNNER_TEMP/target35-evidence/wrapper-exit-code.txt"
+          exit "$rc"
+      - if: always()
+        run: |
+          out="$RUNNER_TEMP/target35-evidence"
+          mkdir -p "$out"
+          if test -d "$out/work" && ! test -e "$out/stage-logs.tar.gz"; then
+            bash review35/collect-logs.sh "$out/work" "$out/stage-logs.tar.gz"
+          fi
+          if ! test -e "$out/exit-code.txt"; then
+            echo 'The process exit was not observed; there is no full-pass evidence.' > "$out/INCOMPLETE.txt"
+          fi
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: target35-detailed-review-evidence
+          path: |
+            ${{ runner.temp }}/target35-evidence/*.txt
+            ${{ runner.temp }}/target35-evidence/*.log
+            ${{ runner.temp }}/target35-evidence/*.tar.gz
+            ${{ runner.temp }}/target35-evidence/SHA256SUMS
+          retention-days: 30

@@ -78,3 +78,28 @@ manuscript and closure audit. A full rerun, even on independent hardware,
 cannot by itself certify that an implemented mathematical rule is sound.
 The focused replay is useful evidence for order 28, but it is not a Lean
 formalization and reuses the package's independent profile and other witness engines.
+
+### Additional check of the specialized G3 dependency
+
+The earlier stability paper https://arxiv.org/pdf/1507.05338 defines the
+F1 witness as K(t,t+2) with at most t-4 cross edges missing. In Section 4.5,
+Case 3.1 produces two components admitting length-three attachment paths
+with endpoints in A. Equation (43) confines the other attachments to A.
+The later stability paper https://arxiv.org/pdf/1704.02866, Theorem 2.3'
+and Lemma 3.2, explicitly uses this classification on the original graph
+containing the dense witness. These are the source hypotheses needed by
+the manuscript's narrower G3 independence argument. Inserting the two
+universal auxiliary vertices, choosing any two specified B endpoints,
+and substituting the internal edge and external path as in the manuscript
+produces a cycle of length 2t+2, contradicting the circumference bound.
+The source's case-specific attachment restrictions are essential; the
+printed abstract definition of G3 alone would not justify independence.
+
+The clean historical audit additionally passed `g3_bridge_check.py`
+on all 1, 25, 630 and 18424 maximum deletion sets at t=4,5,6,7 respectively,
+with explicit Hamilton cycles containing the prescribed auxiliary edges.
+The regenerated threshold gate found exactly 53 large-block requirements:
+36 odd-threshold, 16 even-threshold (each strictly above both G3 and G4
+caps), and one clique/closure requirement. This supports the narrower
+case-specific cover. A complete audit of every later embedding/partition
+implementation remains outside this targeted source check.
