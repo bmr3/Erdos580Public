@@ -1,0 +1,343 @@
+\documentclass[11pt]{article}
+% Use bundled Computer Modern fonts for this build.
+\usepackage{amsmath,amssymb,amsthm,booktabs,geometry,microtype}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{pdftitle={Computer-assisted verification through order 35 for Erdos Problem 580},pdfauthor={Bruno Marquez Rivera},pdfsubject={Computer-assisted research preprint; Target35 integral computational replay},pdfkeywords={graph theory, tree embedding, extremal graphs}}
+\geometry{margin=1.05in}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\ex}{\operatorname{ex}}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\N}{\mathbb{N}}
+
+\title{Computer-assisted verification through order 35 for Erd\H{o}s Problem 580}
+\author{Bruno Marquez Rivera}
+\date{17 December 2026 --- reviewer edition}
+\begin{document}
+\maketitle
+\begin{abstract}
+We establish a computer-assisted extension of the vertex formulation of Erd\H{o}s Problem 580 through order 35, building on the result through order 27. The reduction to marked tree cores, bipartite peeling inequalities and finite circumference problems leaves 82,572 tree--edge-count pairs and 1,211,478 circumference branches. Verified finite enumerations give exact coverage; the existing profile, template, stability, and refutation checkers provide exclusions. An integral checkpointed reproduction includes 153 selected hypergraph refutations, 734 order-16 template branches, 1,588 stability branches, and all 44,176 selected conditioned jobs (225,953 distinct premises). The claims are computer-assisted, using the cited mathematical theorems and the inspected C/C++ and Python programs, rather than a new Lean kernel formalization.
+\end{abstract}
+\section{Statement and scope}
+All graphs are finite and simple; containment means an injective edge-preserving map. Let $\mathcal P(n)$ assert that a graph on $n$ vertices with at least $\ceil{n/2}$ vertices of degree at least $\ceil{n/2}$ contains every nonempty tree on at most $\floor{n/2}$ vertices. The question is recorded in \cite{bloom}. Zhao proves the stronger edge formulation for sufficiently large orders \cite{zhao}; no explicit usable small-order threshold is invoked here. Earlier public finite verifications include Zeraoulia through order 19 \cite{zeraoulia}, Marshall through order 21 \cite{marshall}, and Jain through order 25 \cite{jain}, as documented in \cite{epad}. These are distinct results and the common reduction to a minimum-edge host and a marked core predates this extension. Our contribution here is the larger finite interval and the combined circumference, profile and block-template reductions; it is not a priority claim for orders already covered by those works. Our existing formal proof \cite{target27} establishes $\mathcal P(n)$ for $1\le n\le27$. The extension treats the four new even orders $2k$ for $14\le k\le17$.
+The Target27 proof was rebuilt from commit \texttt{77e1c78} by the Erd\H{o}s Problem a Day project \cite{epad}; the build also checked the literal vertex statement and rejected two modified certificates. That report is evidence for the prior result, not a review of this extension, nor a claim of journal peer review. Target27 uses native computation, whose transitive trust assumptions include \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}, \texttt{Lean.ofReduceBool} and \texttt{Lean.trustCompiler}; no \texttt{sorryAx} was reported. The present finite extension has a different, external-program trust boundary.
+
+The following is a computer-assisted argument, with its finite obligations and accepted replay specified in Appendix~\ref{integral}. We use the Erd\H{o}s--S\'os theorem and the equality characterization of Riordan--Scott \cite{rs}, and for the numerical classifier discard the established diameter-five and path-with-attached-star cases of Loebl--Koml\'os--S\'os \cite{ps,blw}. For the computer-assisted extension, these established results may be cited, provided the precise hypotheses of every invocation are verified. All computations in the tables below refer to the vertex formulation.
+
+\section{Normalization and leaf extension}\label{normal}
+It is sufficient to treat $n=2k$ and target trees of exactly $k$ vertices. For $k\ge1$, a smaller nonempty tree can be enlarged to order $k$ by successively adding a new vertex adjacent to exactly one existing vertex. Each step preserves connectedness and acyclicity; restricting an embedding of the enlarged tree gives an embedding of the original tree. The case $k=1$ follows by mapping the singleton to any host vertex. The assertion for $n=2k+1$ follows by deleting any vertex: at least $k$ vertices of original degree at least $k+1$ survive with degree at least $k$. The order-one assertion is vacuous.
+
+\begin{lemma}[Minimum-edge normalization]\label{norm}
+If $\mathcal P(2k)$ fails for a fixed $k$-vertex tree $T$, there is a $T$-free graph with partition $V(G)=L\sqcup S$ such that $|L|=|S|=k$, all vertices of $L$ have degree exactly $k$, and $S$ is independent. Every vertex of $S$ has degree at most $k-1$. Here $k\ge1$.
+\end{lemma}
+\begin{proof}
+Choose a counterexample with the fewest edges and let $L$ be its vertices of degree at least $k$. If $|L|\ge k+2$, removal of any edge leaves at least $k$ high-degree vertices, contradicting minimality. If $|L|=k+1$, deleting an edge can destroy the degree condition only when both endpoints belong to $L$ and both have degree exactly $k$: otherwise at most one high-degree vertex is lost, leaving at least $k$. Minimality forces this property for every edge. Hence every vertex in $L$ has degree exactly $k$, all its neighbors are in $L$, and these are precisely the other $k$ vertices of $L$. Thus $G[L]=K_{k+1}$, which contains $T$. Consequently $|L|=k$. An edge inside $S$ could be deleted. Also, if a vertex of $L$ had degree larger than $k$, it would have a neighbor in $S$ (there are only $k-1$ other vertices in $L$); that edge could be deleted while preserving the degree condition. Both possibilities contradict minimality.
+\end{proof}
+Set $H=G[L]$, $m=e(H)$, $B=G[L,S]$, and $E=e(B)$. Summing degrees in $L$ yields
+\begin{equation}\label{handshake}
+2m+E=k^2,\qquad e(G)=k^2-m.
+\end{equation}
+Let $r$ be the number of leaves of $T$ and $F$ the tree obtained by deleting all those leaves (for the nontrivial cases considered below). Put $f=k-r$ and $\ell_v=|N_T(v)\setminus V(F)|$ for $v\in V(F)$.
+
+\begin{lemma}[Leaf extension]\label{extend}
+If a partial embedding of $T$ contains $F$ and all not-yet-embedded vertices are leaves whose parents are mapped into $L$, then it extends to an embedding of $T$.
+\end{lemma}
+\begin{proof}
+As long as fewer than $k$ images are occupied, a parent in $L$ of degree $k$ has a free neighbor: at most $k-2$ of its neighbors are occupied (its own image is not its neighbor). Attach one leaf and repeat. Free neighbors may lie in either $L$ or $S$.
+\end{proof}
+The same argument applies when only a subset of original leaves is removed. A vertex of $S$ used as a parent can be treated first if it has enough free neighbors.
+
+\begin{lemma}[Density interval]\label{interval}
+For any residual counterexample not covered by the diameter-five result (in particular, the leaf-deleted core has order $f\ge3$),
+\begin{equation}\label{density}
+2k+1\le m,\qquad 2m<k(f-2).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Apply Erd\H{o}s--S\'os to $G$ and the fixed absent $T$. It gives $2e(G)\le 2k(k-2)$; equality is impossible because every equality graph is $(k-2)$-regular and $G$ has vertices of degree $k$. Equation~\eqref{handshake} gives the first inequality. If $H$ contains $F$, Lemma~\ref{extend} applies. Thus $2m\le k(f-2)$. If $F$ is a star (or has order at most two), the original tree has diameter at most four (respectively at most three), so these cases were already discarded.
+
+At equality, $H$ is a disjoint union of $t$ copies of $K_{f-1}$ by \cite{rs}. In particular, $f-1$ divides $k$. If it does not divide $k$, equality is already impossible. Otherwise $k=t(f-1)$, and $k>f-1$ forces $t\ge2$. Since $k=f+r$, this implies explicitly
+\[
+r+2=k-f+2\ge 2(f-1)-f+2=f.
+\]
+This inequality is a consequence of the equality hypothesis, not a general assumption on the number of leaves. Every vertex of $L$ has exactly $r+2$ neighbors in $S$, so averaging over the $k$ vertices of $S$ yields some $s\in S$ with $d(s)\ge r+2\ge f$. Each component has only $f-1$ vertices, so $s$ meets at least two components. Choose a leaf $v$ of $F$ with $\ell_v\le r/2$ (there are at least two leaves of $F$). Choose a component $C$ meeting $N(s)$ in the smallest positive number of vertices. Then $|N(s)\setminus C|\ge d(s)/2\ge(r+2)/2$. Embed the connected tree $F-v$ in $C=K_{f-1}$ with the neighbor of $v$ mapped to a neighbor of $s$. Map $v$ to $s$ and its $\ell_v$ leaves to distinct neighbors outside $C$. Apply Lemma~\ref{extend} to all remaining leaves. This contradicts absence of $T$ and proves strictness.
+\end{proof}
+
+\section{Oriented bipartite bounds}\label{bip}
+For a bipartite tree with part sizes $a,b$, use $a$ on the first host part. A bipartite graph with minimum degrees at least $b$ on its first part and $a$ on its second contains this tree with the prescribed orientation and with any chosen root mapped to any vertex in the appropriate part. This follows by extending in rooted tree order: each side always has enough unused neighbors for the next child.
+
+\begin{lemma}[Rectangular peeling]\label{peel}
+Let the positive target part sizes be $a,b$ and the host part sizes be $x,y$. If $x\ge a$, $y\ge b$ and there is no nonempty subgraph with the above minimum degrees, then
+\[
+e(B)\le (b-1)x+(a-1)y-(a-1)(b-1).
+\]
+If $x<a$ or $y<b$, use $e(B)\le xy$ instead.
+\end{lemma}
+\begin{proof}
+Delete vertices of current degree below their respective thresholds. Stop the first time the first part has size $a-1$ or the second has size $b-1$. Such a stopping time exists by the hypothesis. In the first case, with $z$ vertices remaining in the second part, the total edge count is at most
+$(b-1)(x-a+1)+(a-1)(y-z)+(a-1)z$.
+The second case is symmetric. Each deleted edge is counted at its first deleted endpoint. The inequality follows by simplification.
+\end{proof}
+For a balanced host, denote the bound by $P_k(a,b)=k(a+b-2)-(a-1)(b-1)$ (cf. \cite{waite}, Proposition 5.4). Let the two parts of $T$ have sizes $p,q$ and leaf counts $r_A,r_B$. Delete the $r_B$ leaves of the second part, embed the reduced tree into $B$ with the first part in $L$, and restore the removed leaves by Lemma~\ref{extend}. Hence absence implies
+\begin{align}\label{oriented}
+2m&\ge k(r_B+2)+(p-1)(q-r_B-1),\\
+2m&\ge k(r_A+2)+(q-1)(p-r_A-1).\nonumber
+\end{align}
+In the residual cases both reduced parts are nonempty; a reduction to a singleton is covered by the star case.
+
+\begin{lemma}[One-leaf improvement]\label{leaf}
+Suppose $a,b\ge2$ and $Q$ has a leaf in its $a$-vertex part. An oriented $Q$-free balanced bipartite graph with parts of size $k\ge\max(a,b)$ has at most
+\begin{equation}\label{leafbound}
+L_k(a,b)=\min\{P_k(a,b),\max(P_k(a-1,b),(a-1)k+(k-a)(b-1))\}
+\end{equation}
+edges.
+\end{lemma}
+\begin{proof}
+Delete a leaf of $Q$ and peel with thresholds $b,a-1$. If no nonempty subgraph survives, Lemma~\ref{peel} gives $P_k(a-1,b)$. Otherwise let $X,Y$ be the surviving parts, of sizes $x,y$. The smaller tree embeds rooted at any vertex of $Y$ as the deleted leaf's parent. If such a vertex had original degree at least $a$, a neighbor outside the $a-1$ occupied first-part images would restore the leaf. Therefore each vertex of $Y$ has original degree exactly $a-1$, all in $X$, and $x\ge a-1$. Count residual edges and edges lost at each deletion:
+\[
+e(B)\le (a-1)y+(a-2)(k-y)+(k-x)\min(b-1,k-y).
+\]
+The last term counts edges deleted at first-part vertices, which have no neighbors in $Y$. Replace $x$ by $a-1$. The resulting piecewise linear function is increasing until $y=k-b+1$ and nonincreasing thereafter (slopes $1$ and $a-k$). Its maximum is $(a-1)k+(k-a)(b-1)$. Combine with the ordinary bound.
+\end{proof}
+Apply Lemma~\ref{leaf} in either orientation of each of the two reduced trees used for \eqref{oriented}, whenever the relevant part has a leaf and both part sizes are at least two. A bound $e(B)\le W$ becomes $m\ge\ceil{(k^2-W)/2}$.
+
+\begin{lemma}[One exceptional parent]\label{cap}
+Let $F$ have part sizes $a,b\ge2$, and suppose exactly one vertex $w$ in its second part is a parent of an original leaf of $T$, with $d_F(w)=1$ and $\ell_w=\ell$. Put $D=a+\ell-1$ and
+\[
+M=\max\{kD,(k-a+1)D+(a-1)(k-a)\}.
+\]
+If $G$ is $T$-free, then $E\le\max(P_k(a,b),M)$.
+\end{lemma}
+\begin{proof}
+If no subgraph with minimum degrees $b,a$ survives, use Lemma~\ref{peel}. Otherwise let $X,Y$ survive, and call vertices of $S$ of degree at least $D+1$ good. If $Y$ contains a good vertex, embed $F$ with $w$ there and first add its $\ell$ leaves: only $a$ of its neighbors in $L$ are occupied. Restore the other leaves at $L$. Thus no vertex of $Y$ is good.
+
+Delete $w$ and embed $F-w$ rooted at the former neighbor of $w$, with that neighbor mapped to any $x\in X$. If $d_H(x)\ge a$, a free neighbor in $L$ can receive $w$; if $x$ has a good neighbor outside $Y$, that vertex can receive $w$ and then its leaves. In both cases extension gives $T$. Consequently $d_H(x)\le a-1$ and no good vertex meets $X$. Each $x\in X$ has at least $k-a+1$ neighbors in $S$, all non-good. There are at most $a-1$ good vertices; each has degree at most $k-a$ since $|X|\ge a$. If there are $g$ good vertices, $E\le(k-g)D+g(k-a)$. Maximizing over $0\le g\le a-1$ yields $M$.
+\end{proof}
+
+
+
+\section{Degree cap and multiple leaf parents}\label{degreecap}
+\begin{lemma}[One external vertex]\label{deg}
+Let $\lambda=\max_{v\in F}\ell_v$. In a normalized counterexample with $f\ge3$, all vertices of $S$ have degree at most
+\begin{equation}\label{capdeg}
+U=\min\left(k-1,\max\left(f-1+\lambda,\ceil{(k+1)(f-2)/2}-m\right)-1\right).
+\end{equation}
+\end{lemma}
+\begin{proof}
+If $s$ meets both thresholds inside the maximum, the graph $H+s$ has at least $(k+1)(f-2)/2$ edges. It contains $F$ by Erd\H{o}s--S\'os, including at equality because $d(s)>f-2$ contradicts the regularity of an equality graph. If $s$ is used, at most $f-1$ vertices in $L$ are occupied; it has at least $\lambda$ free neighbors for its leaves. Restore those first and apply Lemma~\ref{extend}. Also $d(s)\le k-1$ by normalization.
+\end{proof}
+For a bipartition of $F$ with sizes $a,b$, let $t$ be the total number of original leaves whose parents are in the $b$-part. Call $s\in S$ good when $d(s)\ge D=a+t$. If the good subgraph $G[L,Y]$ has a nonempty $(b,a)$ minimum-degree subgraph, embed $F$ there. At most $a$ vertices of $L$ are used; each good image has at least $t$ free neighbors. Add all $t$ leaves at those images first, then restore the others at $L$. This argument works for any distribution of the $t$ leaves, not merely one exceptional parent.
+
+For fixed $E=k^2-2m$ and $U$ in \eqref{capdeg}, let $g=|Y|$. With $V=\min(U,D-1)$ and
+\[
+R(k,g,a,b)=\begin{cases}kg&g<b\text{ or } k<a,\\(b-1)k+(a-1)g-(a-1)(b-1)&\text{otherwise},\end{cases}
+\]
+absence requires $0\le g\le k$, with $g=0$ if $U<D$, and
+\begin{equation}\label{good}
+gD\le E\le gU+(k-g)V,\qquad
+E\le \min(gU,R(k,g,a,b))+(k-g)V.
+\end{equation}
+If no integer $g$ satisfies these inequalities, discard $(T,m)$.
+
+There is a second safe application of this test. Form $Q$ from $F$ by adjoining all $t$ leaves whose parents lie in the second part, but not the other leaves of $T$. Its part sizes are $a+t,b$. Remove all leaves in its first part: these are the $t$ newly adjoined leaves and all first-part leaves of $F$ (none of the newly adjoined leaves attaches to a first-part vertex). Write $a'$ for the remaining size. Whenever $a',b\ge1$ and the remaining tree is nonempty, use \eqref{good} with $a'$ in place of $a$, but retain the threshold $D=a+t$. An embedding of the reduced tree into the good graph extends by attaching the omitted first-part leaves at their good parents, always using at most $a+t$ vertices of $L$. Afterwards add the original leaves whose parents map into $L$. In the nontrivial cases in the classifier the reduced tree is connected: deleting leaves from one part of a tree with a nonempty remaining first part cannot disconnect it. This explains the second test in \texttt{new\_filters}.
+
+
+\section{Marked cores and cycle profiles}\label{profiles}
+Let $I$ be an independent subset of $V(F)$, and let $\phi$ embed $F-I$ into $H$. For each $v\in I$, choose a set $D_v$ of $\ell_v$ vertices of $L$ outside $\phi(F-I)$, with the sets $D_v$ pairwise disjoint. Define the required mask
+\[
+Q_v=\phi(N_F(v))\cup D_v.
+\]
+\begin{lemma}[Marked extension]\label{marked}
+If there are distinct vertices $s_v\in S$ with $Q_v\subseteq N_G(s_v)$, then $G$ contains $T$.
+\end{lemma}
+\begin{proof}
+Use $\phi$ on $F-I$, send $v$ to $s_v$, and send the original leaves at $v$ bijectively to $D_v$. Independence of $I$ ensures that no edge between two $s_v$ is required. All remaining leaf parents lie in $L$, so Lemma~\ref{extend} finishes the embedding.
+\end{proof}
+In particular, a mask witnessed for a singleton omitted set $I=\{v\}$ is forbidden at every vertex of $S$, and a pair of masks witnessed for the same two-element omitted set cannot occur at two distinct vertices of $S$. Masks can share images of core neighbors, but the reserved leaf images must be disjoint. The absence of a particular mask is monotone under passing to smaller neighborhoods. These witnesses can be generated on any known subgraph of $H$; extra edges cannot destroy an embedding.
+
+For an unmarked independent $I$ ($\ell_v=0$ for all $v\in I$), a useful sufficient condition is obtained without specifying the cut edges. Set
+\[
+b_v=k-\sum_{w\in N_F(v)}d_H(\phi(w)).
+\]
+The common neighborhood of the images in $S$ has size at least $b_v$, by the union bound on complements and the normalization $d_G(x)=k$ for $x\in L$. If the increasing rearrangement satisfies $b_{(i)}\ge i$, greedy selection yields distinct images $s_v$. This is a sufficient condition, not a characterization of all embeddings.
+
+Since $m\ge2k+1$, $H$ has a cycle. Choose a longest one $C$ of length $c$, relabel it in cyclic order, and set $R=L\setminus V(C)$. Put
+\begin{align*}
+x=e(H[C]),\quad y=e_H(C,R),\quad z=e(H[R]),\qquad x+y+z=m,\\
+E_C=kc-2x-y,\qquad E_R=k(k-c)-2z-y.
+\end{align*}
+For each $s\in S$ the profile is $(|N(s)\cap C|,|N(s)\cap R|)$. Every allowed profile belongs to a finite set $A$ obtained by forbidding the upward closures of witnessed masks. Necessarily
+\[
+(E_C,E_R)\in k\operatorname{conv}(A).
+\]
+When using two-mask witnesses, fix a vertex $s^*$ of maximum cut degree and enumerate its possible neighborhood $N^*$. Every other $s$ has degree at most $|N^*|$ and avoids all masks paired with a subset of $N^*$. If their allowed profiles form $A_{N^*}$, the necessary condition is
+\[
+(E_C,E_R)-p(s^*)\in(k-1)\operatorname{conv}(A_{N^*}).
+\]
+The implemented upper concave envelope is a relaxation of this convex condition; it is enough to refute a point strictly above it or outside its horizontal interval. Cross-multiplied integer inequalities avoid rounding. Enumerate every possible $N^*$, modulo only permutations preserving the known host edges. Failure of every necessary profile test implies exclusion. Success of a test does not assert that a host exists.
+
+\paragraph{Integer profile recurrence.} As an alternative to the convex relaxation, set $v(a)=\max\{b:(a,b)\in A\}$, with value $-\infty$ for an empty fiber. Initialize $D_0(0)=0$ and $D_0(x)=-\infty$ for $x\ne0$. Then $D_{j+1}(x)=\max_a(D_j(x-a)+v(a))$. Induction on the number of vertices gives the exact upper bound over $j$ profiles with first-coordinate sum $x$. Thus $E_R>D_k(E_C)$ or an unreachable $E_C$ refutes the necessary condition. This remains a sound relaxation even when not every tuple of individually permitted profiles can coexist in one graph. The checked two-mask motor enumerates the distinguished neighborhood and uses the convex upper bound for the remaining vertices. Omitting additional restrictions only enlarges the allowed region and does not invalidate a strict exclusion. These are mathematical soundness arguments; the code must also implement the stated enumeration and arithmetic correctly.
+
+\begin{lemma}[Longest-cycle geometry]\label{geometry}
+Put $q=k-c$ and let $\mathcal A_d$ be the independent $d$-subsets of the fixed cyclic order of $C$. Define $J_c(d,e)=1$ if some $U\in\mathcal A_d$ and $V\in\mathcal A_e$ have no pair of distinct vertices at cyclic distance one or two, and $0$ otherwise. For each chord $h$ of $C$, let $\mathcal E_h$ be the endpoint pairs of spanning paths in $C+h$. Set
+\[
+ X_c(d)=\max_{U\in\mathcal A_d}\left(c+
+ \#\{h:\text{no }W\in\mathcal E_h\text{ satisfies }W\subseteq U\}\right).
+\]
+For the sorted exterior cycle degrees $0\le d_1\le\cdots\le d_q\le\floor{c/2}$, every such host satisfies
+\[
+ y=\sum_i d_i,\qquad z\le\sum_{i<j}J_c(d_i,d_j),
+ \qquad x\le X_c(d_q)\quad(q>0).
+\]
+For $q=0$, use $x\le\binom c2$. Thus for prescribed $(y,z)$ a necessary upper bound on $x$ is the maximum of the displayed $x$-bounds over all exterior degree multisets satisfying the two preceding constraints; an empty set of multisets is impossible.
+\end{lemma}
+\begin{proof}
+A vertex outside $C$ cannot meet consecutive cycle vertices, since it would extend $C$ by one. If two adjacent outside vertices meet distinct cycle vertices at cyclic distance one or two, replacing the short arc by the three-edge path through the two outside vertices makes a longer cycle. Hence each exterior edge contributes at most the corresponding compatibility indicator. Finally, a chord that supplies a spanning path in $C+h$ with endpoints both adjacent to one exterior vertex is impossible: that path and the exterior vertex form a $(c+1)$-cycle. Apply this to a vertex of largest exterior cycle degree. Enumeration of degree multisets gives the asserted relaxation; pairwise-compatible masks need not coexist globally.
+\end{proof}
+The geometry table generator enumerates masks and degree multisets. Its independent audit generates spanning paths by traversal, checks the compatibility table and verifies that the published upper bounds dominate those constraints. A more permissive chord table remains sound. Separate Erd\H{o}s--S\'os bounds apply to induced subgraphs of order at least $f$.
+
+\section{Exhaustive finite certificate interface}\label{cert}
+For a fixed $(T,m,c)$ let $C$ be the prescribed cycle. Every remaining edge on $L$ is optional. A forbidden set of optional edges is sound if adjoining it to $C$ yields an explicit copy of $F$, a longer cycle, or a marked-core/profile contradiction under the stated density hypotheses. The last kind of clause must carry its profile assumptions and proof; merely listing a clause as present in a prior program is insufficient.
+
+A refutation node consists of selected edges $A$, undecided edges $P$, and all other edges rejected. A split at $e\in P$ has children selecting and rejecting $e$. A terminal node may contain a forbidden set, violate an integer bound, or have insufficient available edges. In the latter case one may partition $P$ into sets of pairwise incompatible edges conditional on $A$: at most one edge in each set can be selected. Thus $|A|+q<m-c$ certifies impossibility when there are $q$ such sets. For weighted bounds by category, take the maximum possible contribution of each set. The same reasoning applies to the sum of two vertex degrees, counting a possible common edge twice. Every local check is finite, and induction on the refutation tree proves that no completion is possible. For symmetry, a cycle rotation or reflection and a permutation of $R$ preserve the problem; choosing a maximum chord-degree cycle vertex as the first vertex and ordering $R$ by degree into $C$ retains a representative of every orbit. These symmetry restrictions are only applied to the full optional-edge problem or to stabilizers of already fixed edges.
+
+\paragraph{Dense blocks.} Kopylov's bound \cite{fklv} for $c\ge4$ and a 2-connected block on $b\ge c+1$ vertices, with circumference at most $c$, is
+\[
+\max\{h(b,c+1,2),h(b,c+1,\floor{c/2})\},\quad
+h(b,q,a)=\binom{q-a}{2}+a(b-q+a).
+\]
+For $c=3$, use the Erd\H{o}s--Gallai bound $3(k-1)/2$ on the whole graph. For $b\le c$ use $\binom b2$; bridges contribute one edge. The total edge count is the sum over blocks, and the sum of block orders minus one is at most $k-1$, even for disconnected graphs. Enumerating partitions of this budget gives a necessary bound. Dense blocks beyond the stability threshold can be covered by the templates of Theorem~2.3 of \cite{fklv}, and non-Hamiltonian blocks of order $c+1$ by Bondy--Chv\'atal closures \cite{bc}. All template hypotheses, and every omitted case, must be checked. For the specialized family $\mathcal G_3$, the independence of its part $B$ must be justified in the relevant case of the cited stability proof; see the discussion below. The order-16 replay avoids this additional assumption entirely.
+
+Once a valid template covers a host, enumerate edge-deletion sets of the required cardinality up to automorphisms preserving the articulation vertices. A positive test is an explicit injective embedding, rechecked even when cached. Burnside's lemma gives an independent count of orbits, not by itself a proof of their distinctness or of embedding coverage. A computational checker must verify both coverage and maps, by a recursive leaf/deletion closure argument or explicit orbit witnesses. Products of block representatives may be streamed.
+
+
+\subsection{Coverage of conservative block templates}
+\begin{lemma}[Block-wise overcover]\label{overcover}
+Fix $k,m,c$ and let $H$ be a $k$-vertex graph with $m$ edges and circumference at most $c$, where $c\ge4$. For a nontrivial block of order $b$ let $u(b,c)$ be the clique bound if $b\le c$, and the Kopylov bound above otherwise. Treat a bridge as a block of order two. Enumerate every multiset of block orders $(b_i)$ with $\sum_i(b_i-1)\le k-1$. For each such list with $U=\sum_i u(b_i,c)\ge m$, set $d_i=m-U+u(b_i,c)$. Suppose the template list for block $i$ contains a spanning supergraph of every admissible block of order $b_i$ having at least $d_i$ edges. Form all disjoint unions and one-vertex identifications of these templates, using the block-cut forest, and append isolated vertices to reach order $k$. The resulting list covers every such $H$ as a spanning subgraph, up to isomorphism.
+\end{lemma}
+\begin{proof}
+The actual block orders occur in the enumeration because their excess over one sums to $k$ minus the number of connected components. Blocks intersect only at articulation vertices and the incidence graph of blocks and articulation vertices in a component is a tree. Since all other blocks contribute at most $U-u(b_i,c)$ edges, the $i$th block contributes at least $d_i$. Choose its covering template. Root each block-cut tree and assemble blocks in an order in which a child meets the assembled part at its parent articulation vertex. The enumeration tries every such attachment, including multiple blocks at a common articulation, and starts new connected components by disjoint union. The chosen embeddings of the blocks agree at articulation vertices and nowhere else need their images coincide. The actual graph is therefore a spanning subgraph of one assembled template. Isolated vertices supply the unused order. If two intermediate templates are identified, the checked isomorphism transports all possible future attachments. This cannot remove a needed configuration.
+\end{proof}
+
+For the conservative order-16 implementation, the per-block cover is obtained as follows. When $b\le c$, use $K_b$. Otherwise write $q=c+1$ and $t=\lfloor c/2\rfloor$. For $b\ge q\ge9$ and $d_i>\max\{h(b,q,t-1),h(b,q,3)\}$, the stability theorem (Theorem 2.2 of \cite{fklv}) gives the two graphs $H(b,q,2)$ and $H(b,q,t)$ or, for even $q$, a deletion set of at most $t$ vertices leaving a star forest. Enlarge the deletion set to $t$ vertices and complete it to a clique joined to the remaining star forest. Enumerate all integer partitions of $b-t$ into star orders, including isolated vertices and single edges. This is a conservative cover: no independence hypothesis on a named part of the original stability families is needed. At the Kopylov equality bound the extremal characterization may instead be used. Outside the stability hypotheses, use $K_b$, or the same-order closure cover described next. A template with fewer than $d_i$ edges can be discarded since it cannot contain the actual block.
+
+For $b=q$, the non-Hamiltonian block can be replaced by its Bondy--Chv\'atal closure, which preserves non-Hamiltonicity and contains the block. It is still 2-connected, so the same Kopylov upper bound applies. In the complement of a closed graph, every edge has endpoint degree sum at least $b-1$, and maximum degree is at most $b-3$ by the original minimum degree of two. Exhaustive enumeration of complement degree sequences and their realizations, subject to these necessary restrictions and the edge count, covers every possible closure. A degree-sequence realization search must branch over all neighbor choices, not just one Havel--Hakimi realization.
+
+\begin{lemma}[Deletion and witness coverage]\label{deletecover}
+Assume the spanning templates cover every candidate graph of the specified order and density. To exclude them it suffices to enumerate all exact-density subgraphs, up to checked isomorphism, and exhibit a longer cycle or an embedding witness on each. Alternatively, at a supergraph $J$ one may exhibit such a witness and recursively exclude $J-e$ for every edge $e$ required by the witness, stopping whenever the remaining edge count is too small.
+\end{lemma}
+\begin{proof}
+Every exact-density subgraph is obtained by deletion of the appropriate number of distinct edges. If deletions are factored across the blocks, enumerate every allocation of their numbers. An orbit representative can replace a deletion set only under an explicitly checked permutation fixing the articulation vertices. Completeness follows inductively: a deletion set of size $a+1$ is an $a$-set and one extra edge, and the permutation carrying the $a$-set to its representative also transports the extra edge. A direct cycle or core witness persists in every subgraph containing its required edges. For the unmarked-independent-set witness of Section~\ref{profiles}, deleting edges elsewhere can only decrease the relevant internal degrees and increase the sufficient common-neighbor lower bounds. Hence a counterexample subgraph must omit at least one required edge. It belongs to one recursive child, and induction on the edge count proves the alternative. A memoized exclusion can be reused only after the entire relevant recursion succeeded, or by an isomorphism verified on the actual graphs. A failed heuristic search is never a certificate of impossibility.
+\end{proof}
+
+\paragraph{The specialized $\mathcal G_3$ case.}
+There is a narrower justification of the independence condition for hosts obtained from Case 3.1 of the proof in \cite{fkv16}, used in the stability argument of \cite{fklv}. In that case the bipartite core has parts $A,B_0$ of sizes $t,t+2$ and at most $t-4$ missing cross edges. There is a path $a_1xy a_2$ with its internal vertices outside the core. Suppose $b_1b_2$ is an edge in $B_0$. Choose $t$ vertices of $B_0$ including $b_1,b_2$; add one new vertex to each part, universal to the opposite part. The resulting balanced bipartite graph has part size $s=t+1$ and at least $s^2-(t-4)\ge s^2-s+4$ edges. The two disjoint two-edge paths through the new vertices, with endpoints $b_1,b_2$ and $a_1,a_2$, lie in a Hamilton cycle by Corollary 2.10 of \cite{fkv16}. Replace the first path by $b_1b_2$ and the second by $a_1xy a_2$. The result is a simple cycle of length $2t+2$ in the original graph, a contradiction. Thus $B_0$ is independent. The other singleton components assigned to $B$ in that case have neighbors only in $A$ by the attachment restrictions of the same proof, and have no edges to one another or to $B_0$. This establishes independence for this construction, not a new blanket assertion about every graph described by the printed definition of $\mathcal G_3$. The threshold audit below matches the specialized order-17 batches to the appropriate covers.
+
+\paragraph{Refining the high-density cover at order 17.}
+Theorem 2.3' and the proof of Lemma 3.2 in \cite{fklv} use the dense witness and the classification in Section 4.5 of \cite{fkv16}. For the $\mathcal G_3$ construction of Case 3.1 just discussed, let $j$ denote the size of the exterior star forest. There are at least two star components, so $j\ge4$, its internal edges number at most $j-2$, and at most $2j$ edges connect it to $A$. With the independent $B$ established for this construction,
+\[
+e(B_i)\le \binom t2+t(b-t-j)+3j-2.
+\]
+For $\mathcal G_4$ ($q=10$), the clique $A$ contributes three edges. A singleton star contributes at most three edges, an edge component at most seven, and a larger star of size $s$ at most $(s-1)+3+(s-1)\le3s$ edges. Hence the bound is $3+3(b-3)+\floor{(b-3)/2}$. This family is absent when $q\ne10$.
+
+The program \path{audit_stability_thresholds.py} enumerates the block excess budgets in Lemma~\ref{overcover} for all 1,588 stability identities in 30 batches. There are 53 distinct large-block requirements when batch parameters are retained: 36 above the threshold with odd $q$, 16 above the threshold with even $q$, and one below or at threshold. In each of the 16 even-$q$ cases the minimum required contribution strictly exceeds the maximum of the two bounds above. Thus the corresponding refined cover uses only $H(b,q,2)$, $H(b,q,t)$ and $\mathcal G_2$; for $\mathcal G_2$ we try every size of the nonempty part $B$, make $A$ a clique joined to $B$, and attach each remaining vertex to the distinguished $a_1,b_1$. For the low-density case the closure or clique cover suffices. The arithmetic check is independent of the recorded host-search results. The strengthened application of the source classification is an explicit mathematical dependency, not a consequence of the arithmetic check.
+
+For exact deletion, the initial colors within a block are twin classes of its template, with each articulation vertex in a singleton class. Two vertices in the same initial color with equal deletion neighborhoods outside their pair can be transposed while preserving the template and all previous deletions. Thus the choice of one more deleted edge can be reduced to one edge per unordered pair of such refined twin classes. The checker validates the twin relations and the color-preserving permutation taking a deletion set to its representative. Induction on the deletion deficit, followed by the product over the blocks, proves coverage as in Lemma~\ref{deletecover}. A canonical form need not be proven minimal to be a valid representative, provided the transporting permutation is checked.
+
+\paragraph{The special partitions at order 17.}
+Write $R=L\setminus V(C)$ and $q_R=|R|$. In the exterior path partition choose a longest path of $p$ vertices in $H[R]$ and let $n_0$ be the maximum number of cycle neighbors of a vertex of $R$. Every such neighborhood has no consecutive cycle vertices, for otherwise a cycle edge could be replaced by a two-edge path. Consequently $y\le q_R n_0$ and the Erd\H{o}s--Gallai path bound gives $z\le\floor{q_R(p-1)/2}$. Also $y\ge n_0$ and $z\ge p-1$. Choose a vertex attaining $n_0$: after relabeling, it lies at a path position up to reversal, or is the first vertex outside the path. All independent $n_0$-subsets of the cycle are enumerated modulo dihedral symmetry. In the chord partition, a lower bound $x_0$ on the number of cycle edges implies some cycle vertex has at least $\ceil{2(x_0-c)/c}$ incident chords. Relabel this vertex as zero and enumerate every subset of that many possible chord neighbors up to reflection. These choices need not determine the entire host; they only fix a necessary subgraph. The checker regenerates the subcase identities, checks the fixed subgraphs, and either obtains explicit positive witnesses or records the exact conditional profile tests with their integer caps. All 19 branches and all 130 distinct selected profile premises (70 jobs) are present in the new replay, with 1,190 direct core-witness occurrences. This is a replay under the common geometry and extension lemmas, not a proof by the agreement of historical counts.
+
+\paragraph{A same-order packing bound.} Three branches for tree 38002 ($f=c=12$, $m\in\{66,67,71\}$) use $x\le55$. If $x>55$, the complement of $H[C]$ has at most ten edges, hence maximum degree at most ten. The nonstar tree $F$ also has maximum degree at most ten. Their combined edge count is at most $11+10=21=2f-3$. By Bollob\'as--Eldridge \cite{be} (the exceptional pairs have order below 12), the two graphs pack, so $H[C]$ contains $F$. This contradicts Lemma~\ref{extend}. The bound is used directly in this non-Lean audit; the tree layout and maximum degree are checked by the partition selector, and the archived packing audit independently checks the small-order application.
+
+\section{The last two branches}\label{last}
+At tree order $17$ the final pair of branches has the same tree, index 1959, with $m=60,61$ and $c=10$. Its leaf-deleted core has an unmarked vertex $v$ of degree two. Deleting $v$ leaves two copies of the six-vertex tree $B$ obtained from a five-vertex path by attaching a leaf to the middle. The neighbor of $v$ in each half can be either endpoint of the long arms, by automorphism. This description was checked against the archived layout by graph isomorphism.
+
+The finite claim $\ex(7,B)=11$ was verified by two different C programs. One enumerates labeled hosts; the other marks all injective image edge masks and propagates containment upwards through the Boolean lattice of $2^{21}$ possible hosts. Both give 42 extremal labeled hosts. In the formal proof, a small Boolean checker with a completeness theorem can establish this claim directly.
+
+Suppose $y=e_H(C,R)\le3$. Then $x\ge60-3-21=36$ and $z\ge60-3-45=12$. Consequently $H[R]$ contains $B$. Delete two vertices of $C$ so that at most one remaining vertex meets $R$; this is possible because at most three cross-edges exist. At most $17$ edges are lost, leaving an eight-vertex graph with at least $19$ edges. Erd\H{o}s--S\'os implies it contains $B$, since an eight-vertex $B$-free graph has at most $16$ edges. Choose an interchangeable root of this copy avoiding the at most one remaining cross-incident vertex. Its $H$-degree is at most nine. In $R$, at most one vertex has cross-degree at least two, so an interchangeable root of its copy has $H$-degree at most seven. The root degrees sum to at most $16<17$. Their $S$-neighborhoods intersect, giving an image of $v$. All original leaves are restored at high vertices. Thus $y\le3$ cannot occur.
+
+For $y\ge4$, the archived split/color certificates have 4,065 and 2,877 nodes, respectively. They use the independent marked-core rules, symmetry and root-degree constraints. Their structural replays passed. The inherited clauses are linked to explicit witness checks or selected conditional premises, all of which now have accepted records. See the integral reconciliation in Appendix~\ref{integral}.
+
+\section{Recorded finite coverage and audit status}\label{audit}
+The classifier enumerates trees by their depth sequences, using a canonical rooted-tree encoding for comparison. Complete coverage of the representatives can be verified from the singleton: every leaf attachment to every representative at order $k-1$ is isomorphic to a listed representative at order $k$. This was checked independently through $k=17$; duplicates were also rejected. The residual set must then be derived from the semantic screening lemmas rather than inferred from matching counts alone.
+\begin{center}
+\begin{tabular}{rrrrr}\toprule
+$k$ & Trees & Residual trees & Pairs & Branches $3\le c\le k$\\\midrule
+14&3,159&117&1,016&12,192\\
+15&7,741&488&3,965&51,545\\
+16&19,320&1,634&16,124&225,736\\
+17&48,629&5,344&61,467&922,005\\\midrule
+& & &82,572&1,211,478\\\bottomrule
+\end{tabular}
+\end{center}
+The exact residual set was regenerated from the original trees using the screening inequalities. All 78,849 listed trees at the four new orders and all 486,374 single-leaf attachments were checked. The longest-cycle branch inventory was then rebuilt. The 674,548 elementary exclusions comprise 610,798 Kopylov-bound branches and 63,750 path-core branches; the remaining branches are covered by profile tests or separately enumerated certificate families. The signed left-shift issue in a historical cycle-mask rotation is avoided by the unsigned implementations used for the accepted proof families; a historical positive not replayed by that program is used only if covered by another accepted route.
+
+\section{Conclusion of the finite argument}
+\begin{theorem}[Computer-assisted verification]
+The vertex formulation $\mathcal P(n)$ of Erd\H{o}s Problem 580 holds for $1\le n\le35$.
+\end{theorem}
+\begin{proof}
+The prior result \cite{target27} covers $n\le27$. By Section~\ref{normal} it suffices to consider $n=2k$, $14\le k\le17$, and target trees of order $k$. Normalize a hypothetical counterexample and form its high-degree graph $H$. The tree inventory and the screening in Sections~\ref{normal}--\ref{degreecap} leave precisely the residual pairs in Section~\ref{audit}. The density lower bound guarantees a cycle in $H$, so the counterexample has one of the enumerated circumference identities. Kopylov's bound and the path-core argument exclude the elementary identities. The others are excluded by the marked extensions and profile bounds, exhaustive templates and deletion, or finite refutation trees with their discharged premises, according to the exact disjoint branch assignment verified in Appendix~\ref{integral}. Thus no residual identity can occur. This contradicts the assumed counterexample and proves the claim by the stated finite computations and the cited mathematical results.
+\end{proof}
+
+The trust boundary includes the cited mathematical theorems (in particular the equality characterization used in Lemma~\ref{interval}), the proof-to-code audit, the retained records, the Python interpreter, C/C++ compiler and libraries, and hardware. A successful receipt check is not a fresh execution of the accepted positive-producing programs. The package includes their sources and selections and separate regeneration entry points; a full new all-family execution from empty outputs has not yet been documented. An external reviewer should verify the semantic reduction and run the relevant checkers, not merely compare aggregate counts. This is not a new Lean kernel proof or independent referee certification. AI assisted the exploration, implementation and editing; the computational evidence and mathematical arguments are provided for author and independent reviewer scrutiny.
+
+
+\appendix
+\section{Integral checkpointed reproduction}\label{integral}
+The frozen integrated archive has SHA-256
+\begin{center}\small\texttt{e915de54a4bca084aad20b3c37fcfd9528}\\
+\texttt{504d11a3a4e4584e870482f3c67038}\end{center}
+(the two lines are consecutive). The four original nested input archives and their manifests were verified. The clean extraction rebuilt the geometry and profile-header tables, screening, auxiliary selections, template families, stability replays, and selected refutation stages. The execution used Python 3.12.16, NetworkX 3.6.1, GCC 14.2.0, assertions enabled, and UBSan with recovery disabled for the recompiled checked engines.
+
+The conditioned computations were resumed from the prior exactly keyed accepted checkpoint (44,144 jobs, 225,861 premises). Fresh regeneration of the inherited hypergraph dependencies produced 10,049 distinct conditioned premises instead of the former 9,957. The 92 additional premises required 44 incomplete grouped jobs with 104 premise occurrences, including 12 already accepted premises belonging to those jobs. The final selected replayer and its exact-key verifier returned zero with
+\begin{center}
+\texttt{TOTAL 44176 225953 DONE 44176 225953}.
+\end{center}
+The final checkpoint SHA-256 is
+\begin{center}\small\texttt{4e6dbafc50f4091be91c28162fb88fc18}\\
+\texttt{a10e8c079d41b08c4c0909cf0c41a2a}.\end{center}
+All 153 refutation trees (1,113,661 nodes), 53 new witness families, 42,587 representatives and 1,600,086 expanded clauses were rechecked. Every inherited conditioned premise is now linked to an accepted exact job. The separate triple proof checks accepted 51 certificates, 22,103 nodes, 18,182 representatives and 491,909 clauses.
+
+The order-16 auxiliary selection reproduced 1,911 branch identities, 1,675 jobs and 8,496 claims; 489 of the branches are already counted as profiles. All 734 designated template branches are accepted, with 699 clique, 25 general, and 10 exact-general identities. The order-15 caps for 89 auxiliary branches were regenerated with minimum strict integer slack one; the 194 minimum-density template tasks cover 369 branches, supplemented by six short-cycle branches. The order-14 alternative route covers 41 branches. The order-17 clique-block replayer accepted all 16,793 branches. The 1,545 historical stability identities were freshly replayed in all 30 batches; the 43 supplemental identities were also freshly replayed. All 19 special partitions and the 140 additional exact profile claims were checked.
+
+For the historical positive profile families, the original positive-producing job subsets were rerun with their existing witness checkers. The three continuation domains were also replayed; jobs yielding no needed positive claim are not proof obligations. The final union uses 506,202 exact profile identities; in particular the 92,692 historical order-16 cycle positives are covered by the 93,181 checked profile identities. This avoids repeating unnecessary failed or deferred explorations, rather than treating their outcomes as exclusions. No timeout is used as a positive certificate.
+
+\begin{center}
+\begin{tabular}{rrrr}\toprule
+$k$ & Circumference branches & Profile branches & Missing identities\\\midrule
+14&12,192&4,752&0\\
+15&51,545&20,582&0\\
+16&225,736&93,181&0\\
+17&922,005&387,687&0\\\midrule
+Total&1,211,478&506,202&0\\\bottomrule
+\end{tabular}
+\end{center}
+
+The integral receipt runner verifies the individual stage receipts, exact positive-job sets, regenerated inventory identities, and the final dependency union. On 17 December these checks were repeated on a scratch reconstruction of the two archives whose bytes were verified against the Git objects at commit \texttt{7a2fc7ef}. The complete selected checkpoint passed. Removing a grouped job, duplicating a job, replacing its positives by an empty list, or substituting density zero caused the selected checker to reject the altered record in every case. These controls test the exact-key interface, not the correctness of all search engines. In the same review, an empty-output replay regenerated all 153 hypergraph certificates and their 10,049 inherited conditioned premises, both single-edge and color dependency ledgers (3,538 and 5,893 branches), all 25 assigned order-16 general-template branches, and one historical profile family (69 jobs, 1,715 positive identities). The regenerated hypergraph premise set and both structural dependency ledgers matched the retained records exactly. The verification is checkpointed across multiple invocations, not a single uninterrupted from-zero run. It relies on the retained accepted conditioned checkpoint and the mathematical soundness argument for each finite procedure. The accompanying closure audit explains proof-to-code implications, using monotone forbidden masks, exact geometry caps, checked symmetry, induction over refutation trees, and exhaustive block-template deletion. Source and receipt manifests preserve the distinction between fresh results and the accepted checkpoint.
+
+\begin{thebibliography}{99}
+\bibitem{bloom} T. F. Bloom, \emph{Erd\H{o}s Problem 580}, Erd\H{o}s Problems database, \url{https://www.erdosproblems.com/580}, consulted 1 December 2026.
+\bibitem{zeraoulia} R. Zeraoulia, \emph{Certified SAT Verification of the Vertex Formulation of Erd\H{o}s Problem \#580 for Orders at Most 19}, July 2026, \url{https://www.preprints.org/manuscript/202607.1163}, archive \url{https://doi.org/10.5281/zenodo.21348157}.
+\bibitem{marshall} L. Marshall, finite verification through order 21 (October 2026), \url{https://github.com/LeeMarshall1113/ai-math-results}, archive \url{https://doi.org/10.5281/zenodo.23842047}.
+\bibitem{jain} B. Jain, finite SAT verification through order 25 (3 December 2026), archive \url{https://doi.org/10.5281/zenodo.24768994}.
+\bibitem{epad} Erd\H{o}s Problem a Day, \emph{Erd\H{o}s \#580: the small orders}, reconstruction and chronology report, \url{https://erdosproblemaday.com/day/580-trees-in-half-dense-graphs-every-n-up-to-27-lean-proof-rebuilt}, consulted 17 December 2026.
+\bibitem{zhao} Y. Zhao, Proof of the $(n/2-n/2-n/2)$ conjecture for large $n$, \emph{Electron. J. Combin.} 18 (2011), P27, \href{https://doi.org/10.37236/514}{doi:10.37236/514}.
+\bibitem{rs} O. Riordan and A. Scott, A short proof of the Erd\H{o}s--S\'os conjecture, arXiv:2609.15893v3 (2026), \url{https://arxiv.org/abs/2609.15893v3}.
+\bibitem{ps} D. Piguet and M. J. Stein, The Loebl--Koml\'os--S\'os conjecture for trees of diameter 5 and for certain caterpillars, \emph{Electron. J. Combin.} 15 (2008), R106, \url{https://arxiv.org/abs/0712.3382}.
+\bibitem{blw} C. Bazgan, H. Li and M. Wo\'zniak, On the Loebl--Koml\'os--S\'os conjecture, \emph{J. Graph Theory} 34 (2000), 269--276.
+\bibitem{waite} L. Waite and N. Aydin, Bipartite extremal numbers of trees, arXiv:2607.29579v2 (2026), \url{https://arxiv.org/abs/2607.29579v2}.
+\bibitem{fkv16} Z. F\"uredi, A. Kostochka and J. Verstra\"ete, Stability in the Erd\H{o}s--Gallai theorem on cycles and paths, I, arXiv:1507.05338, especially Corollary 2.10 and Case 3.1.
+\bibitem{fklv} Z. F\"uredi, A. Kostochka, R. Luo and J. Verstra\"ete, Stability in the Erd\H{o}s--Gallai theorem on cycles and paths, II, \emph{Discrete Math.} 341 (2018), 1253--1263, \url{https://arxiv.org/abs/1704.02866}.
+\bibitem{networkx} NetworkX Developers, \emph{NetworkX 3.6.1}, Python Package Index, \url{https://pypi.org/project/networkx/3.6.1/}.
+\bibitem{leantrust} Lean Language Reference, \emph{Validating a Lean Proof}, \url{https://lean-lang.org/doc/reference/latest/ValidatingProofs/}, see the discussion of native computation and the trust boundary through Lean 4.28.
+
+\bibitem{target27} B. Marquez Rivera, \emph{Finite core reductions for the vertex formulation of Erd\H{o}s Problem 580}, revision 8, 2026. Reproduction repository: \url{https://github.com/bmr3/Erdos580Public}, commit \texttt{77e1c78}.
+\bibitem{bc} J. A. Bondy and V. Chv\'atal, A method in graph theory, \emph{Discrete Math.} 15 (1976), 111--135.
+\bibitem{be} B. Bollob\'as and S. E. Eldridge, Packings of graphs and applications to computational complexity, \emph{J. Combin. Theory Ser. B} 25 (1978), 105--124.
+\end{thebibliography}
+\end{document}

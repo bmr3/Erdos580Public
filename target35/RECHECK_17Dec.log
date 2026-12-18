@@ -1,0 +1,65 @@
+17 December 2026: repeated testing from verified Git archive bytes
+Target35_integrated_replay_audit_15Dec.zip: OK
+Target35_integral_evidence_16Dec.tar.gz: OK
+PASS clean original job subset earlier_one_14_profile_1_14 647
+PASS clean original job subset earlier_two_14_profile_2_14 146
+PASS clean original job subset earlier_one_15_profile_1_15 3179
+PASS clean original job subset earlier_two_15_profile_2_15 842
+PASS clean original job subset earlier_one_16_profile_1_16 11175
+PASS clean original job subset earlier_two_16_profile_2_16 260
+PASS clean original job subset phase6_16_profile_2_16 2510
+PASS clean original job subset one_independent_profile_one_independent 38083
+PASS clean original job subset two_independent_profile_two_independent 69
+PASS clean original job subset two_pruned_profile_two_pruned 88
+PASS clean original job subset phase6_17_profile_two_pruned 76
+PASS clean original job subset shortorbit_phase6_17_profile_orbits 5996
+PASS clean original job subset phase8_fast_17_profile_mono_fast 1476
+PASS clean continuation exact16 1137
+PASS clean continuation exact17 13513
+PASS clean continuation exactfast17 17521
+PASS exact 140 extra profiles
+COMPLETE: all necessary selected computation families accepted; exact global branch join passed.
+The conditioned checkpoint includes prior accepted computations; this is a checkpointed reproduction, not a single uninterrupted all-from-zero run.
+PASS 14 profiles 4752
+PASS 15 profiles 20582
+PASS 15 historical cycle positives covered independently 20582 original cycle replay subset missing 0
+PASS 16 profiles 93181
+PASS 16 historical cycle positives covered independently 92692 original cycle replay subset missing 79051
+PASS 17 profiles 387687
+PASS 14 alternative 41
+PASS 15 block templates 375
+PASS 15 auxiliary 89
+PASS 16 auxiliary (profile overlap separately covered) 1422
+PASS 16 block templates 734
+PASS 17 clique hosts 16793
+PASS 17 stability hosts 1588
+PASS 17 single edge 3538
+PASS 17 color conflicts 5893
+PASS 17 hypergraphs 153
+PASS 17 triple certificates 83
+PASS 17 special partitions 19
+ORDER 14 all 12192 identities; elementary 7399
+ORDER 15 all 51545 identities; elementary 30499
+ORDER 16 all 225736 identities; elementary 130399
+ORDER 17 all 922005 identities; elementary 506251
+PASS all 1211478 branch identities; selected fresh premises 225953 missing 0
+Identity coverage only; relies on soundness and provenance of accepted historical computations.
+=== New hypergraph proof stages (tail) ===
+PASS 1959 60 [(0, [1, 9])]
+PASS 1959 61 [(0, [1, 9])]
+images=2520 hosts=2097152 ex=11 extremal_count=42
+PASS 153 tree identities / 1113661 nodes
+PASS 53 new witness families / 42587 representatives / 1600086 expanded clauses
+PASS 153 inherited clause dependency records {'conditional': 10049, 'cycle': 139, 'core': 36528} distinct conditional claims 10049
+RECORD AND DEPENDENCY CHECK ONLY; conditional premises and other theorem stages remain dependencies.
+HYPERGRAPH STAGE REPLAY PASSED, CONDITIONAL ON VERIFIED PREMISES AND COMMON REDUCTIONS. NOT A GLOBAL THEOREM GATE.
+=== Regenerated selected order-16 templates ===
+PASS all 25 selected order-16 general-template identities
+=== 14/15 fresh auxiliary ===
+COMPLETE 28 alternative short-template branches
+COMPLETE three chord branches
+COMPLETE 89 branches 179 jobs 870 premises
+PASS 89 branches; 870 premise occurrences; minimum slack 1
+PASS fresh k16 auxiliary records 1675 jobs / 8496 claims
+=== Dependency selection ===
+COMPLETE 5893
