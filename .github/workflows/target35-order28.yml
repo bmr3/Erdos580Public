@@ -1,0 +1,32 @@
+name: Order 28 focused clean reproduction
+on:
+  push:
+    branches: [audit/target35-full-0f1078e]
+    paths: ['.github/workflows/target35-order28.yml']
+permissions:
+  contents: read
+jobs:
+  order28:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 1344ceda117f7a90913d1bcbae089690caf4aef2
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Focused fresh replay
+        timeout-minutes: 30
+        run: bash review35/run-review.sh 28 "$RUNNER_TEMP/order28-evidence"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: order28-review-evidence
+          path: |
+            ${{ runner.temp }}/order28-evidence/*.txt
+            ${{ runner.temp }}/order28-evidence/*.log
+            ${{ runner.temp }}/order28-evidence/*.tar.gz
+            ${{ runner.temp }}/order28-evidence/SHA256SUMS
+          retention-days: 30
