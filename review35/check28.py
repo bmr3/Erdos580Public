@@ -136,6 +136,9 @@ def cap_cycle(c):
     limit=[0]
     for w in range(1,14):
         v=w+1
+        if c==3 and v>3:
+            limit.append(-10000)
+            continue
         e=math.comb(v,2) if v<=c else max(math.comb(c+1-a,2)+a*(v-c-1+a) for a in (2,c//2))
         limit.append(e)
     @cache
@@ -156,4 +159,80 @@ for k,m in got:
 remaining={(key(decode(list(map(int,r['layout'].split())))),int(r['m'])) for r in csv.DictReader((folder/'remaining29.csv').open())}
 print(len(path),'path',len(covered),'core',len(got-path-covered),'remaining')
 assert got-path-covered==remaining
-print('PASS exact residual set. The remaining pairs and mathematical reductions require separate verification.')
+print('PASS exact residual set.')
+if len(sys.argv)==4:
+    work=pathlib.Path(sys.argv[3])
+    profiles=set()
+    for filename in ('earlier_one_14_profile_1_14','earlier_two_14_profile_2_14'):
+        ledger=work/'profile_work/logs/profile_fresh'/(filename+'.jsonl')
+        assert (work/'profile_work/logs'/(filename+'.exit')).read_text().strip()=='0'
+        for i,c,ms,yes in map(json.loads,ledger.open()):
+            assert len(ms)==len(set(ms)) and len(yes)==len(set(yes)) and set(yes)<=set(ms)
+            profiles.update((i,c,m) for m in yes)
+    # Verify the short-template cover's stability hypotheses independently.
+    # Furedi--Kostochka--Luo--Verstraete, arXiv:1704.02866, Theorem 2.2.
+    @cache
+    def partitions(n,lo=1):
+        return ((),) if n==0 else tuple((i,)+p for i in range(lo,n+1) for p in partitions(n-i,i))
+    def h(b,c,a):
+        return math.comb(c+1-a,2)+a*(b-c-1+a)
+    def block_cap(b,c):
+        return math.comb(b,2) if b<=c else max(h(b,c,2),h(b,c,c//2))
+    short=set()
+    for r in map(json.loads,(work/'alternatives/publication/short14_replay.jsonl').open()):
+        c,i=r['job']
+        m=r['m']
+        assert c in (8,9,10)
+        assert all(ii==i and cc<=c and mm>=m for ii,cc,mm in r['identities'])
+        for n in range(1,14):
+            for partition in partitions(n):
+                sizes=[w+1 for w in partition]
+                upper=sum(block_cap(b,c) for b in sizes)
+                if upper<m:continue
+                for b in sizes:
+                    if b<=c:continue
+                    need=m-upper+block_cap(b,c)
+                    assert c%2==0 and c>=8
+                    assert need>max(h(b,c,2),h(b,c,c//2-1),h(b,c,3))
+        short.update(tuple(z) for z in r['identities'])
+    assert len(short)==28
+    chord=set()
+    for i,c,d,ms in map(json.loads,(work/'alternatives/publication/chord14_replay.jsonl').open()):
+        assert 2<=d<=c//2
+        chord.update((i,c,d,m) for m in ms)
+    seen=set()
+    reasons={}
+    from collections import Counter
+    counts=Counter()
+    for row in csv.DictReader((folder/'target29.csv').open()):
+        i,m=int(row['index']),int(row['m'])
+        tree=decode(list(map(int,row['layout'].split())))
+        tkey=key(tree)
+        core=tree.subgraph([v for v in tree if tree.degree(v)>1])
+        for c in range(3,15):
+            z=i,c,m
+            assert z not in seen
+            seen.add(z)
+            if m>cap_cycle(c):
+                why='circumference arithmetic'
+            elif max(dict(core.degree()).values())<=2 and c>=len(core):
+                why='core path in cycle'
+            elif bounds.get((key(core),c),92)<=m or (tkey,m) in covered:
+                why='independently checked core certificate'
+            elif (tkey,m) in path:
+                why='path edge bound'
+            elif z in profiles:
+                why='fresh independent profile engines'
+            elif z in short:
+                why='fresh short templates'
+            elif c+sum(c//2 if 2*d==c else c for d in range(2,c//2+1) if (i,c,d,m) not in chord)+(14-c)*(c//2)+math.comb(14-c,2)<m:
+                why='fresh chord constraints'
+            else:
+                raise AssertionError(('UNPROVED',z))
+            counts[why]+=1
+    assert len(seen)==1016*12
+    print('ORDER 28 branch coverage',dict(counts))
+    print('ORDER 28 FRESH COMPUTATIONAL COVERAGE PASSED',len(seen))
+    print('Trusts the manuscript reductions and fresh profile/template/chord engines; not a Lean proof.')
+else:
+    print('Remaining pairs and mathematical reductions require separate verification.')
