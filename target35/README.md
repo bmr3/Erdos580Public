@@ -2,7 +2,18 @@
 
 Computational extension of the **vertex formulation of Erdős problem #580 through host order 35**, using the previously verified base through order 27. This is not a proof for all orders, a new Lean formalization, or an external verdict. Start with the [reviewer-edition manuscript PDF](Target35_public.pdf), its [LaTeX source](Target35_public.tex), the [17 December review audit](AUDIT_17Dec.md), the [final run report](Target35_integral_certification_16Dec.md), and the [proof-to-code audit](Target35_closure_audit_16Dec.md). The final report supersedes the earlier audit's statements about which verification stages had run, not the mathematical obligations.
 
-## From a fresh checkout
+## Start here for Erdős Problem a Day
+
+Read the [independent review guide](REVIEWER.md) for system requirements, expected output, replay scope and the mathematical checks. Run from the repository root on Linux with Python 3.12. NetworkX and its license are included. The first command audits archived results and runs negative controls. The second adds the selected regeneration stages.
+
+```bash
+bash target35/review.sh receipts
+bash target35/review.sh full
+```
+
+The full route still needs an end-to-end run from empty outputs. Use a clean work directory for independent verification.
+
+## Manual receipt check
 
 Requires Linux, Python 3.12, NetworkX 3.6.1, Bash, unzip, tar, and GNU coreutils. The documented replay environment used Python 3.12.16 and GCC/G++ 14.2.0 with UBSan and assertions enabled. GCC/G++ and UBSan are needed for the older selected audit and for regeneration, not for checking the assembled receipts. Do not enable Python optimization or C/C++ `NDEBUG`.
 
@@ -11,7 +22,7 @@ From the repository root:
 ```sh
 python3 -m venv /tmp/target35-venv
 source /tmp/target35-venv/bin/activate
-python -m pip install 'networkx==3.6.1'
+python -m pip install --no-index --find-links target35/vendor --require-hashes -r target35/requirements-review.txt
 run=$(mktemp -d)
 bash target35/prepare_archives.sh "$run/archives"
 bash target35/replay_integral_receipts.sh "$run/archives" "$run/receipts"

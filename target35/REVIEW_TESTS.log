@@ -1,0 +1,167 @@
+Target35 reviewer checks, 17 December 2026
+Input snapshot d243a302810a99c9d604380349c9fdab9b09be93 plus review.sh and its vendored wheel
+Receipt run from a new work directory, exit 0
+RUN archives
+Target35_integrated_replay_audit_15Dec.zip: OK
+Target35_integral_evidence_16Dec.tar.gz: OK
+Target35_integrated_replay_audit_15Dec.zip: OK
+Target35_integral_evidence_16Dec.tar.gz: OK
+RUN receipts
+Target35_integrated_replay_audit_15Dec.zip: OK
+Target35_integral_evidence_16Dec.tar.gz: OK
+PASS clean original job subset earlier_one_14_profile_1_14 647
+PASS clean original job subset earlier_two_14_profile_2_14 146
+PASS clean original job subset earlier_one_15_profile_1_15 3179
+PASS clean original job subset earlier_two_15_profile_2_15 842
+PASS clean original job subset earlier_one_16_profile_1_16 11175
+PASS clean original job subset earlier_two_16_profile_2_16 260
+PASS clean original job subset phase6_16_profile_2_16 2510
+PASS clean original job subset one_independent_profile_one_independent 38083
+PASS clean original job subset two_independent_profile_two_independent 69
+PASS clean original job subset two_pruned_profile_two_pruned 88
+PASS clean original job subset phase6_17_profile_two_pruned 76
+PASS clean original job subset shortorbit_phase6_17_profile_orbits 5996
+PASS clean original job subset phase8_fast_17_profile_mono_fast 1476
+PASS clean continuation exact16 1137
+PASS clean continuation exact17 13513
+PASS clean continuation exactfast17 17521
+PASS exact 140 extra profiles
+COMPLETE: all necessary selected computation families accepted; exact global branch join passed.
+The conditioned checkpoint includes prior accepted computations; this is a checkpointed reproduction, not a single uninterrupted all-from-zero run.
+PASS 14 profiles 4752
+PASS 15 profiles 20582
+PASS 15 historical cycle positives covered independently 20582 original cycle replay subset missing 0
+PASS 16 profiles 93181
+PASS 16 historical cycle positives covered independently 92692 original cycle replay subset missing 79051
+PASS 17 profiles 387687
+PASS 14 alternative 41
+PASS 15 block templates 375
+PASS 15 auxiliary 89
+PASS 16 auxiliary (profile overlap separately covered) 1422
+PASS 16 block templates 734
+PASS 17 clique hosts 16793
+PASS 17 stability hosts 1588
+PASS 17 single edge 3538
+PASS 17 color conflicts 5893
+PASS 17 hypergraphs 153
+PASS 17 triple certificates 83
+PASS 17 special partitions 19
+ORDER 14 all 12192 identities; elementary 7399
+ORDER 15 all 51545 identities; elementary 30499
+ORDER 16 all 225736 identities; elementary 130399
+ORDER 17 all 922005 identities; elementary 506251
+PASS all 1211478 branch identities; selected fresh premises 225953 missing 0
+Identity coverage only; relies on soundness and provenance of accepted historical computations.
+PASS all 1211478 branch identities; selected fresh premises 225953 missing 0
+RUN controls
+PASS rejected missing exit 2
+PASS rejected duplicate exit 1
+PASS rejected broken-positive exit 1
+PASS rejected wrong-density exit 1
+PASS receipt coverage and negative controls. Archived positive records were used.
+
+Independent invocation of replay_selected_audit.sh in audit mode, exit 0
+Target35_integrated_replay_audit_15Dec.zip: OK
+Target35_integral_evidence_16Dec.tar.gz: OK
+RUN input_archives
+PASS input_archives
+RUN clean_extraction
+PASS clean_extraction
+RUN reconcile
+PASS reconcile
+RUN profile_ledger_provenance
+PASS profile_ledger_provenance
+RUN regenerate_profile_baselines
+PASS regenerate_profile_baselines
+RUN baseline_identity
+PASS baseline_identity
+RUN profile_final
+PASS profile_final
+RUN alternative14
+PASS alternative14
+RUN auxiliary14_15_records
+PASS auxiliary14_15_records
+RUN consolidated17_records
+PASS consolidated17_records
+RUN stability_partition_records
+PASS stability_partition_records
+RUN auxiliary16_records
+PASS auxiliary16_records
+RUN assembly
+PASS assembly
+RUN geom16_header
+PASS geom16_header
+RUN geometry_independent
+PASS geometry_independent
+RUN all_profile_headers
+PASS all_profile_headers
+RUN density
+PASS density
+RUN g3_bridge
+PASS g3_bridge
+RUN packing12
+PASS packing12
+RUN stability_thresholds
+PASS stability_thresholds
+RUN tree_compile
+PASS tree_compile
+RUN tree_coverage
+PASS tree_coverage
+RUN screening
+PASS screening
+RUN historical_cycle_records
+PASS historical_cycle_records
+RUN hypergraph_records
+PASS hypergraph_records
+RUN selected_conditioned_records
+PASS selected_conditioned_records
+RUN triple_certificates
+PASS triple_certificates
+RUN lastsmall_shape
+PASS lastsmall_shape
+RUN lastsmall_extremal
+PASS lastsmall_extremal
+RUN short15_exact
+PASS short15_exact
+ALL SELECTED AUDIT STAGES PASSED.
+MODE: audit
+NOT AN UNCONDITIONAL THEOREM GATE: non-elementary historical proof-to-code obligations and complete fresh proof replay remain.
+RUN sweep14_fresh
+PASS sweep14_fresh
+RUN templates15_fresh
+PASS templates15_fresh
+RUN rooted15_fresh
+PASS rooted15_fresh
+EARLIER CERTIFICATE AND TEMPLATE STAGES PASSED.
+RUN last_two_build
+PASS last_two_build
+RUN last_two_recompute
+PASS last_two_recompute
+RUN last_two_coverage
+PASS last_two_coverage
+PASS both last jobs independently recomputed and complete ledger identical
+SELECTED INTEGRATED AUDIT PASSED; NOT A COMPLETE TARGET35 PROOF REPLAY.
+Selected excerpts from the fresh stage logs
+ALL TEMPLATE CLAIMS REPLAYED 194 minimum-density instances; 369 density branches
+PASS exact 194 fresh template job identities
+INDEPENDENT ROOTED ORBIT AUDIT PASSED [1, 2, 5, 14, 37, 98, 252, 585, 1239]
+PASS skipped empty legacy records 15 certificates 51 nodes 22103 branches 153 verified orbit reps 18182 clauses 491909
+PASS explicit isomorphisms 125462 final embedding witnesses 4191 core edges 11
+Compiled profile libraries (build check only)
+earlier_one_14_profile_1_14.so
+earlier_one_15_profile_1_15.so
+earlier_one_16_profile_1_16.so
+earlier_two_14_profile_2_14.so
+earlier_two_15_profile_2_15.so
+earlier_two_16_profile_2_16.so
+exact16.so
+exact17.so
+exactfast17.so
+one_independent_profile_one_independent.so
+phase6_16_profile_2_16.so
+phase6_17_profile_two_pruned.so
+phase8_fast_17_profile_mono_fast.so
+shortorbit_phase6_17_profile_orbits.so
+two_independent_profile_two_independent.so
+two_pruned_profile_two_pruned.so
+This log does not establish a complete fresh regeneration.

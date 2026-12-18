@@ -22,7 +22,7 @@ commands. Keep the absolute path of `run` for subsequent sessions.
 ```bash
 python3 -m venv .venv-target35
 source .venv-target35/bin/activate
-python -m pip install networkx==3.6.1
+python -m pip install --no-index --find-links target35/vendor --require-hashes -r target35/requirements-review.txt
 run="$HOME/target35-review-17Dec"
 mkdir "$run"
 bash target35/prepare_archives.sh "$run/archives"
