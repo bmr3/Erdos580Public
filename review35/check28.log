@@ -1,0 +1,5 @@
+PASS 3159 distinct tree classes
+PASS 1016 residual pairs; screening only
+PASS 239 certificates 11699 nodes 519281 graph clauses
+190 path 527 core 299 remaining
+PASS exact residual set. The remaining pairs and mathematical reductions require separate verification.
