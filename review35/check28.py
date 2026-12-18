@@ -217,10 +217,8 @@ if len(sys.argv)==4:
                 why='circumference arithmetic'
             elif max(dict(core.degree()).values())<=2 and c>=len(core):
                 why='core path in cycle'
-            elif bounds.get((key(core),c),92)<=m or (tkey,m) in covered:
+            elif bounds.get((key(core),c),92)<=m:
                 why='independently checked core certificate'
-            elif (tkey,m) in path:
-                why='path edge bound'
             elif z in profiles:
                 why='fresh independent profile engines'
             elif z in short:

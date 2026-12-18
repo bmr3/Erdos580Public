@@ -1,0 +1,8 @@
+PASS 3159 distinct tree classes
+PASS 1016 residual pairs; screening only
+PASS 239 certificates 11699 nodes 519281 graph clauses
+190 path 527 core 299 remaining
+PASS exact residual set.
+ORDER 28 branch coverage {'circumference arithmetic': 6249, 'fresh independent profile engines': 2017, 'core path in cycle': 1150, 'fresh short templates': 28, 'independently checked core certificate': 2745, 'fresh chord constraints': 3}
+ORDER 28 FRESH COMPUTATIONAL COVERAGE PASSED 12192
+Trusts the manuscript reductions and fresh profile/template/chord engines; not a Lean proof.

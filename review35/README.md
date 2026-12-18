@@ -67,3 +67,19 @@ reductions or for the full order-28-through-35 run.
 - Check the actual exit code and terminal gate of the full run, and inspect
   generated stage logs if any discrepancy occurs.
 - Distinguish external verification from evidence supplied by the author.
+
+### Clean GitHub Actions result
+
+The focused run succeeded independently on an Ubuntu runner:
+https://github.com/bmr3/Erdos580Public/actions/runs/50406343250 .
+Download the `order28-review-evidence` artifact (ID 17274842796) for logs,
+exit code, manifests and environment. It executed supplement commit
+`1344ceda117f7a90913d1bcbae089690caf4aef2`.
+
+A subsequent local coverage-gate refinement eliminates reliance on the
+whole-pair path edge bound for the final branch union: the fresh profiles
+cover those 130 branches too. The stricter gate rechecked the freshly
+generated ledgers, validated the original certificates again and passed
+all 12192 branches, as recorded in `strict-gate.log` and
+`strict-gate.exit`. This is the version now supplied in `check28.py`.
+The earlier clean-run logs are retained unchanged.

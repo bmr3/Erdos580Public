@@ -1,0 +1,80 @@
+# Reduction and source review — 18 December 2026
+
+Scope: a targeted internal mathematical review of the manuscript at the frozen
+revision, with executable evidence where available. It does not certify every
+line of every positive-producing engine or constitute an external peer review.
+
+## Common reductions
+
+* Minimum-edge normalization: if there are k+1 high vertices in a minimal
+  counterexample, every edge must have two degree-k high endpoints, forcing a
+  clique of order k+1. Once exactly k high vertices remain, deletion implies
+  the low part is independent and all high degrees are k. Restriction of an
+  embedding and odd-order vertex deletion give the advertised range.
+* Leaf restoration: fewer than k used images and an already embedded
+  degree-k high parent guarantee a free neighbor. Omitted low parents
+  must have their reserved leaves supplied before the high-parent extensions.
+* Density and degree caps: the strict lower bound, core upper bound and
+  one-external-vertex degree cap use the equality case of Erdős–Sós.
+  The primary source at https://arxiv.org/pdf/2609.15893v3, Theorem 2, has
+  been checked: a tree-free equality graph is regular of degree k-2 and,
+  for a nonstar tree, a union of cliques of order k-1. Thus the stated
+  equality invocations are within its hypotheses.
+* The exclusions of diameter at most five and paths with a star attached
+  at one vertex are supported respectively by https://arxiv.org/abs/0712.3382
+  and Corollary 9 of https://www.lamsade.dauphine.fr/~bazgan/Papers/JGT00.pdf .
+  The original statements use edges, while a target of k vertices has
+  k-1 edges; the host's k high degree threshold is sufficient. A path
+  with an attached star can be enlarged within that class if needed.
+* The rectangular peeling argument counts deleted edges once. The
+  one-leaf improvement allows a survivor of restricted original degree,
+  and its piecewise affine cap is maximized at the break point.
+  The exceptional-parent and multiple-parent reductions first reserve
+  enough low-parent leaf images, then restore high-parent leaves.
+  The separate order-28 numerical classifier reproduces exactly all 1016
+  residual pairs. This is evidence that the arithmetic implementation
+  matches the reviewed inequalities, not a formal proof of the reductions.
+
+## Finite branch checks
+
+* Longest-cycle restrictions: an exterior neighbor of adjacent cycle
+  vertices makes a longer cycle. Two adjacent exterior vertices with
+  distinct neighbors at distance one or two make a longer cycle via a
+  three-edge replacement. A forbidden chord creating a spanning path
+  between two neighbors of one exterior vertex also extends the cycle.
+  Maximizing over independently compatible degree multisets relaxes the
+  possible hosts, so upper caps remain valid. The fresh historical audit
+  passed independent geometry and all 11 header checks (110372 entries).
+* Marked extension uses disjoint reserved leaf images on high vertices;
+  an omitted set must be independent and use distinct low images.
+  The degree cap, upward mask closure and convex or integer profile
+  constraints are necessary conditions. The order-28 historical audit
+  engines recompute both one- and two-omitted-vertex claims from fresh
+  outputs. UBSan checking is additional testing, not a correctness proof.
+* Refutation trees split optional edges into included and excluded
+  branches; a conflict must be implied by selected edges. A clique cover
+  of remaining conflicts bounds selected cardinality by the number of
+  groups. The supplementary checker revalidates 519281 graph clauses
+  and 11699 proof nodes for order 28, with different C++ search code and
+  a nonrecursive Python proof interpreter.
+* Short templates: the per-block minimum density obtained by subtracting
+  the other block caps is checked against Theorem 2.2 of
+  https://arxiv.org/pdf/1704.02866 . At circumference 9 there are no
+  feasible large blocks in the selected order-28 template jobs. At
+  circumferences 8 and 10 all feasible large blocks meet the odd-threshold
+  hypotheses and exceed the edge count of the H(n,k,2) alternative.
+  Thus the H(n,k,t) templates used by the replay are sufficient.
+  The fresh embedding/deletion checker rechecks requested maps, disjointness,
+  degree lower bounds, and actual isomorphisms used in pruning.
+
+## What remains for an external verdict
+
+The complete selected regeneration through host order 35 must finish and
+its terminal assembly must pass. The reviewer should also assess the
+soundness of all later conditional profile, hypergraph, stability, template
+and partition engines, especially the specialized G3 independence argument and
+its precise case hypotheses. These obligations are documented in the original
+manuscript and closure audit. A full rerun, even on independent hardware,
+cannot by itself certify that an implemented mathematical rule is sound.
+The focused replay is useful evidence for order 28, but it is not a Lean
+formalization and reuses the package's independent profile and other witness engines.
