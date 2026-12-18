@@ -96,3 +96,16 @@ not been launched concurrently with the already running full workflow.
 The committed `order28-actions-excerpt.log` preserves relevant lines of the
 successful focused Actions log, including the artifact digest, even if the
 artifact expires. For all details consult the run and artifact linked above.
+
+### Refined clean Actions result (current focused checker)
+
+The stricter order-28 checker, including fresh geometry/header and density
+checks, also passed from a clean checkout of supplement commit
+`b02b62216c7174bbffc86b6cc68453f0e37871f6`.
+Run: https://github.com/bmr3/Erdos580Public/actions/runs/50407622575 .
+Artifact: https://github.com/bmr3/Erdos580Public/actions/runs/50407622575/artifacts/17275697600 .
+The job log reports all 12192 branches covered, including 2017 fresh profile
+branches, and the artifact contains the process exit code, full log, environment,
+stage logs and source manifests. See `order28-strict-actions-excerpt.log` for
+preserved relevant output. This supersedes the earlier focused replay; both
+are retained as evidence. The complete Target35 full workflow is separate.
