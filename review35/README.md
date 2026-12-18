@@ -83,3 +83,16 @@ generated ledgers, validated the original certificates again and passed
 all 12192 branches, as recorded in `strict-gate.log` and
 `strict-gate.exit`. This is the version now supplied in `check28.py`.
 The earlier clean-run logs are retained unchanged.
+
+## Full-run follow-up
+
+The original full Actions run remains the decisive test. A second workflow,
+`.github/workflows/target35-full-audited.yml`, is prepared for a later clean retry
+if needed. It checks that the entire original target35 directory is unchanged,
+records nested stage logs, and preserves partial logs on timeout. It can be
+triggered by updating `review35/REPLAY_REQUEST.txt` on the audit branch. It has
+not been launched concurrently with the already running full workflow.
+
+The committed `order28-actions-excerpt.log` preserves relevant lines of the
+successful focused Actions log, including the artifact digest, even if the
+artifact expires. For all details consult the run and artifact linked above.

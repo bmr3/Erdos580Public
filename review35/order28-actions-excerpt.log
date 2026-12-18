@@ -1,0 +1,10 @@
+Selected lines from successful Actions job, run 50406343250 (not the full job log)
+2026-12-18T23:00:40.6246271Z PASS 3159 distinct tree classes
+2026-12-18T23:00:49.5853784Z PASS 239 certificates 11699 nodes 519281 graph clauses
+2026-12-18T23:00:51.3949109Z ORDER 28 branch coverage {'circumference arithmetic': 6249, 'path edge bound': 130, 'core path in cycle': 1150, 'fresh independent profile engines': 1887, 'fresh short templates': 28, 'independently checked core certificate': 2745, 'fresh chord constraints': 3}
+2026-12-18T23:00:51.3950129Z ORDER 28 FRESH COMPUTATIONAL COVERAGE PASSED 12192
+2026-12-18T23:00:51.5065416Z ORDER 28 FRESH COMPUTATIONAL COVERAGE PASSED 12192
+/home/runner/work/_temp/order28-evidence/SHA256SUMS
+2026-12-18T23:00:52.6345271Z SHA256 digest of uploaded artifact zip is c0d8f6166971605f77de20bac678717519c75a9ea3e47cad6dd856674caa39af
+2026-12-18T23:00:53.0461966Z Artifact order28-review-evidence.zip successfully finalized. Artifact ID 17274842796
+2026-12-18T23:00:53.0463119Z Artifact order28-review-evidence has been successfully uploaded! Final size is 96332 bytes. Artifact ID is 17274842796
