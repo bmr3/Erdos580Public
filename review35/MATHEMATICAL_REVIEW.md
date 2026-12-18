@@ -103,3 +103,19 @@ The regenerated threshold gate found exactly 53 large-block requirements:
 caps), and one clique/closure requirement. This supports the narrower
 case-specific cover. A complete audit of every later embedding/partition
 implementation remains outside this targeted source check.
+
+### Packing dependency and focused geometry check
+
+The 12-vertex application of Bollobas--Eldridge is within the usual
+packing theorem's degree and edge-sum hypotheses. The restatement in
+Theorem 4 of https://kostochk.web.illinois.edu/docs/2016/dm16-gmy.pdf
+lists all seven exceptional pairs, each of order at most 9. A nonstar
+12-vertex tree has maximum degree at most 10, and a complement with at
+most ten edges has maximum degree at most ten. The total is at most
+21 edges, so the packing theorem applies. The separate finite packing
+replay was also accepted in the clean historical audit.
+
+The focused order-28 script now reruns geometry and the actual profile-header
+comparison before invoking positive-producing engines. The additional fresh
+geometry and density checks on the local order-28 extraction are recorded
+in geometry-fresh.log and geometry-fresh.exit.

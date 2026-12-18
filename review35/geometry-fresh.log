@@ -1,0 +1,32 @@
+geometry 3 independent masks 4 OK
+geometry 4 independent masks 7 OK
+geometry 5 independent masks 11 OK
+geometry 6 independent masks 18 OK
+geometry 7 independent masks 29 OK
+geometry 8 independent masks 47 OK
+geometry 9 independent masks 76 OK
+geometry 10 independent masks 123 OK
+geometry 11 independent masks 199 OK
+geometry 12 independent masks 322 OK
+geometry 13 independent masks 521 OK
+geometry 14 independent masks 843 OK
+geometry 15 independent masks 1364 OK
+geometry 16 independent masks 2207 OK
+geometry 17 independent masks 3571 OK
+PASS audit/geom17_cpp.h 15 tables bddcaa29d8508ea2bad85bcd7d0c2b51ac9abbae22f329d6d3d9b4533a566a10
+PASS phase4/geom17_cpp.h 15 tables bddcaa29d8508ea2bad85bcd7d0c2b51ac9abbae22f329d6d3d9b4533a566a10
+PASS phase5/geom14_cpp.h 12 tables 5ae9648637b614052ce1cce0f3d9560ed7bb3521a3654ea90379cdc58314f38c
+PASS phase5/geom15_cpp.h 13 tables bbe99ee0a42c25227f6f48606b45af9078a9cc7312ab8aa2e5059cad2a0965e1
+PASS phase5/geom16_cpp.h 14 tables 4d090a085a71f8821a8dcbbe2a931eb22cbb587e3be6780db8cc5f90f03bcf83
+PASS phase5/geom17_cpp.h 15 tables bddcaa29d8508ea2bad85bcd7d0c2b51ac9abbae22f329d6d3d9b4533a566a10
+PASS phase6/geom14_cpp.h 12 tables 5ae9648637b614052ce1cce0f3d9560ed7bb3521a3654ea90379cdc58314f38c
+PASS phase6/geom16_cpp.h 14 tables 4d090a085a71f8821a8dcbbe2a931eb22cbb587e3be6780db8cc5f90f03bcf83
+PASS phase6/geom17_cpp.h 15 tables bddcaa29d8508ea2bad85bcd7d0c2b51ac9abbae22f329d6d3d9b4533a566a10
+PASS phase7/geom17_cpp.h 15 tables bddcaa29d8508ea2bad85bcd7d0c2b51ac9abbae22f329d6d3d9b4533a566a10
+PASS phase8/geom17_cpp.h 15 tables bddcaa29d8508ea2bad85bcd7d0c2b51ac9abbae22f329d6d3d9b4533a566a10
+PASS 11 headers 110372 integer entries
+14 {'path': 1, 'strict_peeling': 3121, 'small_core': 37} 3159
+15 {'path': 1, 'strict_peeling': 7697, 'small_core': 43} 7741
+16 {'path': 1, 'strict_peeling': 19269, 'small_core': 50} 19320
+17 {'path': 1, 'strict_peeling': 48571, 'small_core': 57} 48629
+PASS all nonpath trees with f>=4 excluded at m=2k by peeling alone

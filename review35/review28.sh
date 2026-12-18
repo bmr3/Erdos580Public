@@ -13,6 +13,13 @@ bash "$root/target35/review.sh" receipts "$run/input"
 W="$run/input/receipts"
 B="$W/final_clean_16Dec/base"
 export PATH="$run/input/venv/bin:$PATH"
+# Regenerate the numerical geometry table constraints consumed by the engines.
+(
+  cd "$B"
+  python 33/target33/audit_geometry.py
+  python publication/check_profile_headers.py
+  python phase5/check_lower_density.py phase5/all_tree_layouts.txt
+)
 for family in earlier_one_14_profile_1_14 earlier_two_14_profile_2_14; do
   bash "$root/target35/replay_regeneration.sh" "$W" profiles "$family"
 done
