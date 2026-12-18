@@ -1,0 +1,49 @@
+name: Target35 clean full regeneration
+on:
+  push:
+    branches: [audit/target35-full-0f1078e]
+    paths: ['.github/workflows/target35-full.yml']
+permissions:
+  contents: read
+jobs:
+  full:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 359
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 0f1078ed21dfeedd18785dd97500c6de8c196d77
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Regenerate and check
+        timeout-minutes: 345
+        run: |
+          mkdir evidence
+          git rev-parse HEAD > evidence/commit.txt
+          { date -u; uname -a; python3 -V; gcc --version; g++ --version; df -h .; } > evidence/environment.txt
+          set +e
+          bash target35/review.sh full "$RUNNER_TEMP/t35" 2>&1 | tee evidence/full.log
+          codes=("${PIPESTATUS[@]}")
+          set -e
+          echo "${codes[0]}" > evidence/exit-code.txt
+          test "${codes[0]}" = 0
+          test "${codes[1]}" = 0
+          grep -Fx 'NEW SELECTED REGENERATION ASSEMBLY PASSED' evidence/full.log
+      - if: always()
+        run: |
+          mkdir -p evidence
+          for path in logs assembled/final_clean_16Dec/logs; do
+            if test -d "$RUNNER_TEMP/t35/$path"; then
+              tar czf "evidence/${path//\//-}.tgz" -C "$RUNNER_TEMP/t35" "$path"
+            fi
+          done
+          cd evidence
+          sha256sum ./* > SHA256SUMS
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: target35-review-evidence
+          path: evidence/
+          retention-days: 14
