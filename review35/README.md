@@ -30,7 +30,7 @@ An interrupted run or a receipt-only pass does not satisfy these criteria.
 A separate clean-checkout Actions run of the frozen revision is available at
 https://github.com/bmr3/Erdos580Public/actions/runs/50404660300 .
 The workflow is pinned to the original package and uploads its log, exit code,
-environment, commit and stage logs. Status must be checked before use as evidence.
+environment, commit and stage logs. The run subsequently completed successfully; see [the verified run evidence](FULL_REPLAY_RESULT.md) for actual logs, exit code and scope.
 
 ## Order 28
 
@@ -90,8 +90,7 @@ The original full Actions run remains the decisive test. A second workflow,
 `.github/workflows/target35-full-audited.yml`, is prepared for a later clean retry
 if needed. It checks that the entire original target35 directory is unchanged,
 records nested stage logs, and preserves partial logs on timeout. It can be
-triggered by updating `review35/REPLAY_REQUEST.txt` on the audit branch. It has
-not been launched concurrently with the already running full workflow.
+triggered by updating `review35/REPLAY_REQUEST.txt` on the audit branch. It was not launched concurrently with the original full workflow; that workflow completed successfully, so no retry was needed.
 
 The committed `order28-actions-excerpt.log` preserves relevant lines of the
 successful focused Actions log, including the artifact digest, even if the
@@ -109,3 +108,7 @@ branches, and the artifact contains the process exit code, full log, environment
 stage logs and source manifests. See `order28-strict-actions-excerpt.log` for
 preserved relevant output. This supersedes the earlier focused replay; both
 are retained as evidence. The complete Target35 full workflow is separate.
+
+## Full regeneration completed (18 December 2026)
+
+The clean original full run succeeded, with actual exit 0, all 1,211,478 branch identities, all 225,953 selected fresh premises and the final `NEW SELECTED REGENERATION ASSEMBLY PASSED` gate. The refined order-28 run also succeeded. See [FULL_REPLAY_RESULT.md](FULL_REPLAY_RESULT.md) and [REVIEWER_SUMMARY.md](REVIEWER_SUMMARY.md) for permanent, digest-checked original Actions evidence, scope and reviewer-facing summary. This records successful computational replay, not an external reviewer verdict.

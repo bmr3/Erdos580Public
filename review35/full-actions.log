@@ -1,0 +1,717 @@
+Review directory: /home/runner/work/_temp/t35
+RUN environment
+Looking in links: /home/runner/work/Erdos580Public/Erdos580Public/target35/vendor
+Processing /home/runner/work/Erdos580Public/Erdos580Public/target35/vendor/networkx-3.6.1-py3-none-any.whl (from -r /home/runner/work/Erdos580Public/Erdos580Public/target35/requirements-review.txt (line 1))
+Installing collected packages: networkx
+Successfully installed networkx-3.6.1
+3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0] 3.6.1
+RUN archives
+Target35_integrated_replay_audit_15Dec.zip: OK
+Target35_integral_evidence_16Dec.tar.gz: OK
+Target35_integrated_replay_audit_15Dec.zip: OK
+Target35_integral_evidence_16Dec.tar.gz: OK
+RUN receipts
+Target35_integrated_replay_audit_15Dec.zip: OK
+Target35_integral_evidence_16Dec.tar.gz: OK
+PASS clean original job subset earlier_one_14_profile_1_14 647
+PASS clean original job subset earlier_two_14_profile_2_14 146
+PASS clean original job subset earlier_one_15_profile_1_15 3179
+PASS clean original job subset earlier_two_15_profile_2_15 842
+PASS clean original job subset earlier_one_16_profile_1_16 11175
+PASS clean original job subset earlier_two_16_profile_2_16 260
+PASS clean original job subset phase6_16_profile_2_16 2510
+PASS clean original job subset one_independent_profile_one_independent 38083
+PASS clean original job subset two_independent_profile_two_independent 69
+PASS clean original job subset two_pruned_profile_two_pruned 88
+PASS clean original job subset phase6_17_profile_two_pruned 76
+PASS clean original job subset shortorbit_phase6_17_profile_orbits 5996
+PASS clean original job subset phase8_fast_17_profile_mono_fast 1476
+PASS clean continuation exact16 1137
+PASS clean continuation exact17 13513
+PASS clean continuation exactfast17 17521
+PASS exact 140 extra profiles
+COMPLETE: all necessary selected computation families accepted; exact global branch join passed.
+The conditioned checkpoint includes prior accepted computations; this is a checkpointed reproduction, not a single uninterrupted all-from-zero run.
+PASS 14 profiles 4752
+PASS 15 profiles 20582
+PASS 15 historical cycle positives covered independently 20582 original cycle replay subset missing 0
+PASS 16 profiles 93181
+PASS 16 historical cycle positives covered independently 92692 original cycle replay subset missing 79051
+PASS 17 profiles 387687
+PASS 14 alternative 41
+PASS 15 block templates 375
+PASS 15 auxiliary 89
+PASS 16 auxiliary (profile overlap separately covered) 1422
+PASS 16 block templates 734
+PASS 17 clique hosts 16793
+PASS 17 stability hosts 1588
+PASS 17 single edge 3538
+PASS 17 color conflicts 5893
+PASS 17 hypergraphs 153
+PASS 17 triple certificates 83
+PASS 17 special partitions 19
+ORDER 14 all 12192 identities; elementary 7399
+ORDER 15 all 51545 identities; elementary 30499
+ORDER 16 all 225736 identities; elementary 130399
+ORDER 17 all 922005 identities; elementary 506251
+PASS all 1211478 branch identities; selected fresh premises 225953 missing 0
+Identity coverage only; relies on soundness and provenance of accepted historical computations.
+PASS all 1211478 branch identities; selected fresh premises 225953 missing 0
+RUN controls
+PASS rejected missing exit 2
+PASS rejected duplicate exit 1
+PASS rejected broken-positive exit 1
+PASS rejected wrong-density exit 1
+PASS receipt coverage and negative controls. Archived positive records were used.
+RUN older
+Target35_integrated_replay_audit_15Dec.zip: OK
+Target35_integral_evidence_16Dec.tar.gz: OK
+RUN input_archives
+PASS input_archives
+RUN clean_extraction
+PASS clean_extraction
+RUN reconcile
+PASS reconcile
+RUN profile_ledger_provenance
+PASS profile_ledger_provenance
+RUN regenerate_profile_baselines
+PASS regenerate_profile_baselines
+RUN baseline_identity
+PASS baseline_identity
+RUN profile_final
+PASS profile_final
+RUN alternative14
+PASS alternative14
+RUN auxiliary14_15_records
+PASS auxiliary14_15_records
+RUN consolidated17_records
+PASS consolidated17_records
+RUN stability_partition_records
+PASS stability_partition_records
+RUN auxiliary16_records
+PASS auxiliary16_records
+RUN assembly
+PASS assembly
+RUN geom16_header
+PASS geom16_header
+RUN geometry_independent
+PASS geometry_independent
+RUN all_profile_headers
+PASS all_profile_headers
+RUN density
+PASS density
+RUN g3_bridge
+PASS g3_bridge
+RUN packing12
+PASS packing12
+RUN stability_thresholds
+PASS stability_thresholds
+RUN tree_compile
+PASS tree_compile
+RUN tree_coverage
+PASS tree_coverage
+RUN screening
+PASS screening
+RUN historical_cycle_records
+PASS historical_cycle_records
+RUN hypergraph_records
+PASS hypergraph_records
+RUN selected_conditioned_records
+PASS selected_conditioned_records
+RUN triple_certificates
+PASS triple_certificates
+RUN lastsmall_shape
+PASS lastsmall_shape
+RUN lastsmall_extremal
+PASS lastsmall_extremal
+RUN short15_exact
+PASS short15_exact
+ALL SELECTED AUDIT STAGES PASSED.
+MODE: audit
+NOT AN UNCONDITIONAL THEOREM GATE: non-elementary historical proof-to-code obligations and complete fresh proof replay remain.
+RUN sweep14_fresh
+PASS sweep14_fresh
+RUN templates15_fresh
+PASS templates15_fresh
+RUN rooted15_fresh
+PASS rooted15_fresh
+EARLIER CERTIFICATE AND TEMPLATE STAGES PASSED.
+RUN last_two_build
+PASS last_two_build
+RUN last_two_recompute
+PASS last_two_recompute
+RUN last_two_coverage
+PASS last_two_coverage
+PASS both last jobs independently recomputed and complete ledger identical
+SELECTED INTEGRATED AUDIT PASSED; NOT A COMPLETE TARGET35 PROOF REPLAY.
+RUN fresh_profiles
+RUN earlier_one_14_profile_1_14
+EXIT earlier_one_14_profile_1_14 0
+RUN earlier_two_14_profile_2_14
+EXIT earlier_two_14_profile_2_14 0
+RUN earlier_one_15_profile_1_15
+EXIT earlier_one_15_profile_1_15 0
+RUN earlier_two_15_profile_2_15
+EXIT earlier_two_15_profile_2_15 0
+RUN earlier_one_16_profile_1_16
+EXIT earlier_one_16_profile_1_16 0
+RUN earlier_two_16_profile_2_16
+EXIT earlier_two_16_profile_2_16 0
+RUN phase6_16_profile_2_16
+EXIT phase6_16_profile_2_16 0
+RUN one_independent_profile_one_independent
+EXIT one_independent_profile_one_independent 0
+RUN two_independent_profile_two_independent
+EXIT two_independent_profile_two_independent 0
+RUN two_pruned_profile_two_pruned
+EXIT two_pruned_profile_two_pruned 0
+RUN phase6_17_profile_two_pruned
+EXIT phase6_17_profile_two_pruned 0
+RUN shortorbit_phase6_17_profile_orbits
+EXIT shortorbit_phase6_17_profile_orbits 0
+RUN phase8_fast_17_profile_mono_fast
+EXIT phase8_fast_17_profile_mono_fast 0
+RUN fresh_exact
+PASS exact regenerated identities exact16 1137
+PASS exact regenerated identities exact17 13513
+PASS exact regenerated identities exactfast17 17521
+RUN fresh_hypergraphs
+Remaining 85
+PASS (13650, 71, 12, 'fast', 1)
+PASS (13650, 72, 12, 'fast', 1)
+PASS (13650, 70, 12, 'fast', 1)
+PASS (41509, 77, 13, 'sym', 9)
+PASS (41509, 80, 13, 'sym', 9)
+PASS (41509, 79, 13, 'sym', 9)
+PASS (41509, 82, 13, 'sym', 9)
+PASS (41509, 75, 13, 'sym', 43)
+PASS (41509, 76, 13, 'sym', 43)
+PASS (41509, 74, 13, 'sym', 71)
+PASS (41509, 78, 13, 'sym', 9)
+PASS (41509, 77, 14, 'sym', 47)
+PASS (41509, 81, 13, 'sym', 9)
+PASS (41509, 73, 12, 'sym', 103)
+PASS (41509, 73, 13, 'sym', 121)
+PASS (41509, 72, 13, 'sym', 137)
+PASS (38555, 76, 13, 'sym', 81)
+PASS (38002, 73, 12, 'fast', 145)
+PASS (31459, 76, 13, 'sym', 85)
+PASS (41311, 75, 14, 'sym', 85)
+PASS (38555, 76, 14, 'sym', 147)
+PASS (31459, 76, 14, 'sym', 151)
+PASS (38002, 72, 12, 'fast', 359)
+PASS (31370, 76, 13, 'sym', 353)
+PASS (38002, 70, 12, 'fast', 519)
+PASS (41509, 72, 12, 'sym', 519)
+PASS (14283, 61, 10, 'fast', 509)
+PASS (31370, 75, 13, 'sym', 571)
+PASS (31370, 76, 15, 'sym', 767)
+PASS (31370, 76, 16, 'sym', 849)
+PASS (31370, 75, 15, 'sym', 967)
+PASS (38002, 69, 12, 'fast', 1069)
+PASS (31370, 76, 14, 'sym', 1215)
+PASS (38555, 76, 17, 'sym', 203)
+PASS (31459, 76, 17, 'sym', 211)
+PASS (31370, 75, 16, 'sym', 1045)
+PASS (40523, 73, 12, 'sym', 1515)
+PASS (10095, 76, 13, 'fast', 1287)
+PASS (10095, 75, 13, 'fast', 1499)
+PASS (10095, 72, 13, 'fast', 1483)
+PASS (10095, 74, 13, 'fast', 1547)
+PASS (10095, 73, 13, 'fast', 1737)
+PASS (38002, 68, 12, 'fast', 2915)
+PASS (31370, 75, 14, 'sym', 2647)
+PASS (40523, 77, 13, 'fast', 3451)
+PASS (40523, 72, 12, 'sym', 4011)
+PASS (40523, 71, 12, 'sym', 6485)
+PASS (40523, 69, 12, 'sym', 7643)
+PASS (1959, 61, 10, 'lastsmall', 2877)
+PASS (38644, 76, 14, 'fast', 9389)
+PASS (38644, 75, 14, 'fast', 11845)
+PASS (1959, 60, 10, 'lastsmall', 4065)
+PASS (40523, 70, 12, 'sym', 12821)
+PASS (31286, 76, 16, 'fast', 15787)
+PASS (38574, 76, 16, 'fast', 15927)
+PASS (41311, 76, 16, 'fast', 18541)
+PASS (31286, 75, 16, 'fast', 19621)
+PASS (38574, 75, 16, 'fast', 19821)
+PASS (38644, 76, 16, 'fast', 19863)
+PASS (31286, 76, 15, 'mixed', 20019)
+PASS (38002, 64, 12, 'mixed', 20947)
+PASS (41311, 75, 16, 'fast', 23077)
+PASS (41311, 76, 14, 'fast', 23987)
+PASS (38644, 75, 16, 'fast', 24789)
+PASS (38574, 76, 15, 'fast', 26159)
+PASS (38644, 76, 15, 'mixed', 26439)
+PASS (38002, 64, 11, 'mixed', 26709)
+PASS (31286, 75, 15, 'mixed', 26629)
+PASS (31286, 76, 17, 'fast', 27513)
+PASS (38574, 76, 14, 'mixed', 28853)
+PASS (38574, 76, 17, 'fast', 29165)
+PASS (41311, 75, 15, 'mixed', 31263)
+PASS (41311, 76, 17, 'fast', 32863)
+PASS (38002, 65, 12, 'fast', 33717)
+PASS (41311, 76, 15, 'fast', 32971)
+PASS (38644, 76, 17, 'mixed', 33881)
+PASS (38644, 75, 15, 'mixed', 34485)
+PASS (38574, 75, 15, 'fast', 34239)
+PASS (38574, 75, 14, 'mixed', 37025)
+PASS (31286, 75, 14, 'mixed', 37609)
+PASS (38002, 63, 12, 'mixed', 40329)
+PASS (31286, 76, 14, 'fast', 39293)
+PASS (38002, 63, 11, 'mixed', 60785)
+PASS (10095, 73, 12, 'mixed', 68777)
+PASS (10095, 72, 12, 'mixed', 63489)
+PASS all 85 1082261
+Remaining 68
+PASS (1255, 60, 11, 'combined', 1)
+PASS (1255, 61, 11, 'combined', 1)
+PASS (1255, 62, 11, 'combined', 1)
+PASS (1255, 63, 11, 'combined', 1)
+PASS (1255, 64, 11, 'combined', 1)
+PASS (13650, 69, 12, 'combined', 1)
+PASS (10095, 72, 15, 'geom', 17)
+PASS (10095, 76, 15, 'geom', 17)
+PASS (10095, 75, 15, 'geom', 25)
+PASS (10095, 74, 15, 'geom', 41)
+PASS (1959, 59, 11, 'geom', 25)
+PASS (10095, 80, 16, 'combined', 43)
+PASS (1959, 58, 11, 'geom', 35)
+PASS (1959, 64, 11, 'geom', 47)
+PASS (10095, 84, 15, 'geom', 49)
+PASS (10095, 81, 14, 'geom', 51)
+PASS (1959, 63, 11, 'geom', 51)
+PASS (10095, 79, 16, 'combined', 55)
+PASS (10095, 78, 16, 'combined', 71)
+PASS (10095, 73, 15, 'geom', 71)
+PASS (10095, 83, 15, 'geom', 79)
+PASS (1959, 62, 11, 'geom', 61)
+PASS (1959, 61, 11, 'geom', 69)
+PASS (10095, 77, 16, 'combined', 87)
+PASS (10095, 76, 17, 'combined', 79)
+PASS (10095, 79, 15, 'geom', 103)
+PASS (10095, 80, 14, 'geom', 93)
+PASS (10095, 75, 17, 'combined', 93)
+PASS (1959, 60, 11, 'geom', 89)
+PASS (10095, 78, 15, 'geom', 127)
+PASS (10095, 76, 16, 'combined', 107)
+PASS (10095, 74, 17, 'combined', 105)
+PASS (10095, 82, 15, 'geom', 127)
+PASS (10095, 73, 17, 'combined', 123)
+PASS (10095, 75, 16, 'combined', 137)
+PASS (10095, 76, 14, 'geom', 141)
+PASS (10095, 79, 14, 'geom', 163)
+PASS (10095, 77, 14, 'geom', 167)
+PASS (10095, 72, 17, 'combined', 155)
+PASS (10095, 84, 17, 'combined', 161)
+PASS (10095, 84, 16, 'combined', 183)
+PASS (10095, 72, 14, 'geom', 195)
+PASS (10095, 75, 14, 'geom', 207)
+PASS (10095, 83, 17, 'combined', 187)
+PASS (10095, 74, 16, 'combined', 195)
+PASS (10095, 83, 16, 'combined', 231)
+PASS (10095, 81, 15, 'geom', 247)
+PASS (10095, 82, 17, 'combined', 215)
+PASS (1255, 59, 11, 'combined', 275)
+PASS (10095, 78, 14, 'geom', 281)
+PASS (10095, 73, 16, 'combined', 257)
+PASS (10095, 81, 17, 'combined', 257)
+PASS (10095, 80, 15, 'geom', 295)
+PASS (10095, 74, 14, 'geom', 299)
+PASS (10095, 82, 16, 'combined', 301)
+PASS (10095, 73, 14, 'geom', 415)
+PASS (10095, 81, 16, 'combined', 393)
+PASS (10095, 80, 17, 'combined', 335)
+PASS (10095, 79, 17, 'combined', 419)
+PASS (10095, 78, 17, 'combined', 501)
+PASS (10095, 77, 17, 'combined', 615)
+PASS (1255, 58, 11, 'combined', 1429)
+PASS (10095, 82, 14, 'geom', 1459)
+PASS (13650, 73, 12, 'combined', 2097)
+PASS (1255, 61, 10, 'geom', 2447)
+PASS (1255, 60, 10, 'geom', 3439)
+PASS (1255, 59, 10, 'geom', 5097)
+PASS (1255, 58, 10, 'geom', 6259)
+PASS all 68 31400
+Remaining 53
+PASS ('round5_triples.jsonl', 15, 0, 0)
+PASS ('round5_triples.jsonl', 22, 0, 0)
+PASS ('round5_triples.jsonl', 11, 7, 208)
+PASS ('round5_triples.jsonl', 6, 7, 832)
+PASS ('round5_triples.jsonl', 10, 7, 832)
+PASS ('round5_triples.jsonl', 18, 7, 832)
+PASS ('round5_triples.jsonl', 9, 8, 420)
+PASS ('round5_triples.jsonl', 8, 8, 630)
+PASS ('round5_triples.jsonl', 13, 8, 630)
+PASS ('round5_triples.jsonl', 19, 8, 630)
+PASS ('round5_triples.jsonl', 36, 18, 1260)
+PASS ('round5_triples.jsonl', 17, 17, 3168)
+PASS ('round5_triples.jsonl', 28, 19, 2460)
+PASS ('round5_triples.jsonl', 33, 26, 1326)
+PASS ('round5_triples.jsonl', 3, 8, 9730)
+PASS ('round5_triples.jsonl', 37, 41, 1512)
+PASS ('round5_triples.jsonl', 2, 16, 10570)
+PASS ('round5_triples.jsonl', 0, 47, 7260)
+PASS ('round5_triples.jsonl', 14, 57, 4116)
+PASS ('round5_triples.jsonl', 31, 58, 4173)
+PASS ('round5_quads.jsonl', 0, 65, 1560)
+PASS ('round5_quads.jsonl', 1, 126, 3276)
+PASS ('round5_triples.jsonl', 4, 61, 9828)
+PASS ('round5_triples.jsonl', 5, 173, 7140)
+PASS ('round5_triples.jsonl', 24, 181, 7056)
+PASS ('round5_triples.jsonl', 1, 149, 13923)
+PASS ('round5_triples.jsonl', 34, 184, 7196)
+PASS ('round5_quads.jsonl', 2, 210, 5880)
+PASS ('round5_triples.jsonl', 23, 190, 7420)
+PASS ('round5_triples.jsonl', 27, 246, 8280)
+PASS ('round5_triples.jsonl', 30, 249, 8400)
+PASS ('round5_triples.jsonl', 7, 250, 8490)
+PASS ('round5_triples.jsonl', 20, 255, 8550)
+PASS ('round5_triples.jsonl', 26, 326, 9600)
+PASS ('round5_triples.jsonl', 32, 329, 9696)
+PASS ('round5_triples.jsonl', 12, 334, 9840)
+PASS ('round5_triples.jsonl', 21, 334, 9792)
+PASS ('round5_quads.jsonl', 3, 429, 10569)
+PASS ('round5_triples.jsonl', 29, 648, 11016)
+PASS ('round5_triples.jsonl', 35, 652, 11084)
+PASS ('round5_triples.jsonl', 25, 656, 11152)
+PASS ('round5_triples.jsonl', 16, 660, 11220)
+PASS ('round5_quads.jsonl', 7, 936, 25011)
+PASS ('round5_quads.jsonl', 6, 1200, 33096)
+PASS ('round5_quads.jsonl', 5, 1351, 34658)
+PASS ('round5_quads.jsonl', 4, 1395, 35646)
+PASS ('round5_quads.jsonl', 10, 1788, 52110)
+PASS ('round5_quads.jsonl', 8, 2515, 69860)
+PASS ('round5_quads.jsonl', 9, 2556, 70896)
+PASS ('round5_lastquad.json', 0, 54, 243600)
+PASS ('round5_quads.jsonl', 11, 3166, 98760)
+PASS ('round5_quads.jsonl', 13, 10256, 346868)
+PASS ('round5_quads.jsonl', 12, 10296, 348024)
+PASS all 53 42587 1600086
+selected branches 5893 Counter({'mixed edge conflicts': 3665, 'direct core conflicts': 2228})
+Remaining 153
+PASS [13650, 12, 69, 'combined', 1, 190, 190, 11]
+PASS [13650, 12, 73, 'combined', 2097, 156, 156, 9]
+PASS [1255, 11, 62, 'combined', 1, 1045, 1045, 11]
+PASS [1255, 11, 63, 'combined', 1, 1045, 1045, 11]
+PASS [1255, 11, 61, 'combined', 1, 1111, 1111, 12]
+PASS [1255, 11, 64, 'combined', 1, 1045, 1045, 11]
+PASS [1255, 11, 60, 'combined', 1, 1111, 1111, 12]
+PASS [1255, 11, 58, 'combined', 1429, 1166, 1166, 16]
+PASS [1255, 11, 59, 'combined', 275, 1166, 1166, 16]
+PASS [38002, 12, 73, 'fast', 145, 2146, 2146, 54]
+PASS [38002, 12, 72, 'fast', 359, 2146, 2146, 54]
+PASS [38002, 12, 69, 'fast', 1069, 2650, 2650, 67]
+PASS [41509, 12, 72, 'sym', 519, 2890, 70, 2]
+PASS [38002, 12, 70, 'fast', 519, 2578, 2578, 64]
+PASS [41509, 12, 73, 'sym', 103, 2890, 70, 2]
+PASS [38002, 12, 68, 'fast', 2915, 2650, 2650, 67]
+PASS [38644, 14, 75, 'fast', 11845, 3402, 3402, 137]
+PASS [40523, 12, 70, 'sym', 12821, 3568, 1108, 22]
+PASS [38644, 14, 76, 'fast', 9389, 3402, 3402, 137]
+PASS [40523, 12, 71, 'sym', 6485, 3568, 1108, 22]
+PASS [40523, 12, 73, 'sym', 1515, 3568, 1108, 22]
+PASS [40523, 12, 72, 'sym', 4011, 3568, 1108, 22]
+PASS [40523, 12, 69, 'sym', 7643, 3966, 1506, 38]
+PASS [31286, 14, 76, 'fast', 39293, 3822, 3822, 133]
+PASS [10095, 14, 82, 'geom', 1459, 4424, 4424, 172]
+PASS [10095, 14, 79, 'geom', 163, 4466, 4466, 176]
+PASS [10095, 14, 78, 'geom', 281, 4466, 4466, 176]
+PASS [10095, 14, 81, 'geom', 51, 4466, 4466, 176]
+PASS [10095, 14, 77, 'geom', 167, 4578, 4578, 180]
+PASS [41311, 14, 76, 'fast', 23987, 3962, 3962, 145]
+PASS [10095, 14, 73, 'geom', 415, 4634, 4634, 183]
+PASS [10095, 14, 74, 'geom', 299, 4634, 4634, 183]
+PASS [41509, 13, 77, 'sym', 9, 4657, 55, 2]
+PASS [10095, 14, 80, 'geom', 93, 4466, 4466, 176]
+PASS [41509, 13, 78, 'sym', 9, 4657, 55, 2]
+PASS [10095, 14, 76, 'geom', 141, 4634, 4634, 183]
+PASS [10095, 14, 75, 'geom', 207, 4634, 4634, 183]
+PASS [41509, 13, 79, 'sym', 9, 4657, 55, 2]
+PASS [41509, 13, 80, 'sym', 9, 4657, 55, 2]
+PASS [41509, 13, 72, 'sym', 137, 4660, 58, 2]
+PASS [41509, 13, 81, 'sym', 9, 4657, 55, 2]
+PASS [41509, 13, 82, 'sym', 9, 4657, 55, 2]
+PASS [41509, 13, 73, 'sym', 121, 4660, 58, 2]
+PASS [41509, 13, 74, 'sym', 71, 4660, 58, 2]
+PASS [41509, 13, 75, 'sym', 43, 4660, 58, 2]
+PASS [41509, 13, 76, 'sym', 43, 4660, 58, 2]
+PASS [10095, 14, 72, 'geom', 195, 4816, 4816, 192]
+PASS [40523, 13, 77, 'fast', 3451, 4758, 4758, 61]
+PASS [41311, 15, 76, 'fast', 32971, 5310, 5310, 195]
+PASS [38002, 11, 63, 'mixed', 60785, 5460, 2292, 78]
+PASS [38002, 11, 64, 'mixed', 26709, 5460, 2292, 78]
+PASS [38002, 12, 65, 'fast', 33717, 6010, 6010, 94]
+PASS [38574, 15, 75, 'fast', 34239, 6810, 6810, 223]
+PASS [41509, 14, 77, 'sym', 47, 7437, 45, 2]
+PASS [38574, 15, 76, 'fast', 26159, 6810, 6810, 223]
+PASS [31286, 14, 75, 'mixed', 37609, 7182, 42, 1]
+PASS [38574, 14, 75, 'mixed', 37025, 7462, 42, 1]
+PASS [38574, 14, 76, 'mixed', 28853, 7462, 42, 1]
+PASS [38644, 16, 75, 'fast', 24789, 7744, 7744, 268]
+PASS [38644, 16, 76, 'fast', 19863, 7744, 7744, 268]
+PASS [41311, 16, 75, 'fast', 23077, 7808, 7808, 270]
+PASS [38574, 16, 75, 'fast', 19821, 7872, 7872, 274]
+PASS [41311, 16, 76, 'fast', 18541, 7808, 7808, 270]
+PASS [38574, 16, 76, 'fast', 15927, 7872, 7872, 274]
+PASS [31286, 16, 75, 'fast', 19621, 7888, 7888, 273]
+PASS [31286, 16, 76, 'fast', 15787, 7888, 7888, 273]
+PASS [38002, 12, 63, 'mixed', 40329, 7990, 3874, 48]
+PASS [38002, 12, 64, 'mixed', 20947, 7990, 3874, 48]
+PASS [38644, 15, 75, 'mixed', 34485, 8310, 30, 1]
+PASS [38644, 15, 76, 'mixed', 26439, 8310, 30, 1]
+PASS [41311, 15, 75, 'mixed', 31263, 8430, 30, 1]
+PASS [31286, 15, 75, 'mixed', 26629, 8520, 30, 1]
+PASS [31286, 15, 76, 'mixed', 20019, 8520, 30, 1]
+PASS [13650, 12, 72, 'fast', 1, 9468, 9468, 86]
+PASS [13650, 12, 70, 'fast', 1, 9588, 9588, 87]
+PASS [13650, 12, 71, 'fast', 1, 9588, 9588, 87]
+PASS [10095, 15, 82, 'geom', 127, 10930, 10930, 382]
+PASS [10095, 15, 83, 'geom', 79, 10930, 10930, 382]
+PASS [10095, 15, 84, 'geom', 49, 10930, 10930, 382]
+PASS [10095, 15, 80, 'geom', 295, 11065, 11065, 388]
+PASS [10095, 15, 81, 'geom', 247, 11065, 11065, 388]
+PASS [38644, 17, 76, 'mixed', 33881, 11016, 0, 0]
+PASS [10095, 15, 78, 'geom', 127, 11215, 11215, 394]
+PASS [41311, 17, 76, 'fast', 32863, 11084, 11084, 354]
+PASS [10095, 15, 79, 'geom', 103, 11215, 11215, 394]
+PASS [31370, 13, 75, 'sym', 571, 11453, 52, 1]
+PASS [31370, 13, 76, 'sym', 353, 11453, 52, 1]
+PASS [10095, 15, 73, 'geom', 71, 11530, 11530, 407]
+PASS [38574, 17, 76, 'fast', 29165, 11152, 11152, 358]
+PASS [10095, 15, 74, 'geom', 41, 11530, 11530, 407]
+PASS [10095, 15, 75, 'geom', 25, 11530, 11530, 407]
+PASS [10095, 15, 76, 'geom', 17, 11530, 11530, 407]
+PASS [10095, 15, 72, 'geom', 17, 11650, 11650, 411]
+PASS [31286, 17, 76, 'fast', 27513, 11220, 11220, 360]
+PASS [10095, 16, 81, 'combined', 393, 22664, 22664, 743]
+PASS [10095, 16, 82, 'combined', 301, 22664, 22664, 743]
+PASS [10095, 16, 83, 'combined', 231, 22664, 22664, 743]
+PASS [10095, 16, 73, 'combined', 257, 23000, 23000, 759]
+PASS [10095, 16, 74, 'combined', 195, 23000, 23000, 759]
+PASS [10095, 16, 84, 'combined', 183, 22664, 22664, 743]
+PASS [10095, 16, 75, 'combined', 137, 23000, 23000, 759]
+PASS [10095, 16, 76, 'combined', 107, 23000, 23000, 759]
+PASS [10095, 16, 79, 'combined', 55, 23000, 23000, 759]
+PASS [10095, 16, 77, 'combined', 87, 23000, 23000, 759]
+PASS [10095, 16, 78, 'combined', 71, 23000, 23000, 759]
+PASS [31370, 14, 75, 'sym', 2647, 25683, 42, 1]
+PASS [31370, 14, 76, 'sym', 1215, 25683, 42, 1]
+PASS [10095, 16, 80, 'combined', 43, 23000, 23000, 759]
+PASS [14283, 10, 61, 'fast', 509, 26275, 26275, 48]
+PASS [31459, 13, 76, 'sym', 85, 35542, 52, 1]
+PASS [38555, 13, 76, 'sym', 81, 36530, 52, 1]
+PASS [41311, 14, 75, 'sym', 85, 40334, 42, 1]
+PASS [10095, 12, 73, 'mixed', 68777, 30792, 20964, 280]
+PASS [10095, 12, 72, 'mixed', 63489, 34596, 24768, 357]
+PASS [10095, 17, 77, 'combined', 615, 42262, 42262, 1276]
+PASS [10095, 17, 78, 'combined', 501, 42262, 42262, 1276]
+PASS [10095, 17, 81, 'combined', 257, 42262, 42262, 1276]
+PASS [10095, 17, 82, 'combined', 215, 42262, 42262, 1276]
+PASS [10095, 17, 79, 'combined', 419, 42262, 42262, 1276]
+PASS [10095, 17, 84, 'combined', 161, 42262, 42262, 1276]
+PASS [10095, 17, 83, 'combined', 187, 42262, 42262, 1276]
+PASS [10095, 17, 72, 'combined', 155, 42874, 42874, 1301]
+PASS [10095, 17, 80, 'combined', 335, 42262, 42262, 1276]
+PASS [10095, 17, 73, 'combined', 123, 42874, 42874, 1301]
+PASS [10095, 17, 74, 'combined', 105, 42874, 42874, 1301]
+PASS [10095, 17, 75, 'combined', 93, 42874, 42874, 1301]
+PASS [10095, 17, 76, 'combined', 79, 42874, 42874, 1301]
+PASS [31370, 15, 75, 'sym', 967, 52560, 30, 1]
+PASS [31370, 15, 76, 'sym', 767, 52560, 30, 1]
+PASS [1959, 11, 64, 'geom', 47, 51821, 51821, 432]
+PASS [1959, 11, 58, 'geom', 35, 52173, 52173, 309]
+PASS [1959, 11, 63, 'geom', 51, 53537, 53537, 437]
+PASS [1959, 11, 62, 'geom', 61, 55253, 55253, 446]
+PASS [1959, 11, 61, 'geom', 69, 57365, 57365, 449]
+PASS [1959, 11, 60, 'geom', 89, 58685, 58685, 450]
+PASS [10095, 13, 75, 'fast', 1499, 63908, 63908, 895]
+PASS [10095, 13, 76, 'fast', 1287, 63908, 63908, 895]
+PASS [10095, 13, 72, 'fast', 1483, 64831, 64831, 858]
+PASS [1255, 10, 61, 'geom', 2447, 65085, 65085, 87]
+PASS [10095, 13, 73, 'fast', 1737, 70096, 70096, 953]
+PASS [31459, 14, 76, 'sym', 151, 70532, 42, 1]
+PASS [38555, 14, 76, 'sym', 147, 71568, 42, 1]
+PASS [1255, 10, 59, 'geom', 5097, 74095, 74095, 104]
+PASS [1255, 10, 60, 'geom', 3439, 70735, 70735, 100]
+PASS [31370, 16, 75, 'sym', 1045, 98984, 16, 1]
+PASS [31370, 16, 76, 'sym', 849, 98984, 16, 1]
+PASS [1255, 10, 58, 'geom', 6259, 77385, 77385, 114]
+PASS [1959, 11, 59, 'geom', 25, 52173, 52173, 309]
+PASS [1959, 10, 61, 'lastsmall', 2877, 275765, 30835, 48]
+PASS [31459, 17, 76, 'sym', 211, 346868, 0, 0]
+PASS [1959, 10, 60, 'lastsmall', 4065, 279685, 34755, 59]
+PASS [38555, 17, 76, 'sym', 203, 348024, 0, 0]
+PASS [10095, 13, 74, 'fast', 1547, 64376, 64376, 908]
+PASS all 153
+PASS 1959 60 [(0, [1, 9])]
+PASS 1959 61 [(0, [1, 9])]
+images=2520 hosts=2097152 ex=11 extremal_count=42
+PASS 153 tree identities / 1113661 nodes
+PASS 53 new witness families / 42587 representatives / 1600086 expanded clauses
+PASS 153 inherited clause dependency records {'conditional': 10049, 'cycle': 139, 'core': 36528} distinct conditional claims 10049
+RECORD AND DEPENDENCY CHECK ONLY; conditional premises and other theorem stages remain dependencies.
+HYPERGRAPH STAGE REPLAY PASSED, CONDITIONAL ON VERIFIED PREMISES AND COMMON REDUCTIONS. NOT A GLOBAL THEOREM GATE.
+PASS exact regenerated hypergraph premises 10049
+RUN fresh_dependencies
+branches 3538 minimal premises 11546 tasks 1972 size histogram {1: 411, 0: 11, 2: 320, 3: 1118, 4: 1249, 5: 429}
+selected branches 5893 Counter({'mixed edge conflicts': 3665, 'direct core conflicts': 2228})
+PASS 100 total 100
+PASS 200 total 200
+PASS 300 total 300
+PASS 400 total 400
+PASS 500 total 500
+PASS 600 total 600
+PASS 700 total 700
+PASS 800 total 800
+PASS 900 total 900
+PASS 1000 total 1000
+PASS 1100 total 1100
+PASS 1200 total 1200
+PASS 1300 total 1300
+PASS 1400 total 1400
+PASS 1500 total 1500
+PASS 1600 total 1600
+PASS 1700 total 1700
+PASS 1800 total 1800
+PASS 1900 total 1900
+PASS 2000 total 2000
+PASS 2100 total 2100
+PASS 2200 total 2200
+PASS 2300 total 2300
+PASS 2400 total 2400
+PASS 2500 total 2500
+PASS 2600 total 2600
+PASS 2700 total 2700
+PASS 2800 total 2800
+PASS 2900 total 2900
+PASS 3000 total 3000
+PASS 3100 total 3100
+PASS 3200 total 3200
+PASS 3300 total 3300
+PASS 3400 total 3400
+PASS 3500 total 3500
+PASS 3600 total 3600
+PASS 3700 total 3700
+PASS 3800 total 3800
+PASS 3900 total 3900
+PASS 4000 total 4000
+PASS 4100 total 4100
+PASS 4200 total 4200
+PASS 4300 total 4300
+PASS 4400 total 4400
+PASS 4500 total 4500
+PASS 4600 total 4600
+PASS 4700 total 4700
+PASS 4800 total 4800
+PASS 4900 total 4900
+PASS 5000 total 5000
+PASS 5100 total 5100
+PASS 5200 total 5200
+PASS 5300 total 5300
+PASS 5400 total 5400
+PASS 5500 total 5500
+PASS 5600 total 5600
+PASS 5700 total 5700
+PASS 5800 total 5800
+COMPLETE 5893
+PASS exact regenerated dependency records conditional_branch_dependencies.jsonl 3538
+PASS exact regenerated dependency records color_branch_dependencies.jsonl 5893
+RUN fresh_conditioned
+TOTAL 44176 225953 DONE 0 0
+COMPLETE
+TOTAL 44176 225953 DONE 44176 225953
+PASS exact regenerated conditioned domain 44176 225953
+RUN remaining
+Prepared /home/runner/work/_temp/t35/receipts/regeneration_17Dec/remaining/final_clean_16Dec
+RUN fresh_earlier
+RUN earlier
+PASS earlier
+RUN fresh_aux16
+RUN aux16
+PASS aux16
+RUN fresh_templates16
+RUN clique16
+PASS clique16
+RUN general16
+PASS general16
+RUN exact16
+PASS exact16
+RUN gate16
+PASS gate16
+RUN fresh_dense17
+RUN build17
+PASS build17
+RUN dense17
+PASS dense17
+RUN dense17_gate
+PASS dense17_gate
+RUN fresh_partitions17
+RUN partitions17
+PASS partitions17
+RUN early_record_checks
+PASS early_record_checks
+RUN fresh_stability17
+RUN stability_build
+PASS stability_build
+RUN stability_historical
+PASS stability_historical
+RUN new_build
+PASS new_build
+RUN stability40
+PASS stability40
+RUN stability_last_12_74
+PASS stability_last_12_74
+RUN stability_last_11_65
+PASS stability_last_11_65
+RUN stability_templates_gate
+PASS stability_templates_gate
+RUN stability_partition_gate
+PASS stability_partition_gate
+RUN assembled
+TOTAL 44176 225953 DONE 44176 225953
+PASS clean original job subset earlier_one_14_profile_1_14 647
+PASS clean original job subset earlier_two_14_profile_2_14 146
+PASS clean original job subset earlier_one_15_profile_1_15 3179
+PASS clean original job subset earlier_two_15_profile_2_15 842
+PASS clean original job subset earlier_one_16_profile_1_16 11175
+PASS clean original job subset earlier_two_16_profile_2_16 260
+PASS clean original job subset phase6_16_profile_2_16 2510
+PASS clean original job subset one_independent_profile_one_independent 38083
+PASS clean original job subset two_independent_profile_two_independent 69
+PASS clean original job subset two_pruned_profile_two_pruned 88
+PASS clean original job subset phase6_17_profile_two_pruned 76
+PASS clean original job subset shortorbit_phase6_17_profile_orbits 5996
+PASS clean original job subset phase8_fast_17_profile_mono_fast 1476
+PASS clean continuation exact16 1137
+PASS clean continuation exact17 13513
+PASS clean continuation exactfast17 17521
+PASS exact 140 extra profiles
+COMPLETE: all necessary selected computation families accepted; exact global branch join passed.
+The conditioned checkpoint includes prior accepted computations; this is a checkpointed reproduction, not a single uninterrupted all-from-zero run.
+PASS 14 profiles 4752
+PASS 15 profiles 20582
+PASS 15 historical cycle positives covered independently 20582 original cycle replay subset missing 0
+PASS 16 profiles 93181
+PASS 16 historical cycle positives covered independently 92692 original cycle replay subset missing 79051
+PASS 17 profiles 387687
+PASS 14 alternative 41
+PASS 15 block templates 375
+PASS 15 auxiliary 89
+PASS 16 auxiliary (profile overlap separately covered) 1422
+PASS 16 block templates 734
+PASS 17 clique hosts 16793
+PASS 17 stability hosts 1588
+PASS 17 single edge 3538
+PASS 17 color conflicts 5893
+PASS 17 hypergraphs 153
+PASS 17 triple certificates 83
+PASS 17 special partitions 19
+ORDER 14 all 12192 identities; elementary 7399
+ORDER 15 all 51545 identities; elementary 30499
+ORDER 16 all 225736 identities; elementary 130399
+ORDER 17 all 922005 identities; elementary 506251
+PASS all 1211478 branch identities; selected fresh premises 225953 missing 0
+Identity coverage only; relies on soundness and provenance of accepted historical computations.
+NEW SELECTED REGENERATION ASSEMBLY PASSED
+NEW SELECTED REGENERATION ASSEMBLY PASSED
