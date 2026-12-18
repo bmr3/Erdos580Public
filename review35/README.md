@@ -1,5 +1,7 @@
 # Target35 independent reproduction supplement (18 December 2026)
 
+**Reviewers: [start here](START_HERE.md)** for exact checkout and reproduction commands, the manuscript, and permanent original evidence.
+
 The frozen mathematical manuscript and input package in `target35/` remain unchanged from
 `0f1078ed21dfeedd18785dd97500c6de8c196d77`. This supplement provides a focused fresh
 computational replay for the first new even host order, 28, and a full-run evidence wrapper.
