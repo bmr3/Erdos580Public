@@ -1,0 +1,204 @@
+name: Target27 finish Case 14 8 from audited checkpoints
+on:
+  push:
+    branches: [target35-kernel]
+    paths: ['.github/workflows/target27-case148-resume.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: target27-case148-resume-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48456595887
+          github-token: ${{ github.token }}
+          name: target27-kernel-inputs
+          path: lean
+      - name: Verify exact generated inputs
+        run: sha256sum -c generated.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: target27-kernel-inputs-refreshed
+          path: |
+            lean/Generated/
+            lean/Erdos580/GraphEncoding.lean
+            lean/generated.sha256
+          retention-days: 90
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48676154835
+          github-token: ${{ github.token }}
+          name: target27-case148-membership
+          path: previous
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48695808870
+          github-token: ${{ github.token }}
+          pattern: target27-case148-block-shard-*
+          path: checked1
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48718228749
+          github-token: ${{ github.token }}
+          pattern: target27-case148-stage2-shard-*
+          path: checked2
+      - name: Install pinned Lean toolchain
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile certificate dependencies
+        run: bash ../tools/target27_case148_ci.sh deps
+      - name: Restore 1362 audited blocks and kernel-check repaired Block605
+        run: bash ../tools/target27_case148_ci.sh prepare
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target27-case148-pilot-diagnostics
+          path: |
+            lean/kernel-reports/Block605.log
+            lean/GeneratedPartition/Block605.lean
+            lean/partition-progress/accepted.txt
+          if-no-files-found: warn
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        with:
+          name: target27-case148-prepared
+          path: |
+            lean/GeneratedPartition/
+            lean/.lake/build/lib/lean/GeneratedPartition/
+            lean/kernel-reports/
+            lean/partition-progress/
+          include-hidden-files: true
+          retention-days: 90
+  shard:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: [0,1,2,3,4,5,6,7]
+    defaults:
+      run:
+        shell: bash
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: target27-kernel-inputs-refreshed
+          path: lean
+      - uses: actions/download-artifact@v4
+        with:
+          name: target27-case148-prepared
+          path: lean
+      - name: Install pinned Lean toolchain
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile certificate dependencies
+        run: bash ../tools/target27_case148_ci.sh deps
+      - name: Kernel-check assigned missing blocks
+        run: bash ../tools/target27_case148_ci.sh shard '${{ matrix.shard }}'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target27-case148-resume-shard-${{ matrix.shard }}
+          path: lean/shard-export/
+          if-no-files-found: warn
+          retention-days: 90
+  root:
+    needs: [prepare, shard]
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    defaults:
+      run:
+        shell: bash
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: target27-kernel-inputs-refreshed
+          path: lean
+      - uses: actions/download-artifact@v4
+        with:
+          name: target27-case148-prepared
+          path: lean
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: target27-case148-resume-shard-*
+          path: shards
+      - name: Install pinned Lean toolchain
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile certificate dependencies
+        run: bash ../tools/target27_case148_ci.sh deps
+      - name: Verify exact 2619-block union and numerical root
+        run: bash ../tools/target27_case148_ci.sh root
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target27-case148-assembled-root
+          path: |
+            lean/GeneratedPartition/
+            lean/.lake/build/lib/lean/GeneratedPartition/
+            lean/kernel-reports/
+            lean/partition-progress/
+          include-hidden-files: true
+          retention-days: 90
+  final:
+    needs: root
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    defaults:
+      run:
+        shell: bash
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: target27-kernel-inputs-refreshed
+          path: lean
+      - uses: actions/download-artifact@v4
+        with:
+          name: target27-case148-assembled-root
+          path: lean
+      - name: Install pinned Lean toolchain
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile certificate dependencies
+        run: bash ../tools/target27_case148_ci.sh deps
+      - name: Complete all original graph witnesses and audit eleven conclusions
+        run: bash ../tools/target27_case148_ci.sh final
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: target27-case148-finalized
+          path: |
+            lean/GeneratedWitnessFinal/
+            lean/GeneratedPartition/
+            lean/.lake/build/lib/lean/GeneratedWitnessFinal/
+            lean/.lake/build/lib/lean/GeneratedPartition/
+            lean/.lake/build/lib/lean/Generated/
+            lean/kernel-reports/
+            lean/witness-logs/
+            lean/partition-progress/
+          include-hidden-files: true
+          retention-days: 90

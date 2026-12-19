@@ -1,0 +1,340 @@
+{
+  "description": "Original Actions ZIPs preserved byte-for-byte (37 artifacts) at checkpoint 11 December; exact digests and sizes. The private backup archives are retained separately by the author; the workflow refreshes the source input and successful checkpoints for 90 days where allowed by repository policy.",
+  "proof_status": "83 of 84 original case modules accepted; Case_14_8 incomplete, 1362 of 2619 blocks audited.",
+  "frozen_branch_commit": "bec6e84bf60da08e40934555cc9a65d47e8a3ef5",
+  "artifacts": [
+    {
+      "run": 48456595887,
+      "id": 16359675672,
+      "name": "target27-kernel-inputs",
+      "size": 1071570,
+      "digest": "sha256:491e1b2d673f8a148ec651182c8233310e8b89871609d275fb107754139a0734",
+      "expired": false,
+      "expires": "2026-12-24T02:28:56Z"
+    },
+    {
+      "run": 48630982927,
+      "id": 16449416041,
+      "name": "target27-archived-core-parts",
+      "size": 24782759,
+      "digest": "sha256:1926c0f838181a1b1017260b37e3c20010b8a44fac22eca0cbdcea74d77511ef",
+      "expired": false,
+      "expires": "2027-01-09T19:44:14Z"
+    },
+    {
+      "run": 48630755703,
+      "id": 16451100541,
+      "name": "target27-restored-Case_12_10",
+      "size": 237083,
+      "digest": "sha256:d3e8166bb947f3515992b6febe7feb0628ae30eb45c5d3bd3a4e70fc56cfd2b3",
+      "expired": false,
+      "expires": "2027-01-09T19:50:21Z"
+    },
+    {
+      "run": 48630755703,
+      "id": 16451050167,
+      "name": "target27-restored-Case_1_13",
+      "size": 340248,
+      "digest": "sha256:ee5656a2d5672eada73c5e4feab0b00b4767ad31944318e485270ec483a391ec",
+      "expired": false,
+      "expires": "2027-01-09T19:47:50Z"
+    },
+    {
+      "run": 48630755703,
+      "id": 16450732369,
+      "name": "target27-restored-Case_12_13",
+      "size": 260104,
+      "digest": "sha256:fc5d9175703aab72aa45c4fea87c01fe2029662daeb71a8b87c6603f0ddbd1d4",
+      "expired": false,
+      "expires": "2027-01-09T19:55:29Z"
+    },
+    {
+      "run": 48630755703,
+      "id": 16450555997,
+      "name": "target27-restored-Case_12_9",
+      "size": 215266,
+      "digest": "sha256:e8d85399a4fb808b41e2f4ef32f8d33eb229dd742c7952d3dc7bfb5afb6aa2f0",
+      "expired": false,
+      "expires": "2027-01-09T19:50:12Z"
+    },
+    {
+      "run": 48630755703,
+      "id": 16449567095,
+      "name": "target27-restored-Case_12_11",
+      "size": 257762,
+      "digest": "sha256:bc3226b3be8d54dc78ea7c1a477cc20d86304f7a518bfcc409b53827a1bd8c5d",
+      "expired": false,
+      "expires": "2027-01-09T19:52:57Z"
+    },
+    {
+      "run": 48630755703,
+      "id": 16449380685,
+      "name": "target27-restored-Case_1_9",
+      "size": 316321,
+      "digest": "sha256:9630de09ed33e1a83af8637aa67a6072d6492bd8b5bb5b117a4dcc129bde9881",
+      "expired": false,
+      "expires": "2027-01-09T19:42:15Z"
+    },
+    {
+      "run": 48630755703,
+      "id": 16449182805,
+      "name": "target27-restored-Case_12_12",
+      "size": 262366,
+      "digest": "sha256:795bf51908a1249731bbd132bf5b8e2a75d54950cda945a97645f6da977e6c63",
+      "expired": false,
+      "expires": "2027-01-09T19:53:01Z"
+    },
+    {
+      "run": 48630755703,
+      "id": 16448942174,
+      "name": "target27-restored-Case_1_12",
+      "size": 344625,
+      "digest": "sha256:d28a8666e75bc60eab0ca7f34a83668d59ec46098e15515c575750505c7a2402",
+      "expired": false,
+      "expires": "2027-01-09T19:47:32Z"
+    },
+    {
+      "run": 48630755703,
+      "id": 16448631475,
+      "name": "target27-restored-Case_1_8",
+      "size": 265774,
+      "digest": "sha256:118a49dc1ded64c6f0a03e5eaa71ce4e4afd8affd96cbd4bf032f2cdfec99353",
+      "expired": false,
+      "expires": "2027-01-09T19:42:09Z"
+    },
+    {
+      "run": 48630755703,
+      "id": 16448446462,
+      "name": "target27-restored-Case_1_10",
+      "size": 335997,
+      "digest": "sha256:562199d122a0a6a679b5e2023a49de98d52c74ac0273c8860b69a4c4cf0c7a0a",
+      "expired": false,
+      "expires": "2027-01-09T19:44:43Z"
+    },
+    {
+      "run": 48630755703,
+      "id": 16448247040,
+      "name": "target27-restored-Case_1_11",
+      "size": 341597,
+      "digest": "sha256:3c06c76a1ca939d8d8a2a1f565c4a6198dcf6e62c17b3136b5e1bc675b696d34",
+      "expired": false,
+      "expires": "2027-01-09T19:45:06Z"
+    },
+    {
+      "run": 48702681800,
+      "id": 16484155971,
+      "name": "target27-collision-free-pilot",
+      "size": 5731765,
+      "digest": "sha256:d705ddd76244bf663145c7493b21993a8595dfbdf54e0c17b503b6283993c3ec",
+      "expired": false,
+      "expires": "2027-01-10T03:26:36Z"
+    },
+    {
+      "run": 48721017252,
+      "id": 16491666649,
+      "name": "target27-finalized-Case_10_8",
+      "size": 46925902,
+      "digest": "sha256:e54d31da1d2ed1d015c466b0fe092e17e184f294a28aff7ff105bcc17ca02c2a",
+      "expired": false,
+      "expires": "2027-01-10T05:54:39Z"
+    },
+    {
+      "run": 48724634438,
+      "id": 16502158760,
+      "name": "target27-integrated-Case_10_8",
+      "size": 16676831,
+      "digest": "sha256:26ea2f9c22c1087c294272838f2bac29f0da7ffa74f856b192fb57f7175c2f33",
+      "expired": false,
+      "expires": "2027-01-10T08:58:22Z"
+    },
+    {
+      "run": 48709345181,
+      "id": 16488352849,
+      "name": "target27-integrated-Case_14_9",
+      "size": 9906136,
+      "digest": "sha256:b0f39c8ecee8cb684de0c413feb8e091264034660fdd85c9879ace2ec3f7d1f1",
+      "expired": false,
+      "expires": "2027-01-10T04:49:19Z"
+    },
+    {
+      "run": 48709345181,
+      "id": 16487154349,
+      "name": "target27-integrated-Case_10_9",
+      "size": 10152038,
+      "digest": "sha256:ab12db098ec626fbe6b87f7d7f64e8c9f8d21f0b2020f8ad025a4c465f6e6f8c",
+      "expired": false,
+      "expires": "2027-01-10T04:39:32Z"
+    },
+    {
+      "run": 48746044254,
+      "id": 16503946353,
+      "name": "target27-integrated-Case_7_8-recovered",
+      "size": 35832549,
+      "digest": "sha256:f17d2a5fae59d5f11729334ed1e351756c8578e97d3d28b93ed33da85f483fdc",
+      "expired": false,
+      "expires": "2027-01-10T09:15:37Z"
+    },
+    {
+      "run": 48695808870,
+      "id": 16485123630,
+      "name": "target27-case148-block-shard-2",
+      "size": 4591478,
+      "digest": "sha256:da1287e252a0aff66d2ab804f2502808d876a49d9e75798e361f60cb97897e5f",
+      "expired": false,
+      "expires": "2027-01-10T03:55:31Z"
+    },
+    {
+      "run": 48695808870,
+      "id": 16484274436,
+      "name": "target27-case148-block-shard-3",
+      "size": 4162693,
+      "digest": "sha256:dff0af0eafcae36ebe10528e76c5cfee29c7338d3c353c236e1e55c5707e51e7",
+      "expired": false,
+      "expires": "2027-01-10T03:56:57Z"
+    },
+    {
+      "run": 48695808870,
+      "id": 16482089993,
+      "name": "target27-case148-block-shard-1",
+      "size": 4514900,
+      "digest": "sha256:2c3d9d13d4a70657fba588364d46b713577d57e6cd124ffc35439b28e98881b5",
+      "expired": false,
+      "expires": "2027-01-10T03:03:43Z"
+    },
+    {
+      "run": 48695808870,
+      "id": 16480474571,
+      "name": "target27-case148-block-shard-0",
+      "size": 4144704,
+      "digest": "sha256:5f8b370671a759ac82c1080fa3227c948e3bd8b3522221479c9c06c5c006d028",
+      "expired": false,
+      "expires": "2027-01-10T03:02:06Z"
+    },
+    {
+      "run": 48718228749,
+      "id": 16527204153,
+      "name": "target27-case148-stage2-shard-7",
+      "size": 13875740,
+      "digest": "sha256:3bcf59c075e8f035affe0ba014796bf123b47d56ccb753cf6779b09b1e3e5ec1",
+      "expired": false,
+      "expires": "2027-01-10T13:59:36Z"
+    },
+    {
+      "run": 48718228749,
+      "id": 16521814116,
+      "name": "target27-case148-stage2-shard-6",
+      "size": 11818024,
+      "digest": "sha256:58d81785211b6eb8ab1d6727feb9a4baa90bc4cd38bd42f33cf90afc2f02157f",
+      "expired": false,
+      "expires": "2027-01-10T12:25:16Z"
+    },
+    {
+      "run": 48718228749,
+      "id": 16518806255,
+      "name": "target27-case148-stage2-shard-4",
+      "size": 12608248,
+      "digest": "sha256:4bf5b18af9bd5d25e760797ffddd2ee6107ce0c282710044a157ca31ad8aaf2a",
+      "expired": false,
+      "expires": "2027-01-10T11:46:40Z"
+    },
+    {
+      "run": 48718228749,
+      "id": 16510813505,
+      "name": "target27-case148-stage2-shard-5",
+      "size": 2232026,
+      "digest": "sha256:df88f59b67f42a8e4a00d75f20e48c9b48cd8408703fcb21ce05bf5953228947",
+      "expired": false,
+      "expires": "2027-01-10T10:11:49Z"
+    },
+    {
+      "run": 48718228749,
+      "id": 16506635473,
+      "name": "target27-case148-stage2-shard-2",
+      "size": 9394231,
+      "digest": "sha256:e2f00b83421627c32d7257e75598d796f0d031ecb51cee02d2cb7b70fed38940",
+      "expired": false,
+      "expires": "2027-01-10T09:33:23Z"
+    },
+    {
+      "run": 48718228749,
+      "id": 16505621369,
+      "name": "target27-case148-stage2-shard-3",
+      "size": 9487472,
+      "digest": "sha256:94ce63476c9c794939cc3f2425ecbd47bfe976218d6e563d154cb0cb2c63874e",
+      "expired": false,
+      "expires": "2027-01-10T09:35:26Z"
+    },
+    {
+      "run": 48718228749,
+      "id": 16497045043,
+      "name": "target27-case148-stage2-shard-0",
+      "size": 12314243,
+      "digest": "sha256:8a809f8bfd2eb1ccbda11553f9591670ee6380b9399e183ebc09ced75ee7c7c4",
+      "expired": false,
+      "expires": "2027-01-10T07:21:23Z"
+    },
+    {
+      "run": 48718228749,
+      "id": 16496373479,
+      "name": "target27-case148-stage2-shard-1",
+      "size": 9620686,
+      "digest": "sha256:b7c71901e23e94696f0b730147fc98d223d8bc460d1e70dc18b4c1603f0d7f3d",
+      "expired": false,
+      "expires": "2027-01-10T07:20:17Z"
+    },
+    {
+      "run": 48698811277,
+      "id": 16480975112,
+      "name": "target27-core12-isolated",
+      "size": 2795071,
+      "digest": "sha256:f50f29f352f8cb3c14f6290df9e44f0348f5b772d4393fd4baf1ec7741893ca5",
+      "expired": false,
+      "expires": "2027-01-10T02:34:33Z"
+    },
+    {
+      "run": 48698811277,
+      "id": 16479268885,
+      "name": "target27-core7-isolated",
+      "size": 6653714,
+      "digest": "sha256:1ed175874b42a6bee90ec0e5b4c609ff7a848e4a0a0b9738aea642aaeed00b7b",
+      "expired": false,
+      "expires": "2027-01-10T02:34:22Z"
+    },
+    {
+      "run": 48682026118,
+      "id": 16471494737,
+      "name": "target27-core1",
+      "size": 1950585,
+      "digest": "sha256:e58a9f41d50fb94a94f97d08f176b661db6fc7946350b0264c7b9130fe0fb74b",
+      "expired": false,
+      "expires": "2027-01-10T00:32:20Z"
+    },
+    {
+      "run": 48676154835,
+      "id": 16472506423,
+      "name": "target27-case148-membership",
+      "size": 23064583,
+      "digest": "sha256:e51c6fa5a979c81c25294ed914b39158e98d920793b1e53469894463582f22f3",
+      "expired": false,
+      "expires": "2027-01-10T00:37:32Z"
+    },
+    {
+      "run": 48627185745,
+      "id": 16450683864,
+      "name": "target27-remaining-partition-Case_10_10",
+      "size": 1255868,
+      "digest": "sha256:6477df343c51fe655f824f20d84dec1a885dd8f4101b79d2bb16f2bad626db74",
+      "expired": false,
+      "expires": "2027-01-09T20:02:05Z"
+    },
+    {
+      "run": 48627185745,
+      "id": 16450464658,
+      "name": "target27-remaining-partition-Case_12_8",
+      "size": 4472144,
+      "digest": "sha256:0c28eb328c1f4382f06262e2fc7eb18f944b70ea6bcc421aec4c25d3cf9fa1e0",
+      "expired": false,
+      "expires": "2027-01-09T20:15:30Z"
+    }
+  ]
+}
