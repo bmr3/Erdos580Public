@@ -11,7 +11,7 @@ It neither asserts a new Lean proof nor anticipates an external referee verdict.
 
 Use Linux, Bash, Python 3.12 (including venv), GCC/G++ with UBSan, GNU coreutils,
 tar, unzip, find, flock, and the native Z3 runtime for the historical certificate checker.
-The NetworkX wheel is vendored. Allocate enough disk space for multiple extractions
+See [START_HERE.md](START_HERE.md#2-independent-fresh-reproduction) for the explicit native Z3 installation and C API preflight. The NetworkX wheel is vendored. Allocate enough disk space for multiple extractions
 and generated ledgers (20 GiB of free space recommended). From a fresh checkout
 of the audit branch, run:
 
@@ -63,7 +63,7 @@ reductions or for the full order-28-through-35 run.
 ## Referee checklist
 
 - Check the exact theorem statement and the Target27 dependency.
-- Review the mathematical reductions in the paper and proof-to-code audit,
+- Review the [engine-to-lemma contracts](ENGINE_CONTRACTS.md) for the exact decisions trusted in the selected proof, then the mathematical reductions in the paper and proof-to-code audit,
   including equality cases, cycle geometry, profile masks, and stability hypotheses.
 - Check the fresh order-28 proof coverage and limitations above.
 - Check the actual exit code and terminal gate of the full run, and inspect

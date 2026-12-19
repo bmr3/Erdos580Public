@@ -1,12 +1,12 @@
 # Start here — Erdős #580, Target35 independent reproduction
 
-**Scope:** finite extension of the vertex formulation of Erdős #580 from host orders 27 through 35. This package records successful **computational replay**, not an external verdict or a Lean formalization of the new orders.
+**Scope:** finite extension of the vertex formulation of Erdős #580 from the prior bound n ≤ 27 to n ≤ 35 (new host orders 28–35). This package records successful **computational replay**, not an external verdict or a Lean formalization of the new orders.
 
 ## 1. Paper and source
 
 - [Manuscript (PDF)](../target35/Target35_public.pdf) · [LaTeX](../target35/Target35_public.tex)
 - [Frozen reviewer guide](../target35/REVIEWER.md) · [Stage-by-stage guide](../target35/REPRODUCE_FRESH.md) · [Proof-to-code audit](../target35/Target35_closure_audit_16Dec.md)
-- [Review supplement and scope](README.md) · [Mathematical review notes](MATHEMATICAL_REVIEW.md)
+- [Review supplement and scope](README.md) · [Mathematical review notes](MATHEMATICAL_REVIEW.md) · **[Engine-to-lemma contracts](ENGINE_CONTRACTS.md)**
 - Original mathematical package: `0f1078ed21dfeedd18785dd97500c6de8c196d77`.
 - Reproduction supplement and permanent evidence: `bf87be2a6b89f3466a36c1a6dbfc5123476e927e`. The complete `target35/` directory is unchanged from the original mathematical package.
 
@@ -14,12 +14,33 @@ The historical status in the frozen reviewer guide is superseded by the successf
 
 ## 2. Independent fresh reproduction
 
-Use Ubuntu 24.04 or an equivalent Linux setup with Bash, Git, Python 3.12 with venv, GCC/G++ (C++20, UBSan runtime), the Z3 shared library, coreutils, findutils, tar, unzip and flock. NetworkX 3.6.1 is included and installed with a pinned hash. On Ubuntu 24.04, typical prerequisites are:
+Use Ubuntu 24.04 or an equivalent Linux setup with Bash, Git, Python 3.12 with venv (`python3` must resolve to 3.12), GCC/G++ (C++20, UBSan runtime), GNU coreutils, findutils, tar, unzip and flock. NetworkX 3.6.1 is included and installed with a pinned hash.
+
+**Required for full mode: native Z3 shared library (`libz3`).** The historical certificate audit imports `29/target41/core_sat.py`, which calls `ctypes.CDLL(ctypes.util.find_library('z3') or 'libz3.so.4')` at import time. Even though the selected old certificate checks do not use Z3's exploratory UNSAT decisions as certificates, the shared library and C API must be loadable. The `z3` executable alone, or a Python package not visible to the dynamic linker, is insufficient. On Ubuntu 24.04, typical prerequisites are:
 
 ```bash
 sudo apt-get update
 sudo apt-get install -y git python3.12 python3.12-venv gcc g++ libubsan1 libz3-4 coreutils findutils tar unzip util-linux
 ```
+
+Before starting the full run, test the **same library lookup and C symbols** used by the older-target audit:
+
+```bash
+python3 - <<'PY'
+import ctypes as C
+import ctypes.util
+import sys
+assert sys.version_info[:2] == (3, 12), "Use Python 3.12"
+name = ctypes.util.find_library("z3") or "libz3.so.4"
+lib = C.CDLL(name)
+for symbol in ("Z3_mk_config", "Z3_mk_context", "Z3_del_config",
+               "Z3_del_context", "Z3_eval_smtlib2_string"):
+    getattr(lib, symbol)
+print("PASS: native Z3 C API available:", name)
+PY
+```
+
+If this fails, install the distribution's native Z3 runtime (on Ubuntu, `libz3-4`; `libz3-dev` can also provide linker metadata). A separately installed Z3 library can be used if the dynamic linker resolves it under the lookup above; make it visible to the linker and repeat the preflight before running the full replay. No particular Python Z3 binding is required. The replay currently uses the library's C API; the solver version is not pinned by this package.
 
 Allow at least 20 GiB of available disk space. Use a new directory for each replay. The repository is public, so no GitHub credentials or private archives are required.
 

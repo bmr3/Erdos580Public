@@ -69,8 +69,10 @@ line of every positive-producing engine or constitute an external peer review.
 
 ## What remains for an external verdict
 
-The complete selected regeneration through host order 35 must finish and
-its terminal assembly must pass. The reviewer should also assess the
+The complete selected regeneration through host order 35 has since passed
+with exit 0 and terminal assembly (see [FULL_REPLAY_RESULT.md](FULL_REPLAY_RESULT.md)).
+The [engine-to-lemma contracts](ENGINE_CONTRACTS.md) summarize the exact decisions
+and manuscript references for that replay. The reviewer should assess the
 soundness of all later conditional profile, hypergraph, stability, template
 and partition engines, especially the specialized G3 independence argument and
 its precise case hypotheses. These obligations are documented in the original
