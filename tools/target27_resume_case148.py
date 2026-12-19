@@ -150,6 +150,13 @@ def repair(accepted):
             else:
                 out.append(line)
         patched = "\n".join(out) + "\n"
+        # These alternatives intentionally remain unused when the direct proof works.
+        # Scope the diagnostic-only change to NEW modules; keep warningAsError and
+        # all kernel proof checks, reports, and other linters unchanged.
+        if repairs:
+            marker = "set_option warningAsError true\n"
+            assert patched.count(marker) == 1, p
+            patched = patched.replace(marker, marker + "set_option linter.unreachableTactic false\n", 1)
         assert [x for x in original.splitlines() if x.startswith(("theorem ", "#print axioms "))] == [x for x in patched.splitlines() if x.startswith(("theorem ", "#print axioms "))]
         p.write_text(patched)
         fallback_count += repairs

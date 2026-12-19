@@ -22,9 +22,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          run-id: 48456595887
+          run-id: 50418136253
           github-token: ${{ github.token }}
-          name: target27-kernel-inputs
+          name: target27-kernel-inputs-refreshed
           path: lean
       - name: Verify exact generated inputs
         run: sha256sum -c generated.sha256
