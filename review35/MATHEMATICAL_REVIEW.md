@@ -121,3 +121,7 @@ The focused order-28 script now reruns geometry and the actual profile-header
 comparison before invoking positive-producing engines. The additional fresh
 geometry and density checks on the local order-28 extraction are recorded
 in geometry-fresh.log and geometry-fresh.exit.
+
+### Superseding mathematical supplement (22 December)
+
+The original full run has since completed successfully. The earlier specialized G3 inference is no longer needed: [G3 without an independence assumption on B](closure22/G3_UNRESTRICTED.md) gives a direct separator and Hamilton-connectedness proof, with an exhaustive independent audit of all 129 relevant subobligations (116 edge caps and 13 Hamilton-connectedness cases). The [closure supplement](closure22/README.md) also records fresh independent regeneration of all 225,953 selected conditioned premises, and a partial second-implementation audit of the unconditioned profile domain. These updates supersede the historical status statements above, not the frozen manuscript or original receipt evidence.

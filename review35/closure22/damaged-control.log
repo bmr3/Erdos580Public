@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/f24448a103d9/review35/closure22/verify_full_conditioned.py", line 48, in <module>
+    assert sha(folder/"result.txt")==meta["result_sha256"]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+EXPECTED REJECTION exit 1; restored original result

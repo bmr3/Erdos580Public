@@ -1,0 +1,11 @@
+{
+  "accepted": 28712,
+  "open": 0,
+  "parts": [
+    "part-0000.b64",
+    "part-0001.b64"
+  ],
+  "premises": 28712,
+  "sha256": "71ccd1572fdac0d8bfef76c4149e17b1c16dde0f70167393974703093c5efc2b",
+  "shards": 160
+}

@@ -1,0 +1,28 @@
+{
+  "accepted": 400405,
+  "open": 105797,
+  "parts": [
+    "part-0000.b64",
+    "part-0001.b64",
+    "part-0002.b64",
+    "part-0003.b64",
+    "part-0004.b64",
+    "part-0005.b64",
+    "part-0006.b64",
+    "part-0007.b64",
+    "part-0008.b64",
+    "part-0009.b64",
+    "part-0010.b64",
+    "part-0011.b64",
+    "part-0012.b64",
+    "part-0013.b64",
+    "part-0014.b64",
+    "part-0015.b64",
+    "part-0016.b64",
+    "part-0017.b64",
+    "part-0018.b64"
+  ],
+  "premises": 506202,
+  "sha256": "59ae44d83f36b99d1d9aef0ebae7296558cdf370ce14eef72de59d8702ea92ee",
+  "shards": 214
+}

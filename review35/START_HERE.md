@@ -93,16 +93,16 @@ The focused check supplies independent inventory, certificate/witness and covera
 
 For the exact original standalone full-mode command, see [the frozen reviewer guide](../target35/REVIEWER.md); it can be run directly from a separate clean checkout at the mathematical package revision. For reconstruction of the separate Target27 dependency, see the [previous Lean package](https://github.com/bmr3/Erdos580Public/tree/77e1c7857e60249344d0968e4852c96af2d2acd6).
 
-### C. Optional independent conditioned-profile reference
+### C. Independent conditioned-profile reference and mathematical closure supplement
 
-A second profile implementation, separate from the original engines, has accepted every selected order-17 conditioned mode-2 group (56 groups, 135 premises) and a stratified mode-1 sample (20 groups, 48 premises). The 22 changed-mode controls correctly remain unexcluded when only mode 1 is used. It shares the audited geometry table. See [reference source, proof obligations, logs and scope](semantic_recheck/README.md).
+**All 225,953 selected conditioned premises (44,176 groups) have now been freshly accepted by independent profile references**, with the exact union checked. The 22 changed-mode controls correctly remain unexcluded when only mode 1 is used. The references share the audited geometry table. The [22 December closure supplement](closure22/README.md) also supplies an unrestricted-B G3 exclusion lemma, verified for all 129 selected subobligations, and a partial independent audit of the unconditioned profiles. It replaces the earlier G3 independence inference; the original full replay remains unchanged.
 
 After the full run, return to the supplement revision containing the reference checker (the full replay above remains pinned to the original evidence revision). A receipt-only extraction also supplies the inputs for this optional check; in that case pass its work directory instead of `"$full_dir/work"`:
 
 ```bash
 git checkout --detach "$supplement_sha"
 git diff --exit-code 0f1078ed21dfeedd18785dd97500c6de8c196d77 HEAD -- target35/
-bash review35/semantic_recheck/reproduce.sh "$full_dir/work" "$HOME/t35-reference-$(date +%s)"
+bash review35/closure22/reproduce.sh conditioned "$full_dir/work" "$HOME/t35-reference-$(date +%s)"
 ```
 
 ## 3. Recorded computational evidence
@@ -120,4 +120,4 @@ Both downloaded ZIPs are stored byte-for-byte and include the nested stage-log a
 
 The full run took approximately 37 minutes on its runner; runtime on other machines may differ. [Detailed result and scope](FULL_REPLAY_RESULT.md) · [Short reviewer-facing summary](REVIEWER_SUMMARY.md).
 
-**Review boundary:** the full procedure regenerates the selected computational obligations from a new work directory using archived job domains, witness inputs, and comparison data. It does not rerun discarded exploratory searches and does not by itself certify the prose reductions or every engine's soundness. These remain open to external review. No external VERIFIED status is claimed.
+**Review boundary:** the full procedure regenerates the selected computational obligations from a new work directory using archived job domains, witness inputs, and comparison data. It does not rerun discarded exploratory searches and does not by itself certify the prose reductions or every engine's soundness. The [latest closure supplement](closure22/README.md) provides substantial new independent evidence, including the replacement G3 lemma and every conditioned premise. The remaining semantic checks remain open to external review. No external VERIFIED status is claimed.

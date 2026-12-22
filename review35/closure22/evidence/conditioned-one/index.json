@@ -1,0 +1,19 @@
+{
+  "accepted": 225818,
+  "open": 0,
+  "parts": [
+    "part-0000.b64",
+    "part-0001.b64",
+    "part-0002.b64",
+    "part-0003.b64",
+    "part-0004.b64",
+    "part-0005.b64",
+    "part-0006.b64",
+    "part-0007.b64",
+    "part-0008.b64",
+    "part-0009.b64"
+  ],
+  "premises": 225818,
+  "sha256": "25ffad15dd4c75f6e0b5bcde1e886eaadc10357fa0cc7c7ccd30e2ea0542c2d3",
+  "shards": 177
+}

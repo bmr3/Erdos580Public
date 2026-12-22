@@ -40,3 +40,7 @@ bash review35/semantic_recheck/reproduce.sh "$full_dir/work" "$HOME/t35-referenc
 ```
 
 The command compiles the reference with UBSan and fails closed on any unresolved selected claim, unexpected negative-control result or key mismatch. The local computations used Python 3.12.16 and G++ 14.2.0. Individual test timeouts are not success. The new wrapper sequences the commands used in the recorded local checks; it is provided for convenience. Validate the committed text evidence with `(cd review35/semantic_recheck && sha256sum -c SHA256SUMS)`. No private correspondence is included.
+
+## Superseding follow-up on 22 December
+
+The [closure22 supplement](../closure22/README.md) independently regenerates all 44,120 mode-1 groups (225,818 premises), not just the sample above, and verifies their exact disjoint union with the 56 mode-2 groups. The same supplement proves the required G3 exclusion directly without an independence assumption on B. This file retains the original independent mode-2 evidence and controls.
