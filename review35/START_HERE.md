@@ -6,7 +6,7 @@
 
 - [Manuscript (PDF)](../target35/Target35_public.pdf) · [LaTeX](../target35/Target35_public.tex)
 - [Frozen reviewer guide](../target35/REVIEWER.md) · [Stage-by-stage guide](../target35/REPRODUCE_FRESH.md) · [Proof-to-code audit](../target35/Target35_closure_audit_16Dec.md)
-- [Review supplement and scope](README.md) · [Mathematical review notes](MATHEMATICAL_REVIEW.md) · **[Engine-to-lemma contracts](ENGINE_CONTRACTS.md)**
+- [Review supplement and scope](README.md) · [Mathematical review notes](MATHEMATICAL_REVIEW.md) · **[Engine-to-lemma contracts](ENGINE_CONTRACTS.md)** · [Supplemental independent profile reference (22 December)](semantic_recheck/README.md)
 - Original mathematical package: `0f1078ed21dfeedd18785dd97500c6de8c196d77`.
 - Reproduction supplement and permanent evidence: `bf87be2a6b89f3466a36c1a6dbfc5123476e927e`. The complete `target35/` directory is unchanged from the original mathematical package.
 
@@ -48,6 +48,7 @@ Allow at least 20 GiB of available disk space. Use a new directory for each repl
 git clone --branch audit/target35-full-0f1078e --single-branch \
   https://github.com/bmr3/Erdos580Public.git target35-review
 cd target35-review
+supplement_sha=$(git rev-parse HEAD)
 git checkout --detach bf87be2a6b89f3466a36c1a6dbfc5123476e927e
 git diff --exit-code 0f1078ed21dfeedd18785dd97500c6de8c196d77 HEAD -- target35/
 ```
@@ -91,6 +92,18 @@ Verify each newly produced evidence directory (after its respective run):
 The focused check supplies independent inventory, certificate/witness and coverage checkers, together with fresh runs of the package's profile/template/chord engines. It does not independently reimplement every engine.
 
 For the exact original standalone full-mode command, see [the frozen reviewer guide](../target35/REVIEWER.md); it can be run directly from a separate clean checkout at the mathematical package revision. For reconstruction of the separate Target27 dependency, see the [previous Lean package](https://github.com/bmr3/Erdos580Public/tree/77e1c7857e60249344d0968e4852c96af2d2acd6).
+
+### C. Optional independent conditioned-profile reference
+
+A second profile implementation, separate from the original engines, has accepted every selected order-17 conditioned mode-2 group (56 groups, 135 premises) and a stratified mode-1 sample (20 groups, 48 premises). The 22 changed-mode controls correctly remain unexcluded when only mode 1 is used. It shares the audited geometry table. See [reference source, proof obligations, logs and scope](semantic_recheck/README.md).
+
+After the full run, return to the supplement revision containing the reference checker (the full replay above remains pinned to the original evidence revision). A receipt-only extraction also supplies the inputs for this optional check; in that case pass its work directory instead of `"$full_dir/work"`:
+
+```bash
+git checkout --detach "$supplement_sha"
+git diff --exit-code 0f1078ed21dfeedd18785dd97500c6de8c196d77 HEAD -- target35/
+bash review35/semantic_recheck/reproduce.sh "$full_dir/work" "$HOME/t35-reference-$(date +%s)"
+```
 
 ## 3. Recorded computational evidence
 

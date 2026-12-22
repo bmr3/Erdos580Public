@@ -1,0 +1,22 @@
+Selected mode-1 strata [(11, 1), (11, 2), (11, 3), (12, 1), (12, 2), (12, 3), (13, 1), (13, 2), (13, 3), (14, 1)]
+PASS {'key': (5405, 12, [[0, 6]], 1), 'ms': [75, 76], 'result': [1, 1], 'returncode': 0, 'seconds': 0.03, 'stderr': ''}
+PASS {'key': (41520, 9, [[9, 10]], 1), 'ms': [66], 'result': [1], 'returncode': 0, 'seconds': 0.22, 'stderr': ''}
+PASS {'key': (5573, 10, [[0, 2], [0, 7]], 1), 'ms': [68, 69], 'result': [1, 1], 'returncode': 0, 'seconds': 0.02, 'stderr': ''}
+PASS {'key': (41510, 9, [[9, 10], [11, 12]], 1), 'ms': [65], 'result': [1], 'returncode': 0, 'seconds': 0.19, 'stderr': ''}
+PASS {'key': (31286, 14, [[0, 2], [0, 4], [4, 14]], 1), 'ms': [76], 'result': [1], 'returncode': 0, 'seconds': 0.04, 'stderr': ''}
+PASS {'key': (41311, 14, [[0, 2], [0, 8], [8, 14]], 1), 'ms': [76], 'result': [1], 'returncode': 0, 'seconds': 0.02, 'stderr': ''}
+PASS {'key': (1167, 10, [[0, 10]], 1), 'ms': [69, 70], 'result': [1, 1], 'returncode': 0, 'seconds': 0.01, 'stderr': ''}
+PASS {'key': (39013, 15, [[0, 15]], 1), 'ms': [78, 79, 80, 81, 82, 83, 84], 'result': [1, 1, 1, 1, 1, 1, 1], 'returncode': 0, 'seconds': 0.02, 'stderr': ''}
+PASS {'key': (1224, 11, [[0, 2], [0, 7]], 1), 'ms': [64, 65, 66, 67, 68, 69], 'result': [1, 1, 1, 1, 1, 1], 'returncode': 0, 'seconds': 0.03, 'stderr': ''}
+PASS {'key': (41509, 14, [[14, 15], [14, 16]], 1), 'ms': [77], 'result': [1], 'returncode': 0, 'seconds': 0.41, 'stderr': ''}
+PASS {'key': (10095, 12, [[0, 2], [0, 3], [5, 9]], 1), 'ms': [72], 'result': [1], 'returncode': 0, 'seconds': 0.02, 'stderr': ''}
+PASS {'key': (38002, 12, [[0, 6], [0, 12], [3, 12]], 1), 'ms': [65, 68, 69, 70, 72, 73], 'result': [1, 1, 1, 1, 1, 1], 'returncode': 0, 'seconds': 0.03, 'stderr': ''}
+PASS {'key': (102, 10, [[0, 10]], 1), 'ms': [69, 70], 'result': [1, 1], 'returncode': 0, 'seconds': 0.01, 'stderr': ''}
+PASS {'key': (18869, 14, [[0, 7]], 1), 'ms': [92], 'result': [1], 'returncode': 0, 'seconds': 0.02, 'stderr': ''}
+PASS {'key': (1175, 10, [[0, 3], [5, 10]], 1), 'ms': [70], 'result': [1], 'returncode': 0, 'seconds': 0.02, 'stderr': ''}
+PASS {'key': (40523, 14, [[0, 5], [0, 9]], 1), 'ms': [86, 87], 'result': [1, 1], 'returncode': 0, 'seconds': 0.04, 'stderr': ''}
+PASS {'key': (1255, 10, [[0, 2], [0, 7], [1, 4]], 1), 'ms': [58, 59, 60], 'result': [1, 1, 1], 'returncode': 0, 'seconds': 0.02, 'stderr': ''}
+PASS {'key': (40523, 13, [[0, 6], [0, 13], [8, 13]], 1), 'ms': [77], 'result': [1], 'returncode': 0, 'seconds': 0.03, 'stderr': ''}
+PASS {'key': (3779, 13, [[0, 5]], 1), 'ms': [85, 86, 87], 'result': [1, 1, 1], 'returncode': 0, 'seconds': 0.02, 'stderr': ''}
+PASS {'key': (3779, 14, [[0, 6]], 1), 'ms': [94, 95, 96, 97], 'result': [1, 1, 1, 1], 'returncode': 0, 'seconds': 0.13, 'stderr': ''}
+REFERENCE groups 20 / 20 premises 48 / 48 unresolved 0

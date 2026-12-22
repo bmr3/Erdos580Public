@@ -114,3 +114,7 @@ are retained as evidence. The complete Target35 full workflow is separate.
 ## Full regeneration completed (18 December 2026)
 
 The clean original full run succeeded, with actual exit 0, all 1,211,478 branch identities, all 225,953 selected fresh premises and the final `NEW SELECTED REGENERATION ASSEMBLY PASSED` gate. The refined order-28 run also succeeded. See [FULL_REPLAY_RESULT.md](FULL_REPLAY_RESULT.md) and [REVIEWER_SUMMARY.md](REVIEWER_SUMMARY.md) for permanent, digest-checked original Actions evidence, scope and reviewer-facing summary. This records successful computational replay, not an external reviewer verdict.
+
+## Supplemental reference check (22 December 2026)
+
+See [the independent conditioned-profile reference](semantic_recheck/README.md) and its actual logs: all 56 selected conditioned mode-2 jobs (135 premises) passed, as did 20 stratified mode-1 jobs (48 premises). The full-regeneration evidence and frozen sources are unchanged. The secondary reference shares the audited geometry table and does not establish correctness of every other engine.

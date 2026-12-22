@@ -1,0 +1,4 @@
+PASS exact inventory 1588 branches in 30 batches
+Distinct large-block obligations 53 {'odd-threshold-H': 36, 'clique-or-closure': 1, 'even-threshold-H-G2': 16}
+Branches by parity of circumference {'odd': 1302, 'even': 286}
+PASS all high-density even-threshold obligations strictly exceed G3 and G4 bounds

@@ -35,6 +35,10 @@ For source navigation, paths below are relative to `B=WORK/receipts/final_clean_
 - The computed union must cover all **1,211,478 branches**, with **225,953 distinct selected conditioned premises** in **44,176 grouped jobs**. A missing, duplicated or mismatched identity, failed prerequisite, missing witness or failed engine must not produce a new accepted exclusion. The terminal gates are necessary evidence of completeness, not a replacement for checking the semantic implications in the table.
 - The separate [Target27 package](https://github.com/bmr3/Erdos580Public/tree/77e1c7857e60249344d0968e4852c96af2d2acd6) supplies $1\le n\le27$. The new even host orders are 28, 30, 32 and 34; §2 derives the odd host orders through 35 and the reduction to smaller trees. The new computations are not a Lean kernel proof.
 
-## 4. Review priorities
+## 4. Additional implementation cross-check
+
+The [22 December supplemental reference](semantic_recheck/README.md) independently recomputes the full selected conditioned mode-2 domain (135 premises in 56 groups), including both cache-routed jobs, and a stratified mode-1 sample (48 premises). It uses direct marked-core placement, mask closures and exact integer upper-bound knapsack, sharing the audited geometry table but not the original profile engines. All cases passed; the changed-mode controls correctly remained unexcluded. This is additional evidence for the profile contract, not an independent proof of every other engine.
+
+## 5. Review priorities
 
 The key question for every row is whether the code actually implements the stated one-way implication, especially exhaustive coverage of relevant masks, profile cap arithmetic and symmetry stabilizers, independent-set/Hall witnesses, conditional refutation terminals, and exhaustive template construction and deletion. The specialized G3 stability argument must be checked against the cited source hypotheses, separately from the finite arithmetic threshold audit. See the [longer proof-to-code audit](../target35/Target35_closure_audit_16Dec.md) and [mathematical review notes](MATHEMATICAL_REVIEW.md) for algorithm invariants and additional analysis. The table supplies the review map; it is not itself a line-by-line correctness certificate or an external verdict.

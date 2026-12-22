@@ -1,0 +1,24 @@
+PASS 14 profiles 4752
+PASS 15 profiles 20582
+PASS 15 historical cycle positives covered independently 20582 original cycle replay subset missing 0
+PASS 16 profiles 93181
+PASS 16 historical cycle positives covered independently 92692 original cycle replay subset missing 79051
+PASS 17 profiles 387687
+PASS 14 alternative 41
+PASS 15 block templates 375
+PASS 15 auxiliary 89
+PASS 16 auxiliary (profile overlap separately covered) 1422
+PASS 16 block templates 734
+PASS 17 clique hosts 16793
+PASS 17 stability hosts 1588
+PASS 17 single edge 3538
+PASS 17 color conflicts 5893
+PASS 17 hypergraphs 153
+PASS 17 triple certificates 83
+PASS 17 special partitions 19
+ORDER 14 all 12192 identities; elementary 7399
+ORDER 15 all 51545 identities; elementary 30499
+ORDER 16 all 225736 identities; elementary 130399
+ORDER 17 all 922005 identities; elementary 506251
+PASS all 1211478 branch identities; selected fresh premises 225953 missing 0
+Identity coverage only; relies on soundness and provenance of accepted historical computations.

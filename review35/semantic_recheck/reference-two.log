@@ -1,0 +1,57 @@
+PASS {'key': (1255, 10, [[0, 4]], 2), 'ms': [58, 59, 60, 61], 'result': [1, 1, 1, 1], 'returncode': 0, 'seconds': 1.84, 'stderr': 'pair rule rows 763'}
+PASS {'key': (1255, 10, [[0, 5]], 2), 'ms': [58, 59, 60, 61], 'result': [1, 1, 1, 1], 'returncode': 0, 'seconds': 6.05, 'stderr': 'pair rule rows 782'}
+PASS {'key': (1255, 11, [[0, 4]], 2), 'ms': [58, 59, 60, 61, 62, 63, 64], 'result': [1, 1, 1, 1, 1, 1, 1], 'returncode': 0, 'seconds': 0.5, 'stderr': 'pair rule rows 720'}
+PASS {'key': (1255, 11, [[0, 5]], 2), 'ms': [58, 59, 60, 61, 62, 63, 64], 'result': [1, 1, 1, 1, 1, 1, 1], 'returncode': 0, 'seconds': 1.11, 'stderr': 'pair rule rows 774'}
+PASS {'key': (1257, 10, [[0, 4]], 2), 'ms': [61], 'result': [1], 'returncode': 0, 'seconds': 1.46, 'stderr': 'pair rule rows 1738'}
+PASS {'key': (1257, 10, [[0, 10]], 2), 'ms': [61], 'result': [1], 'returncode': 0, 'seconds': 1.5, 'stderr': 'pair rule rows 1613'}
+PASS {'key': (1259, 10, [[0, 4]], 2), 'ms': [61], 'result': [1], 'returncode': 0, 'seconds': 0.85, 'stderr': 'pair rule rows 650'}
+PASS {'key': (1259, 10, [[0, 10]], 2), 'ms': [61], 'result': [1], 'returncode': 0, 'seconds': 0.46, 'stderr': 'pair rule rows 550'}
+PASS {'key': (1959, 10, [[0, 10]], 2), 'ms': [58, 59], 'result': [1, 1], 'returncode': 0, 'seconds': 0.31, 'stderr': 'pair rule rows 513'}
+PASS {'key': (1959, 10, [[10, 11]], 2), 'ms': [58, 59], 'result': [1, 1], 'returncode': 0, 'seconds': 5.91, 'stderr': 'pair rule rows 620'}
+PASS {'key': (2022, 10, [[0, 10]], 2), 'ms': [58, 59, 60, 61], 'result': [1, 1, 1, 1], 'returncode': 0, 'seconds': 0.9, 'stderr': 'pair rule rows 534'}
+PASS {'key': (2022, 10, [[10, 11]], 2), 'ms': [58, 59, 60, 61], 'result': [1, 1, 1, 1], 'returncode': 0, 'seconds': 10.66, 'stderr': 'pair rule rows 640'}
+PASS {'key': (2022, 11, [[0, 11]], 2), 'ms': [64], 'result': [1], 'returncode': 0, 'seconds': 0.41, 'stderr': 'pair rule rows 508'}
+PASS {'key': (2022, 11, [[11, 12]], 2), 'ms': [64], 'result': [1], 'returncode': 0, 'seconds': 15.17, 'stderr': 'pair rule rows 693'}
+PASS {'key': (2582, 10, [[0, 4]], 2), 'ms': [60, 61], 'result': [1, 1], 'returncode': 0, 'seconds': 3.74, 'stderr': 'pair rule rows 718'}
+PASS {'key': (2582, 10, [[0, 10]], 2), 'ms': [58, 59, 60, 61], 'result': [1, 1, 1, 1], 'returncode': 0, 'seconds': 0.89, 'stderr': 'pair rule rows 544'}
+PASS {'key': (2582, 10, [[10, 11]], 2), 'ms': [58, 59], 'result': [1, 1], 'returncode': 0, 'seconds': 7.92, 'stderr': 'pair rule rows 640'}
+PASS {'key': (2582, 11, [[0, 11]], 2), 'ms': [64], 'result': [1], 'returncode': 0, 'seconds': 0.41, 'stderr': 'pair rule rows 556'}
+PASS {'key': (2582, 11, [[11, 12]], 2), 'ms': [64], 'result': [1], 'returncode': 0, 'seconds': 19.31, 'stderr': 'pair rule rows 693'}
+PASS {'key': (10142, 11, [[0, 11]], 2), 'ms': [63, 64], 'result': [1, 1], 'returncode': 0, 'seconds': 6.45, 'stderr': 'pair rule rows 2916'}
+PASS {'key': (10142, 11, [[11, 12]], 2), 'ms': [63, 64], 'result': [1, 1], 'returncode': 0, 'seconds': 57.22, 'stderr': 'pair rule rows 3036'}
+PASS {'key': (10149, 11, [[0, 11]], 2), 'ms': [64], 'result': [1], 'returncode': 0, 'seconds': 3.14, 'stderr': 'pair rule rows 690'}
+PASS {'key': (10149, 11, [[11, 12]], 2), 'ms': [64], 'result': [1], 'returncode': 0, 'seconds': 20.36, 'stderr': 'pair rule rows 693'}
+PASS {'key': (10149, 12, [[0, 12]], 2), 'ms': [73], 'result': [1], 'returncode': 0, 'seconds': 5.65, 'stderr': 'pair rule rows 680'}
+PASS {'key': (10318, 11, [[0, 5]], 2), 'ms': [63, 64], 'result': [1, 1], 'returncode': 0, 'seconds': 2.25, 'stderr': 'pair rule rows 716'}
+PASS {'key': (10318, 11, [[0, 11]], 2), 'ms': [63, 64], 'result': [1, 1], 'returncode': 0, 'seconds': 5.58, 'stderr': 'pair rule rows 712'}
+PASS {'key': (10370, 10, [[0, 10]], 2), 'ms': [61], 'result': [1], 'returncode': 0, 'seconds': 6.37, 'stderr': 'pair rule rows 2180'}
+PASS {'key': (10370, 10, [[10, 11]], 2), 'ms': [61], 'result': [1], 'returncode': 0, 'seconds': 22.35, 'stderr': 'pair rule rows 2190'}
+PASS {'key': (13650, 12, [[0, 5]], 2), 'ms': [69, 70, 71, 72, 73], 'result': [1, 1, 1, 1, 1], 'returncode': 0, 'seconds': 3.4, 'stderr': 'pair rule rows 390'}
+PASS {'key': (13650, 12, [[0, 6]], 2), 'ms': [69, 70, 71, 72, 73], 'result': [1, 1, 1, 1, 1], 'returncode': 0, 'seconds': 4.15, 'stderr': 'pair rule rows 509'}
+PASS {'key': (13650, 12, [[12, 13]], 2), 'ms': [69], 'result': [1], 'returncode': 0, 'seconds': 34.0, 'stderr': 'pair rule rows 442'}
+PASS {'key': (13966, 10, [[0, 4]], 2), 'ms': [61], 'result': [1], 'returncode': 0, 'seconds': 1.73, 'stderr': 'pair rule rows 2349'}
+PASS {'key': (13966, 10, [[0, 10]], 2), 'ms': [61], 'result': [1], 'returncode': 0, 'seconds': 4.47, 'stderr': 'pair rule rows 2720'}
+PASS {'key': (14283, 10, [[0, 2]], 2), 'ms': [61], 'result': [1], 'returncode': 0, 'seconds': 4.18, 'stderr': 'pair rule rows 751'}
+PASS {'key': (14283, 10, [[0, 4]], 2), 'ms': [61], 'result': [1], 'returncode': 0, 'seconds': 7.21, 'stderr': 'pair rule rows 750'}
+PASS {'key': (14283, 10, [[0, 5]], 2), 'ms': [61], 'result': [1], 'returncode': 0, 'seconds': 5.53, 'stderr': 'pair rule rows 740'}
+PASS {'key': (14283, 11, [[0, 3]], 2), 'ms': [61, 62, 63], 'result': [1, 1, 1], 'returncode': 0, 'seconds': 2.58, 'stderr': 'pair rule rows 666'}
+PASS {'key': (14283, 11, [[0, 4]], 2), 'ms': [61, 62, 63, 64], 'result': [1, 1, 1, 1], 'returncode': 0, 'seconds': 0.86, 'stderr': 'pair rule rows 661'}
+PASS {'key': (14283, 11, [[0, 5]], 2), 'ms': [61, 62, 63, 64], 'result': [1, 1, 1, 1], 'returncode': 0, 'seconds': 0.92, 'stderr': 'pair rule rows 657'}
+PASS {'key': (14283, 11, [[11, 12]], 2), 'ms': [64], 'result': [1], 'returncode': 0, 'seconds': 17.4, 'stderr': 'pair rule rows 682'}
+PASS {'key': (14283, 12, [[0, 5]], 2), 'ms': [61, 62, 63], 'result': [1, 1, 1], 'returncode': 0, 'seconds': 0.67, 'stderr': 'pair rule rows 628'}
+PASS {'key': (14283, 12, [[0, 6]], 2), 'ms': [61, 62, 63], 'result': [1, 1, 1], 'returncode': 0, 'seconds': 0.39, 'stderr': 'pair rule rows 590'}
+PASS {'key': (14283, 12, [[0, 12]], 2), 'ms': [61, 62, 63], 'result': [1, 1, 1], 'returncode': 0, 'seconds': 2.58, 'stderr': 'pair rule rows 672'}
+PASS {'key': (14504, 11, [[0, 11]], 2), 'ms': [63, 64], 'result': [1, 1], 'returncode': 0, 'seconds': 5.21, 'stderr': 'pair rule rows 2811'}
+PASS {'key': (14504, 11, [[11, 12]], 2), 'ms': [63, 64], 'result': [1, 1], 'returncode': 0, 'seconds': 44.53, 'stderr': 'pair rule rows 2970'}
+PASS {'key': (32949, 12, [[0, 12]], 2), 'ms': [72, 73], 'result': [1, 1], 'returncode': 0, 'seconds': 3.26, 'stderr': 'pair rule rows 690'}
+PASS {'key': (37653, 12, [[0, 12]], 2), 'ms': [72, 73], 'result': [1, 1], 'returncode': 0, 'seconds': 5.05, 'stderr': 'pair rule rows 2418'}
+PASS {'key': (38002, 11, [[11, 12]], 2), 'ms': [63, 64], 'result': [1, 1], 'returncode': 0, 'seconds': 1.05, 'stderr': 'pair rule rows 1246'}
+PASS {'key': (38002, 12, [[12, 13]], 2), 'ms': [63, 64, 65, 68, 69, 70, 72, 73], 'result': [1, 1, 1, 1, 1, 1, 1, 1], 'returncode': 0, 'seconds': 0.86, 'stderr': 'pair rule rows 1411'}
+PASS {'key': (39013, 11, [[0, 11]], 2), 'ms': [63, 64], 'result': [1, 1], 'returncode': 0, 'seconds': 1.08, 'stderr': 'pair rule rows 1505'}
+PASS {'key': (39013, 11, [[11, 12]], 2), 'ms': [63, 64], 'result': [1, 1], 'returncode': 0, 'seconds': 0.38, 'stderr': 'pair rule rows 1554'}
+PASS {'key': (40580, 11, [[0, 11]], 2), 'ms': [63, 64], 'result': [1, 1], 'returncode': 0, 'seconds': 0.64, 'stderr': 'pair rule rows 1679'}
+PASS {'key': (40580, 11, [[11, 12]], 2), 'ms': [63, 64], 'result': [1, 1], 'returncode': 0, 'seconds': 1.75, 'stderr': 'pair rule rows 1731'}
+PASS {'key': (40580, 12, [[0, 12]], 2), 'ms': [72, 73], 'result': [1, 1], 'returncode': 0, 'seconds': 0.63, 'stderr': 'pair rule rows 1813'}
+PASS {'key': (41509, 12, [[12, 13]], 2), 'ms': [72, 73], 'result': [1, 1], 'returncode': 0, 'seconds': 2.84, 'stderr': 'pair rule rows 3012'}
+PASS {'key': (41509, 13, [[13, 14]], 2), 'ms': [72, 73, 74, 75, 76], 'result': [1, 1, 1, 1, 1], 'returncode': 0, 'seconds': 4.1, 'stderr': 'pair rule rows 3034'}
+REFERENCE groups 56 / 56 premises 135 / 135 unresolved 0

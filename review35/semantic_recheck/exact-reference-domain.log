@@ -1,0 +1,3 @@
+PASS exact complete conditioned mode-2 key set: 56 groups, 135 premises; both cached jobs covered
+PASS mode-1 sample: 20 groups, 48 premises
+PASS changed-mode non-exclusion controls: 4 groups, 22 premises

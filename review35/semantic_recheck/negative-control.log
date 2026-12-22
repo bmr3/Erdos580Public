@@ -1,0 +1,5 @@
+PASS {'key': (1255, 10, [[0, 4]], 2), 'ms': [58, 59, 60, 61], 'result': [0, 0, 0, 0], 'returncode': 0, 'seconds': 0.01, 'stderr': '', 'executed_mode': 1}
+PASS {'key': (1255, 10, [[0, 5]], 2), 'ms': [58, 59, 60, 61], 'result': [0, 0, 0, 0], 'returncode': 0, 'seconds': 0.03, 'stderr': '', 'executed_mode': 1}
+PASS {'key': (1255, 11, [[0, 4]], 2), 'ms': [58, 59, 60, 61, 62, 63, 64], 'result': [0, 0, 0, 0, 0, 0, 0], 'returncode': 0, 'seconds': 0.02, 'stderr': '', 'executed_mode': 1}
+PASS {'key': (1255, 11, [[0, 5]], 2), 'ms': [58, 59, 60, 61, 62, 63, 64], 'result': [0, 0, 0, 0, 0, 0, 0], 'returncode': 0, 'seconds': 0.01, 'stderr': '', 'executed_mode': 1}
+NEGATIVE CONTROL groups 4 / 4 premises 22 / 22 unresolved 0
