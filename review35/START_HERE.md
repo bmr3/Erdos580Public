@@ -6,6 +6,10 @@
 
 **All 506,202 selected unconditioned profile identities and all 225,953 selected conditioned premises have now been independently positively regenerated.** The original complete 1,211,478-identity full reproduction remains successful. The [latest audit](closure22/next/FINAL_INDEPENDENT_AUDIT.md) includes the [successful distributed Actions run](https://github.com/bmr3/Erdos580Public/actions/runs/51209842866), actual downloaded artifact, independent recheck, all 19 special partitions / 130 premises, 153 explicit refutation trees / 1,113,661 proof nodes, and the replacement G3 lemma. See the precise trust boundary in that audit. This is not an external VERIFIED ruling.
 
+## Mathematical audit of the reductions — 22 December 2026
+
+The [new lemma-by-lemma audit](math22/README.md) checks the written mathematical implications against primary sources and relevant code, including equality, low-parent leaf reservations, block coverage, deletion, packing and the unrestricted-B G3 replacement. Two newly written, independent checkers ran successfully: the complete inductive inventory through tree order 17 (497,380 leaf attachments) and exact screening/elementary branch audit (82,572 residual pairs; all 674,548 elementary exclusions valid). Both exit codes are 0. The audit gives commands, raw logs, and explicit remaining trust boundaries.
+
 ## 1. Paper and source
 
 - [Manuscript (PDF)](../target35/Target35_public.pdf) · [LaTeX](../target35/Target35_public.tex)
@@ -99,7 +103,7 @@ For the exact original standalone full-mode command, see [the frozen reviewer gu
 
 ### C. Independent conditioned-profile reference and mathematical closure supplement
 
-**All 225,953 selected conditioned premises (44,176 groups) have now been freshly accepted by independent profile references**, with the exact union checked. The 22 changed-mode controls correctly remain unexcluded when only mode 1 is used. The references share the audited geometry table. The [22 December closure supplement](closure22/README.md) also supplies an unrestricted-B G3 exclusion lemma, verified for all 129 selected subobligations, and a partial independent audit of the unconditioned profiles. It replaces the earlier G3 independence inference; the original full replay remains unchanged.
+**All 225,953 selected conditioned premises (44,176 groups) have now been freshly accepted by independent profile references**, with the exact union checked. The 22 changed-mode controls correctly remain unexcluded when only mode 1 is used. The references share the audited geometry table. The [22 December closure supplement](closure22/README.md) also supplies an unrestricted-B G3 exclusion lemma, verified for all 129 selected subobligations, and the now complete independent audit of the unconditioned profiles. It replaces the earlier G3 independence inference; the original full replay remains unchanged.
 
 After the full run, return to the supplement revision containing the reference checker (the full replay above remains pinned to the original evidence revision). A receipt-only extraction also supplies the inputs for this optional check; in that case pass its work directory instead of `"$full_dir/work"`:
 

@@ -1,0 +1,5 @@
+14 trees 3159 classes {'path-star': 31, 'arithmetic': 2711, 'diameter': 417} exact residual identities 1016
+15 trees 7741 classes {'path-star': 37, 'arithmetic': 7057, 'diameter': 647} exact residual identities 3965
+16 trees 19320 classes {'path-star': 44, 'arithmetic': 18268, 'diameter': 1008} exact residual identities 16124
+17 trees 48629 classes {'path-star': 51, 'arithmetic': 47053, 'diameter': 1525} exact residual identities 61467
+Complete branch keys; independently valid elementary exclusions: {'all': 1211478, 'block': 610798, 'other': 536930, 'path': 63750}
