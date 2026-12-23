@@ -125,3 +125,8 @@ in geometry-fresh.log and geometry-fresh.exit.
 ### Superseding mathematical supplement (22 December)
 
 The original full run has since completed successfully. The earlier specialized G3 inference is no longer needed: [G3 without an independence assumption on B](closure22/G3_UNRESTRICTED.md) gives a direct separator and Hamilton-connectedness proof, with an exhaustive independent audit of all 129 relevant subobligations (116 edge caps and 13 Hamilton-connectedness cases). The [closure supplement](closure22/README.md) also records fresh independent regeneration of all 225,953 selected conditioned premises, and a partial second-implementation audit of the unconditioned profile domain. These updates supersede the historical status statements above, not the frozen manuscript or original receipt evidence.
+
+
+## Completed independent follow-up (22 December 2026)
+
+The [final independent audit](closure22/next/FINAL_INDEPENDENT_AUDIT.md) supersedes earlier partial-checkpoint descriptions. All 506,202 selected unconditioned profile identities are now independently accepted, in addition to every one of the 225,953 conditioned premises. A fresh independent audit also expanded all 19 special-partition domains and regenerated their 130 premises, and independently checked every inference in the 153 selected refutation proof trees, given their separately checked forbidden clauses. Original template/deletion and clause-source obligations remain part of the successful full replay. The downloaded Actions artifact and actual local output are preserved; no external judgement is implied.

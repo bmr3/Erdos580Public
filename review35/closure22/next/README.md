@@ -25,3 +25,12 @@ worker or a green receipt check is not sufficient.
 The workflow is `target35-independent-profile-continuation.yml`. At the
 time this package was prepared the distributed run had not yet completed.
 There is no changed external review verdict here.
+
+## Completed follow-up
+
+The [final independent audit](FINAL_INDEPENDENT_AUDIT.md) supersedes the
+previous running status. Actions run 51209842866 completed successfully:
+all 53,378 missing independent mode-2 identities were positively
+regenerated, and the final exact union was 506,202/506,202. The actual
+artifact was downloaded and its raw results independently rechecked.
+See the final audit for the new partition and refutation-tree checks.

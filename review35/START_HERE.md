@@ -2,6 +2,10 @@
 
 **Scope:** finite extension of the vertex formulation of Erdős #580 from the prior bound n ≤ 27 to n ≤ 35 (new host orders 28–35). This package records successful **computational replay**, not an external verdict or a Lean formalization of the new orders.
 
+## Completed independent profile audit — 22 December 2026 (Cancún)
+
+**All 506,202 selected unconditioned profile identities and all 225,953 selected conditioned premises have now been independently positively regenerated.** The original complete 1,211,478-identity full reproduction remains successful. The [latest audit](closure22/next/FINAL_INDEPENDENT_AUDIT.md) includes the [successful distributed Actions run](https://github.com/bmr3/Erdos580Public/actions/runs/51209842866), actual downloaded artifact, independent recheck, all 19 special partitions / 130 premises, 153 explicit refutation trees / 1,113,661 proof nodes, and the replacement G3 lemma. See the precise trust boundary in that audit. This is not an external VERIFIED ruling.
+
 ## 1. Paper and source
 
 - [Manuscript (PDF)](../target35/Target35_public.pdf) · [LaTeX](../target35/Target35_public.tex)

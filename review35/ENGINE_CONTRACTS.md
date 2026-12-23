@@ -46,3 +46,8 @@ The key question for every row is whether the code actually implements the state
 ## 5. Superseding supplement (22 December)
 
 See [closure22](closure22/README.md). All 44,176 conditioned groups and 225,953 individual premises have now been independently regenerated and joined by exact key, with no missing identities. The unrestricted-B G3 proof and separate 129-case audit replace the source-case independence inference in the stability row. The unconditioned profile reference has an explicitly partial second-mode checkpoint. The remaining template, hypergraph and other engine obligations in the table are unchanged; no new external verdict is claimed.
+
+
+## Completed independent follow-up (22 December 2026)
+
+The [final independent audit](closure22/next/FINAL_INDEPENDENT_AUDIT.md) supersedes earlier partial-checkpoint descriptions. All 506,202 selected unconditioned profile identities are now independently accepted, in addition to every one of the 225,953 conditioned premises. A fresh independent audit also expanded all 19 special-partition domains and regenerated their 130 premises, and independently checked every inference in the 153 selected refutation proof trees, given their separately checked forbidden clauses. Original template/deletion and clause-source obligations remain part of the successful full replay. The downloaded Actions artifact and actual local output are preserved; no external judgement is implied.

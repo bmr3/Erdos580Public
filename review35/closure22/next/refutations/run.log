@@ -1,0 +1,154 @@
+PASS REFUTATION 1 {'key': [10095, 73, 17], 'kind': 'combined', 'nodes': 123, 'clauses': 42874, 'terminal_types': {'s': 61, 'b': 62}, 'seconds': 0.159}
+PASS REFUTATION 2 {'key': [10095, 74, 17], 'kind': 'combined', 'nodes': 105, 'clauses': 42874, 'terminal_types': {'s': 52, 'b': 53}, 'seconds': 0.15}
+PASS REFUTATION 3 {'key': [10095, 75, 17], 'kind': 'combined', 'nodes': 93, 'clauses': 42874, 'terminal_types': {'s': 46, 'b': 47}, 'seconds': 0.218}
+PASS REFUTATION 4 {'key': [10095, 72, 17], 'kind': 'combined', 'nodes': 155, 'clauses': 42874, 'terminal_types': {'s': 77, 'b': 78}, 'seconds': 0.461}
+PASS REFUTATION 5 {'key': [10095, 77, 17], 'kind': 'combined', 'nodes': 615, 'clauses': 42262, 'terminal_types': {'s': 307, 'b': 308}, 'seconds': 0.263}
+PASS REFUTATION 6 {'key': [10095, 78, 17], 'kind': 'combined', 'nodes': 501, 'clauses': 42262, 'terminal_types': {'s': 250, 'b': 251}, 'seconds': 0.221}
+PASS REFUTATION 7 {'key': [10095, 79, 17], 'kind': 'combined', 'nodes': 419, 'clauses': 42262, 'terminal_types': {'s': 209, 'b': 210}, 'seconds': 0.365}
+PASS REFUTATION 8 {'key': [10095, 81, 17], 'kind': 'combined', 'nodes': 257, 'clauses': 42262, 'terminal_types': {'s': 128, 'b': 129}, 'seconds': 0.192}
+PASS REFUTATION 9 {'key': [10095, 82, 17], 'kind': 'combined', 'nodes': 215, 'clauses': 42262, 'terminal_types': {'s': 107, 'b': 108}, 'seconds': 0.184}
+PASS REFUTATION 10 {'key': [10095, 76, 17], 'kind': 'combined', 'nodes': 79, 'clauses': 42874, 'terminal_types': {'s': 39, 'b': 40}, 'seconds': 0.803}
+PASS REFUTATION 11 {'key': [10095, 80, 17], 'kind': 'combined', 'nodes': 335, 'clauses': 42262, 'terminal_types': {'s': 167, 'b': 168}, 'seconds': 0.426}
+PASS REFUTATION 12 {'key': [1255, 60, 11], 'kind': 'combined', 'nodes': 1, 'clauses': 1111, 'terminal_types': {'b': 1}, 'seconds': 0.005}
+PASS REFUTATION 13 {'key': [1255, 61, 11], 'kind': 'combined', 'nodes': 1, 'clauses': 1111, 'terminal_types': {'b': 1}, 'seconds': 0.007}
+PASS REFUTATION 14 {'key': [1255, 62, 11], 'kind': 'combined', 'nodes': 1, 'clauses': 1045, 'terminal_types': {'b': 1}, 'seconds': 0.004}
+PASS REFUTATION 15 {'key': [1255, 63, 11], 'kind': 'combined', 'nodes': 1, 'clauses': 1045, 'terminal_types': {'b': 1}, 'seconds': 0.007}
+PASS REFUTATION 16 {'key': [1255, 64, 11], 'kind': 'combined', 'nodes': 1, 'clauses': 1045, 'terminal_types': {'b': 1}, 'seconds': 0.004}
+PASS REFUTATION 17 {'key': [13650, 69, 12], 'kind': 'combined', 'nodes': 1, 'clauses': 190, 'terminal_types': {'b': 1}, 'seconds': 0.004}
+PASS REFUTATION 18 {'key': [1255, 59, 11], 'kind': 'combined', 'nodes': 275, 'clauses': 1166, 'terminal_types': {'s': 137, 'b': 138}, 'seconds': 0.069}
+PASS REFUTATION 19 {'key': [1255, 58, 11], 'kind': 'combined', 'nodes': 1429, 'clauses': 1166, 'terminal_types': {'s': 714, 'b': 715}, 'seconds': 0.073}
+PASS REFUTATION 20 {'key': [10095, 84, 17], 'kind': 'combined', 'nodes': 161, 'clauses': 42262, 'terminal_types': {'s': 80, 'b': 81}, 'seconds': 0.136}
+PASS REFUTATION 21 {'key': [10095, 83, 17], 'kind': 'combined', 'nodes': 187, 'clauses': 42262, 'terminal_types': {'s': 93, 'b': 94}, 'seconds': 0.249}
+PASS REFUTATION 22 {'key': [13650, 73, 12], 'kind': 'combined', 'nodes': 2097, 'clauses': 156, 'terminal_types': {'s': 1048, 'b': 1049}, 'seconds': 0.123}
+PASS REFUTATION 23 {'key': [10095, 74, 16], 'kind': 'combined', 'nodes': 195, 'clauses': 23000, 'terminal_types': {'s': 97, 'b': 98}, 'seconds': 0.082}
+PASS REFUTATION 24 {'key': [10095, 75, 16], 'kind': 'combined', 'nodes': 137, 'clauses': 23000, 'terminal_types': {'s': 68, 'b': 69}, 'seconds': 0.078}
+PASS REFUTATION 25 {'key': [10095, 76, 16], 'kind': 'combined', 'nodes': 107, 'clauses': 23000, 'terminal_types': {'s': 53, 'b': 54}, 'seconds': 0.112}
+PASS REFUTATION 26 {'key': [10095, 78, 16], 'kind': 'combined', 'nodes': 71, 'clauses': 23000, 'terminal_types': {'s': 35, 'b': 36}, 'seconds': 0.073}
+PASS REFUTATION 27 {'key': [10095, 79, 16], 'kind': 'combined', 'nodes': 55, 'clauses': 23000, 'terminal_types': {'s': 27, 'b': 28}, 'seconds': 0.062}
+PASS REFUTATION 28 {'key': [10095, 77, 16], 'kind': 'combined', 'nodes': 87, 'clauses': 23000, 'terminal_types': {'s': 43, 'b': 44}, 'seconds': 0.122}
+PASS REFUTATION 29 {'key': [10095, 80, 16], 'kind': 'combined', 'nodes': 43, 'clauses': 23000, 'terminal_types': {'s': 21, 'b': 22}, 'seconds': 0.107}
+PASS REFUTATION 30 {'key': [10095, 81, 16], 'kind': 'combined', 'nodes': 393, 'clauses': 22664, 'terminal_types': {'s': 196, 'b': 197}, 'seconds': 0.138}
+PASS REFUTATION 31 {'key': [10095, 82, 16], 'kind': 'combined', 'nodes': 301, 'clauses': 22664, 'terminal_types': {'s': 150, 'b': 151}, 'seconds': 0.118}
+PASS REFUTATION 32 {'key': [10095, 72, 15], 'kind': 'geom', 'nodes': 17, 'clauses': 11650, 'terminal_types': {'s': 8, 'g': 1, 'b': 8}, 'seconds': 0.022}
+PASS REFUTATION 33 {'key': [10095, 73, 15], 'kind': 'geom', 'nodes': 71, 'clauses': 11530, 'terminal_types': {'s': 35, 'g': 8, 'b': 28}, 'seconds': 0.023}
+PASS REFUTATION 34 {'key': [10095, 74, 15], 'kind': 'geom', 'nodes': 41, 'clauses': 11530, 'terminal_types': {'s': 20, 'g': 1, 'b': 20}, 'seconds': 0.025}
+PASS REFUTATION 35 {'key': [10095, 75, 15], 'kind': 'geom', 'nodes': 25, 'clauses': 11530, 'terminal_types': {'s': 12, 'g': 1, 'b': 12}, 'seconds': 0.021}
+PASS REFUTATION 36 {'key': [10095, 73, 16], 'kind': 'combined', 'nodes': 257, 'clauses': 23000, 'terminal_types': {'s': 128, 'b': 129}, 'seconds': 0.689}
+PASS REFUTATION 37 {'key': [10095, 76, 15], 'kind': 'geom', 'nodes': 17, 'clauses': 11530, 'terminal_types': {'s': 8, 'g': 1, 'b': 8}, 'seconds': 0.02}
+PASS REFUTATION 38 {'key': [10095, 84, 16], 'kind': 'combined', 'nodes': 183, 'clauses': 22664, 'terminal_types': {'s': 91, 'b': 92}, 'seconds': 0.188}
+PASS REFUTATION 39 {'key': [10095, 83, 16], 'kind': 'combined', 'nodes': 231, 'clauses': 22664, 'terminal_types': {'s': 115, 'b': 116}, 'seconds': 0.26}
+PASS REFUTATION 40 {'key': [10095, 78, 15], 'kind': 'geom', 'nodes': 127, 'clauses': 11215, 'terminal_types': {'s': 63, 'b': 60, 'g': 4}, 'seconds': 0.031}
+PASS REFUTATION 41 {'key': [10095, 80, 15], 'kind': 'geom', 'nodes': 295, 'clauses': 11065, 'terminal_types': {'s': 147, 'g': 24, 'b': 124}, 'seconds': 0.063}
+PASS REFUTATION 42 {'key': [10095, 82, 15], 'kind': 'geom', 'nodes': 127, 'clauses': 10930, 'terminal_types': {'s': 63, 'b': 56, 'g': 8}, 'seconds': 0.044}
+PASS REFUTATION 43 {'key': [10095, 81, 15], 'kind': 'geom', 'nodes': 247, 'clauses': 11065, 'terminal_types': {'s': 123, 'b': 112, 'g': 12}, 'seconds': 0.098}
+PASS REFUTATION 44 {'key': [10095, 84, 15], 'kind': 'geom', 'nodes': 49, 'clauses': 10930, 'terminal_types': {'s': 24, 'g': 1, 'b': 24}, 'seconds': 0.027}
+PASS REFUTATION 45 {'key': [10095, 83, 15], 'kind': 'geom', 'nodes': 79, 'clauses': 10930, 'terminal_types': {'s': 39, 'g': 8, 'b': 32}, 'seconds': 0.102}
+PASS REFUTATION 46 {'key': [10095, 79, 15], 'kind': 'geom', 'nodes': 103, 'clauses': 11215, 'terminal_types': {'s': 51, 'b': 48, 'g': 4}, 'seconds': 0.21}
+PASS REFUTATION 47 {'key': [1959, 58, 11], 'kind': 'geom', 'nodes': 35, 'clauses': 52173, 'terminal_types': {'s': 17, 'b': 18}, 'seconds': 0.126}
+PASS REFUTATION 48 {'key': [1959, 60, 11], 'kind': 'geom', 'nodes': 89, 'clauses': 58685, 'terminal_types': {'s': 44, 'b': 45}, 'seconds': 0.133}
+PASS REFUTATION 49 {'key': [1959, 59, 11], 'kind': 'geom', 'nodes': 25, 'clauses': 52173, 'terminal_types': {'s': 12, 'b': 13}, 'seconds': 0.219}
+PASS REFUTATION 50 {'key': [1959, 63, 11], 'kind': 'geom', 'nodes': 51, 'clauses': 53537, 'terminal_types': {'s': 25, 'b': 26}, 'seconds': 0.098}
+PASS REFUTATION 51 {'key': [10095, 72, 14], 'kind': 'geom', 'nodes': 195, 'clauses': 4816, 'terminal_types': {'s': 97, 'g': 43, 'b': 55}, 'seconds': 0.062}
+PASS REFUTATION 52 {'key': [1959, 64, 11], 'kind': 'geom', 'nodes': 47, 'clauses': 51821, 'terminal_types': {'s': 23, 'b': 24}, 'seconds': 0.124}
+PASS REFUTATION 53 {'key': [10095, 73, 14], 'kind': 'geom', 'nodes': 415, 'clauses': 4634, 'terminal_types': {'s': 207, 'g': 108, 'b': 100}, 'seconds': 0.096}
+PASS REFUTATION 54 {'key': [10095, 74, 14], 'kind': 'geom', 'nodes': 299, 'clauses': 4634, 'terminal_types': {'s': 149, 'g': 81, 'b': 69}, 'seconds': 0.102}
+PASS REFUTATION 55 {'key': [10095, 75, 14], 'kind': 'geom', 'nodes': 207, 'clauses': 4634, 'terminal_types': {'s': 103, 'g': 60, 'b': 44}, 'seconds': 0.061}
+PASS REFUTATION 56 {'key': [10095, 76, 14], 'kind': 'geom', 'nodes': 141, 'clauses': 4634, 'terminal_types': {'s': 70, 'g': 38, 'b': 33}, 'seconds': 0.044}
+PASS REFUTATION 57 {'key': [1959, 61, 11], 'kind': 'geom', 'nodes': 69, 'clauses': 57365, 'terminal_types': {'s': 34, 'b': 35}, 'seconds': 0.481}
+PASS REFUTATION 58 {'key': [10095, 79, 14], 'kind': 'geom', 'nodes': 163, 'clauses': 4466, 'terminal_types': {'s': 81, 'g': 3, 'b': 79}, 'seconds': 0.037}
+PASS REFUTATION 59 {'key': [10095, 77, 14], 'kind': 'geom', 'nodes': 167, 'clauses': 4578, 'terminal_types': {'s': 83, 'g': 48, 'b': 36}, 'seconds': 0.058}
+PASS REFUTATION 60 {'key': [10095, 78, 14], 'kind': 'geom', 'nodes': 281, 'clauses': 4466, 'terminal_types': {'s': 140, 'g': 3, 'b': 138}, 'seconds': 0.044}
+PASS REFUTATION 61 {'key': [10095, 80, 14], 'kind': 'geom', 'nodes': 93, 'clauses': 4466, 'terminal_types': {'s': 46, 'g': 3, 'b': 44}, 'seconds': 0.034}
+PASS REFUTATION 62 {'key': [10095, 81, 14], 'kind': 'geom', 'nodes': 51, 'clauses': 4466, 'terminal_types': {'s': 25, 'g': 3, 'b': 23}, 'seconds': 0.011}
+PASS REFUTATION 63 {'key': [10095, 82, 14], 'kind': 'geom', 'nodes': 1459, 'clauses': 4424, 'terminal_types': {'s': 729, 'g': 341, 'b': 389}, 'seconds': 0.148}
+PASS REFUTATION 64 {'key': [1959, 62, 11], 'kind': 'geom', 'nodes': 61, 'clauses': 55253, 'terminal_types': {'s': 30, 'b': 31}, 'seconds': 0.635}
+PASS REFUTATION 65 {'key': [1255, 60, 10], 'kind': 'geom', 'nodes': 3439, 'clauses': 70735, 'terminal_types': {'s': 1719, 'b': 1720}, 'seconds': 0.648}
+PASS REFUTATION 66 {'key': [1255, 59, 10], 'kind': 'geom', 'nodes': 5097, 'clauses': 74095, 'terminal_types': {'s': 2548, 'b': 2549}, 'seconds': 1.923}
+PASS REFUTATION 67 {'key': [1959, 60, 10], 'kind': 'lastsmall', 'nodes': 4065, 'clauses': 279685, 'terminal_types': {'s': 2032, 'b': 1566, 'y': 432, 'e': 35}, 'seconds': 3.629}
+PASS REFUTATION 68 {'key': [1255, 61, 10], 'kind': 'geom', 'nodes': 2447, 'clauses': 65085, 'terminal_types': {'s': 1223, 'b': 1224}, 'seconds': 1.739}
+PASS REFUTATION 69 {'key': [1959, 61, 10], 'kind': 'lastsmall', 'nodes': 2877, 'clauses': 275765, 'terminal_types': {'s': 1438, 'b': 1108, 'y': 330, 'e': 1}, 'seconds': 3.153}
+PASS REFUTATION 70 {'key': [10095, 72, 13], 'kind': 'fast', 'nodes': 1483, 'clauses': 64831, 'terminal_types': {'s': 741, 'g': 93, 'b': 649}, 'seconds': 1.284}
+PASS REFUTATION 71 {'key': [1255, 58, 10], 'kind': 'geom', 'nodes': 6259, 'clauses': 77385, 'terminal_types': {'s': 3129, 'b': 3130}, 'seconds': 7.905}
+PASS REFUTATION 72 {'key': [10095, 73, 13], 'kind': 'fast', 'nodes': 1737, 'clauses': 70096, 'terminal_types': {'s': 868, 'g': 93, 'b': 776}, 'seconds': 0.692}
+PASS REFUTATION 73 {'key': [10095, 76, 13], 'kind': 'fast', 'nodes': 1287, 'clauses': 63908, 'terminal_types': {'s': 643, 'b': 581, 'g': 63}, 'seconds': 0.498}
+PASS REFUTATION 74 {'key': [13650, 70, 12], 'kind': 'fast', 'nodes': 1, 'clauses': 9588, 'terminal_types': {'g': 1}, 'seconds': 0.075}
+PASS REFUTATION 75 {'key': [13650, 71, 12], 'kind': 'fast', 'nodes': 1, 'clauses': 9588, 'terminal_types': {'g': 1}, 'seconds': 0.016}
+PASS REFUTATION 76 {'key': [13650, 72, 12], 'kind': 'fast', 'nodes': 1, 'clauses': 9468, 'terminal_types': {'g': 1}, 'seconds': 0.015}
+PASS REFUTATION 77 {'key': [14283, 61, 10], 'kind': 'fast', 'nodes': 509, 'clauses': 26275, 'terminal_types': {'s': 254, 'b': 23, 'g': 232}, 'seconds': 0.266}
+PASS REFUTATION 78 {'key': [10095, 75, 13], 'kind': 'fast', 'nodes': 1499, 'clauses': 63908, 'terminal_types': {'s': 749, 'b': 687, 'g': 63}, 'seconds': 2.846}
+PASS REFUTATION 79 {'key': [10095, 74, 13], 'kind': 'fast', 'nodes': 1547, 'clauses': 64376, 'terminal_types': {'s': 773, 'g': 65, 'b': 709}, 'seconds': 2.949}
+PASS REFUTATION 80 {'key': [31286, 75, 14], 'kind': 'mixed', 'nodes': 37609, 'clauses': 7182, 'terminal_types': {'s': 18804, 'b': 18274, 'e': 168, 'c': 86, 'g': 277}, 'seconds': 2.092}
+PASS REFUTATION 81 {'key': [31286, 76, 14], 'kind': 'fast', 'nodes': 39293, 'clauses': 3822, 'terminal_types': {'s': 19646, 'g': 5772, 'b': 11758, 'e': 1123, 'c': 994}, 'seconds': 2.206}
+PASS REFUTATION 82 {'key': [31286, 75, 15], 'kind': 'mixed', 'nodes': 26629, 'clauses': 8520, 'terminal_types': {'s': 13314, 'b': 13121, 'e': 171, 'g': 12, 'c': 11}, 'seconds': 4.132}
+PASS REFUTATION 83 {'key': [31286, 76, 15], 'kind': 'mixed', 'nodes': 20019, 'clauses': 8520, 'terminal_types': {'s': 10009, 'b': 9718, 'e': 126, 'g': 161, 'c': 5}, 'seconds': 1.075}
+PASS REFUTATION 84 {'key': [31286, 75, 16], 'kind': 'fast', 'nodes': 19621, 'clauses': 7888, 'terminal_types': {'s': 9810, 'b': 9661, 'g': 84, 'e': 66}, 'seconds': 5.101}
+PASS REFUTATION 85 {'key': [31370, 75, 13], 'kind': 'sym', 'nodes': 571, 'clauses': 11453, 'terminal_types': {'s': 285, 'b': 7, 'g': 160, 'y': 119}, 'seconds': 0.609}
+PASS REFUTATION 86 {'key': [31286, 76, 16], 'kind': 'fast', 'nodes': 15787, 'clauses': 7888, 'terminal_types': {'s': 7893, 'b': 7778, 'g': 74, 'e': 42}, 'seconds': 1.93}
+PASS REFUTATION 87 {'key': [31286, 76, 17], 'kind': 'fast', 'nodes': 27513, 'clauses': 11220, 'terminal_types': {'s': 13756, 'b': 13342, 'e': 95, 'g': 320}, 'seconds': 1.863}
+PASS REFUTATION 88 {'key': [31370, 75, 15], 'kind': 'sym', 'nodes': 967, 'clauses': 52560, 'terminal_types': {'s': 483, 'b': 179, 'g': 185, 'y': 120}, 'seconds': 0.895}
+PASS REFUTATION 89 {'key': [31370, 76, 13], 'kind': 'sym', 'nodes': 353, 'clauses': 11453, 'terminal_types': {'s': 176, 'g': 103, 'y': 74}, 'seconds': 0.228}
+PASS REFUTATION 90 {'key': [31370, 75, 16], 'kind': 'sym', 'nodes': 1045, 'clauses': 98984, 'terminal_types': {'s': 522, 'b': 401, 'y': 110, 'g': 12}, 'seconds': 0.58}
+PASS REFUTATION 91 {'key': [31370, 76, 15], 'kind': 'sym', 'nodes': 767, 'clauses': 52560, 'terminal_types': {'s': 383, 'g': 141, 'b': 153, 'y': 90}, 'seconds': 0.355}
+PASS REFUTATION 92 {'key': [31370, 76, 14], 'kind': 'sym', 'nodes': 1215, 'clauses': 25683, 'terminal_types': {'s': 607, 'b': 104, 'g': 321, 'y': 183}, 'seconds': 0.747}
+PASS REFUTATION 93 {'key': [31459, 76, 13], 'kind': 'sym', 'nodes': 85, 'clauses': 35542, 'terminal_types': {'s': 42, 'g': 24, 'y': 17, 'b': 2}, 'seconds': 0.401}
+PASS REFUTATION 94 {'key': [31370, 76, 16], 'kind': 'sym', 'nodes': 849, 'clauses': 98984, 'terminal_types': {'s': 424, 'b': 315, 'g': 9, 'y': 101}, 'seconds': 0.574}
+PASS REFUTATION 95 {'key': [31459, 76, 14], 'kind': 'sym', 'nodes': 151, 'clauses': 70532, 'terminal_types': {'s': 75, 'g': 19, 'b': 35, 'y': 22}, 'seconds': 0.816}
+PASS REFUTATION 96 {'key': [31370, 75, 14], 'kind': 'sym', 'nodes': 2647, 'clauses': 25683, 'terminal_types': {'s': 1323, 'b': 493, 'g': 617, 'y': 213, 'e': 1}, 'seconds': 4.733}
+PASS REFUTATION 97 {'key': [31459, 76, 17], 'kind': 'sym', 'nodes': 211, 'clauses': 346868, 'terminal_types': {'s': 105, 'b': 82, 'y': 24}, 'seconds': 2.134}
+PASS REFUTATION 98 {'key': [38002, 64, 11], 'kind': 'mixed', 'nodes': 26709, 'clauses': 5460, 'terminal_types': {'s': 13354, 'b': 13346, 'g': 9}, 'seconds': 0.859}
+PASS REFUTATION 99 {'key': [38002, 64, 12], 'kind': 'mixed', 'nodes': 20947, 'clauses': 7990, 'terminal_types': {'s': 10473, 'b': 10473, 'g': 1}, 'seconds': 0.742}
+PASS REFUTATION 100 {'key': [38002, 65, 12], 'kind': 'fast', 'nodes': 33717, 'clauses': 6010, 'terminal_types': {'s': 16858, 'c': 1197, 'b': 15150, 'e': 414, 'g': 98}, 'seconds': 1.211}
+PASS REFUTATION 101 {'key': [38002, 68, 12], 'kind': 'fast', 'nodes': 2915, 'clauses': 2650, 'terminal_types': {'s': 1457, 'b': 1307, 'g': 92, 'e': 51, 'c': 8}, 'seconds': 0.131}
+PASS REFUTATION 102 {'key': [38002, 63, 11], 'kind': 'mixed', 'nodes': 60785, 'clauses': 5460, 'terminal_types': {'s': 30392, 'b': 30324, 'g': 50, 'c': 19}, 'seconds': 6.124}
+PASS REFUTATION 103 {'key': [38002, 69, 12], 'kind': 'fast', 'nodes': 1069, 'clauses': 2650, 'terminal_types': {'s': 534, 'b': 490, 'g': 31, 'e': 14}, 'seconds': 0.058}
+PASS REFUTATION 104 {'key': [38002, 70, 12], 'kind': 'fast', 'nodes': 519, 'clauses': 2578, 'terminal_types': {'s': 259, 'g': 10, 'b': 245, 'e': 5}, 'seconds': 0.077}
+PASS REFUTATION 105 {'key': [38002, 72, 12], 'kind': 'fast', 'nodes': 359, 'clauses': 2146, 'terminal_types': {'s': 179, 'b': 159, 'e': 5, 'g': 16}, 'seconds': 0.028}
+PASS REFUTATION 106 {'key': [38002, 73, 12], 'kind': 'fast', 'nodes': 145, 'clauses': 2146, 'terminal_types': {'s': 72, 'b': 71, 'g': 2}, 'seconds': 0.054}
+PASS REFUTATION 107 {'key': [38555, 76, 13], 'kind': 'sym', 'nodes': 81, 'clauses': 36530, 'terminal_types': {'s': 40, 'g': 20, 'y': 19, 'b': 2}, 'seconds': 0.166}
+PASS REFUTATION 108 {'key': [38555, 76, 14], 'kind': 'sym', 'nodes': 147, 'clauses': 71568, 'terminal_types': {'s': 73, 'g': 9, 'b': 38, 'y': 27}, 'seconds': 1.226}
+PASS REFUTATION 109 {'key': [38002, 63, 12], 'kind': 'mixed', 'nodes': 40329, 'clauses': 7990, 'terminal_types': {'s': 20164, 'b': 20142, 'c': 21, 'g': 2}, 'seconds': 8.126}
+PASS REFUTATION 110 {'key': [38555, 76, 17], 'kind': 'sym', 'nodes': 203, 'clauses': 348024, 'terminal_types': {'s': 101, 'b': 78, 'y': 24}, 'seconds': 2.578}
+PASS REFUTATION 111 {'key': [10095, 72, 12], 'kind': 'mixed', 'nodes': 63489, 'clauses': 34596, 'terminal_types': {'s': 31744, 'b': 31492, 'g': 253}, 'seconds': 28.975}
+PASS REFUTATION 112 {'key': [38574, 75, 16], 'kind': 'fast', 'nodes': 19821, 'clauses': 7872, 'terminal_types': {'s': 9910, 'b': 9747, 'g': 109, 'e': 51, 'c': 4}, 'seconds': 0.971}
+PASS REFUTATION 113 {'key': [38574, 76, 15], 'kind': 'fast', 'nodes': 26159, 'clauses': 6810, 'terminal_types': {'s': 13079, 'c': 195, 'g': 1660, 'b': 10999, 'e': 226}, 'seconds': 1.569}
+PASS REFUTATION 114 {'key': [38574, 75, 14], 'kind': 'mixed', 'nodes': 37025, 'clauses': 7462, 'terminal_types': {'s': 18512, 'b': 17950, 'e': 158, 'c': 83, 'g': 322}, 'seconds': 6.749}
+PASS REFUTATION 115 {'key': [38574, 76, 14], 'kind': 'mixed', 'nodes': 28853, 'clauses': 7462, 'terminal_types': {'s': 14426, 'b': 13944, 'e': 116, 'c': 69, 'g': 298}, 'seconds': 3.881}
+PASS REFUTATION 116 {'key': [38574, 76, 16], 'kind': 'fast', 'nodes': 15927, 'clauses': 7872, 'terminal_types': {'s': 7963, 'b': 7828, 'g': 99, 'e': 34, 'c': 3}, 'seconds': 1.213}
+PASS REFUTATION 117 {'key': [38644, 75, 15], 'kind': 'mixed', 'nodes': 34485, 'clauses': 8310, 'terminal_types': {'s': 17242, 'b': 16978, 'e': 215, 'c': 31, 'g': 19}, 'seconds': 1.853}
+PASS REFUTATION 118 {'key': [38574, 76, 17], 'kind': 'fast', 'nodes': 29165, 'clauses': 11152, 'terminal_types': {'s': 14582, 'b': 14219, 'e': 82, 'g': 282}, 'seconds': 4.511}
+PASS REFUTATION 119 {'key': [38644, 75, 14], 'kind': 'fast', 'nodes': 11845, 'clauses': 3402, 'terminal_types': {'s': 5922, 'g': 3287, 'b': 2636}, 'seconds': 4.744}
+PASS REFUTATION 120 {'key': [38574, 75, 15], 'kind': 'fast', 'nodes': 34239, 'clauses': 6810, 'terminal_types': {'s': 17119, 'c': 269, 'g': 2030, 'b': 14469, 'e': 352}, 'seconds': 11.341}
+PASS REFUTATION 121 {'key': [38644, 76, 14], 'kind': 'fast', 'nodes': 9389, 'clauses': 3402, 'terminal_types': {'s': 4694, 'g': 2524, 'b': 2171}, 'seconds': 2.107}
+PASS REFUTATION 122 {'key': [38644, 76, 16], 'kind': 'fast', 'nodes': 19863, 'clauses': 7744, 'terminal_types': {'s': 9931, 'b': 9669, 'g': 187, 'c': 38, 'e': 38}, 'seconds': 1.084}
+PASS REFUTATION 123 {'key': [38644, 75, 16], 'kind': 'fast', 'nodes': 24789, 'clauses': 7744, 'terminal_types': {'s': 12394, 'b': 12095, 'g': 206, 'c': 41, 'e': 53}, 'seconds': 5.563}
+PASS REFUTATION 124 {'key': [40523, 69, 12], 'kind': 'sym', 'nodes': 7643, 'clauses': 3966, 'terminal_types': {'s': 3821, 'b': 599, 'y': 2321, 'e': 889, 'g': 13}, 'seconds': 0.765}
+PASS REFUTATION 125 {'key': [40523, 70, 12], 'kind': 'sym', 'nodes': 12821, 'clauses': 3568, 'terminal_types': {'s': 6410, 'b': 833, 'y': 4064, 'e': 1504, 'g': 10}, 'seconds': 1.271}
+PASS REFUTATION 126 {'key': [40523, 72, 12], 'kind': 'sym', 'nodes': 4011, 'clauses': 3568, 'terminal_types': {'s': 2005, 'b': 469, 'y': 1450, 'e': 81, 'g': 6}, 'seconds': 0.435}
+PASS REFUTATION 127 {'key': [40523, 73, 12], 'kind': 'sym', 'nodes': 1515, 'clauses': 3568, 'terminal_types': {'s': 757, 'b': 228, 'y': 515, 'e': 15}, 'seconds': 0.155}
+PASS REFUTATION 128 {'key': [40523, 77, 13], 'kind': 'fast', 'nodes': 3451, 'clauses': 4758, 'terminal_types': {'s': 1725, 'g': 380, 'b': 1346}, 'seconds': 0.236}
+PASS REFUTATION 129 {'key': [41311, 75, 14], 'kind': 'sym', 'nodes': 85, 'clauses': 40334, 'terminal_types': {'s': 42, 'g': 14, 'b': 17, 'y': 12}, 'seconds': 0.189}
+PASS REFUTATION 130 {'key': [38644, 76, 15], 'kind': 'mixed', 'nodes': 26439, 'clauses': 8310, 'terminal_types': {'s': 13219, 'b': 12910, 'e': 150, 'c': 22, 'g': 138}, 'seconds': 6.775}
+PASS REFUTATION 131 {'key': [40523, 71, 12], 'kind': 'sym', 'nodes': 6485, 'clauses': 3568, 'terminal_types': {'s': 3242, 'b': 593, 'e': 372, 'y': 2265, 'g': 13}, 'seconds': 3.612}
+PASS REFUTATION 132 {'key': [38644, 76, 17], 'kind': 'mixed', 'nodes': 33881, 'clauses': 11016, 'terminal_types': {'s': 16940, 'b': 16580, 'g': 293, 'e': 68}, 'seconds': 6.58}
+PASS REFUTATION 133 {'key': [41311, 75, 15], 'kind': 'mixed', 'nodes': 31263, 'clauses': 8430, 'terminal_types': {'s': 15631, 'b': 15355, 'e': 225, 'c': 31, 'g': 21}, 'seconds': 1.608}
+PASS REFUTATION 134 {'key': [10095, 73, 12], 'kind': 'mixed', 'nodes': 68777, 'clauses': 30792, 'terminal_types': {'s': 34388, 'b': 34181, 'g': 208}, 'seconds': 48.709}
+PASS REFUTATION 135 {'key': [41311, 76, 16], 'kind': 'fast', 'nodes': 18541, 'clauses': 7808, 'terminal_types': {'s': 9270, 'b': 9044, 'g': 166, 'e': 47, 'c': 14}, 'seconds': 0.95}
+PASS REFUTATION 136 {'key': [41509, 72, 12], 'kind': 'sym', 'nodes': 519, 'clauses': 2890, 'terminal_types': {'s': 259, 'y': 228, 'b': 18, 'e': 14}, 'seconds': 0.072}
+PASS REFUTATION 137 {'key': [41509, 72, 13], 'kind': 'sym', 'nodes': 137, 'clauses': 4660, 'terminal_types': {'s': 68, 'y': 39, 'b': 28, 'e': 2}, 'seconds': 0.023}
+PASS REFUTATION 138 {'key': [41509, 73, 12], 'kind': 'sym', 'nodes': 103, 'clauses': 2890, 'terminal_types': {'s': 51, 'y': 34, 'b': 15, 'e': 3}, 'seconds': 0.019}
+PASS REFUTATION 139 {'key': [41509, 73, 13], 'kind': 'sym', 'nodes': 121, 'clauses': 4660, 'terminal_types': {'s': 60, 'y': 33, 'b': 28}, 'seconds': 0.023}
+PASS REFUTATION 140 {'key': [41509, 74, 13], 'kind': 'sym', 'nodes': 71, 'clauses': 4660, 'terminal_types': {'s': 35, 'y': 25, 'b': 11}, 'seconds': 0.023}
+PASS REFUTATION 141 {'key': [41509, 75, 13], 'kind': 'sym', 'nodes': 43, 'clauses': 4660, 'terminal_types': {'s': 21, 'y': 22}, 'seconds': 0.02}
+PASS REFUTATION 142 {'key': [41509, 76, 13], 'kind': 'sym', 'nodes': 43, 'clauses': 4660, 'terminal_types': {'s': 21, 'y': 22}, 'seconds': 0.019}
+PASS REFUTATION 143 {'key': [41509, 77, 13], 'kind': 'sym', 'nodes': 9, 'clauses': 4657, 'terminal_types': {'s': 4, 'y': 5}, 'seconds': 0.017}
+PASS REFUTATION 144 {'key': [41509, 77, 14], 'kind': 'sym', 'nodes': 47, 'clauses': 7437, 'terminal_types': {'s': 23, 'y': 24}, 'seconds': 0.033}
+PASS REFUTATION 145 {'key': [41509, 78, 13], 'kind': 'sym', 'nodes': 9, 'clauses': 4657, 'terminal_types': {'s': 4, 'y': 5}, 'seconds': 0.016}
+PASS REFUTATION 146 {'key': [41509, 79, 13], 'kind': 'sym', 'nodes': 9, 'clauses': 4657, 'terminal_types': {'s': 4, 'y': 5}, 'seconds': 0.019}
+PASS REFUTATION 147 {'key': [41509, 80, 13], 'kind': 'sym', 'nodes': 9, 'clauses': 4657, 'terminal_types': {'s': 4, 'y': 5}, 'seconds': 0.026}
+PASS REFUTATION 148 {'key': [41509, 81, 13], 'kind': 'sym', 'nodes': 9, 'clauses': 4657, 'terminal_types': {'s': 4, 'y': 5}, 'seconds': 0.014}
+PASS REFUTATION 149 {'key': [41509, 82, 13], 'kind': 'sym', 'nodes': 9, 'clauses': 4657, 'terminal_types': {'s': 4, 'y': 5}, 'seconds': 0.016}
+PASS REFUTATION 150 {'key': [41311, 75, 16], 'kind': 'fast', 'nodes': 23077, 'clauses': 7808, 'terminal_types': {'s': 11538, 'b': 11272, 'g': 188, 'e': 65, 'c': 14}, 'seconds': 6.006}
+PASS REFUTATION 151 {'key': [41311, 76, 15], 'kind': 'fast', 'nodes': 32971, 'clauses': 5310, 'terminal_types': {'s': 16485, 'g': 2753, 'b': 13361, 'e': 372}, 'seconds': 4.786}
+PASS REFUTATION 152 {'key': [41311, 76, 14], 'kind': 'fast', 'nodes': 23987, 'clauses': 3962, 'terminal_types': {'s': 11993, 'g': 4654, 'b': 6529, 'e': 533, 'c': 278}, 'seconds': 6.272}
+PASS REFUTATION 153 {'key': [41311, 76, 17], 'kind': 'fast', 'nodes': 32863, 'clauses': 11084, 'terminal_types': {'s': 16431, 'b': 16032, 'g': 321, 'e': 79}, 'seconds': 4.977}
+INDEPENDENT REFUTATION TREE SEMANTICS PASSED 153 nodes 1113661 clause occurrences 4355781

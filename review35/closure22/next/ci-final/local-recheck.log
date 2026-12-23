@@ -1,0 +1,12 @@
+PASS mode 1 tested 506202 accepted 400405 open 105797
+ORDER 14 {'tested': 4752, 'accepted': 4084}
+ORDER 15 {'tested': 20582, 'accepted': 17101}
+ORDER 16 {'tested': 93181, 'accepted': 74413}
+ORDER 17 {'tested': 387687, 'accepted': 304807}
+PASS mode 2 tested 105797 accepted 105797 open 0
+ORDER 14 {'tested': 668, 'accepted': 668}
+ORDER 15 {'tested': 3481, 'accepted': 3481}
+ORDER 16 {'tested': 18768, 'accepted': 18768}
+ORDER 17 {'tested': 82880, 'accepted': 82880}
+MODE-2 unresolved tested 0 ; not yet tested 0
+INDEPENDENT UNCONDITIONED UNION 506202 of 506202 ; remaining 0

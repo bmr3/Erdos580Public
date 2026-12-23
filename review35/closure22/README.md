@@ -175,3 +175,8 @@ the cited mathematical results, the checked enumeration and executable
 checkers; no additional conjecture or unverified positive archive is introduced
 by this supplement. The earlier Target27 result remains its own dependency.
 This is author-side evidence for further review, not a new verdict from a referee.
+
+
+## Completed independent follow-up (22 December 2026)
+
+The [final independent audit](next/FINAL_INDEPENDENT_AUDIT.md) supersedes earlier partial-checkpoint descriptions. All 506,202 selected unconditioned profile identities are now independently accepted, in addition to every one of the 225,953 conditioned premises. A fresh independent audit also expanded all 19 special-partition domains and regenerated their 130 premises, and independently checked every inference in the 153 selected refutation proof trees, given their separately checked forbidden clauses. Original template/deletion and clause-source obligations remain part of the successful full replay. The downloaded Actions artifact and actual local output are preserved; no external judgement is implied.
