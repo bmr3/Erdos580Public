@@ -1,0 +1,139 @@
+name: Target35 independent profile continuation
+on:
+  push:
+    branches: [audit/target35-full-0f1078e]
+    paths: ['review35/closure22/next/RUN_REQUEST.txt']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: target35-independent-profile-continuation
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify and extract the frozen input domain
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --exit-code 0f1078ed21dfeedd18785dd97500c6de8c196d77 HEAD -- target35/
+          bash target35/review.sh receipts "$RUNNER_TEMP/domain"
+          F="$RUNNER_TEMP/domain/receipts/final_clean_16Dec"
+          O="$RUNNER_TEMP/profile-inputs"
+          mkdir -p "$O"
+          for rel in base/29/target41/target29.csv base/31/target31/closed_final.csv base/33/target33/closed_final.csv base/audit/resolved_full.csv profiles/profile_fresh_status_14.csv base/phase5/geom17_cpp.h; do
+            mkdir -p "$O/$(dirname "$rel")"
+            cp "$F/$rel" "$O/$rel"
+          done
+          (cd "$O"; find . -type f -print0 | sort -z | xargs -0 sha256sum) > "$RUNNER_TEMP/profile-inputs.sha256"
+          mv "$RUNNER_TEMP/profile-inputs.sha256" "$O/SHA256SUMS"
+          R=review35/closure22
+          python3 "$R/pack_reference.py" unpack "$R/evidence/unconditioned-one" "$RUNNER_TEMP/one"
+          python3 "$R/pack_reference.py" unpack "$R/next/checkpoint" "$RUNNER_TEMP/checkpoint"
+          python3 "$R/next/distributed.py" plan "$O" "$RUNNER_TEMP/one" "$RUNNER_TEMP/checkpoint" --out "$O/plan.json" | tee "$O/plan.log"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: target35-independent-domain
+          path: ${{ runner.temp }}/profile-inputs/
+          retention-days: 30
+  fresh:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: review35/closure22
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: target35-independent-domain
+          path: ${{ runner.temp }}/profile-inputs
+      - name: Fresh independent computation of disjoint outstanding shards
+        shell: bash
+        run: |
+          set -euo pipefail
+          R=review35/closure22
+          F="$RUNNER_TEMP/profile-inputs"
+          (cd "$F"; sha256sum -c SHA256SUMS)
+          python3 "$R/pack_reference.py" unpack "$R/evidence/unconditioned-one" "$RUNNER_TEMP/one"
+          python3 "$R/pack_reference.py" unpack "$R/next/checkpoint" "$RUNNER_TEMP/checkpoint"
+          g++ -O3 -std=c++17 -fsanitize=undefined -fno-sanitize-recover=undefined -DORDER=17 -I "$F/base/phase5" "$R/reference_unconditional.cpp" -o "$RUNNER_TEMP/reference-k17"
+          set +e
+          python3 "$R/next/distributed.py" run "$F" "$RUNNER_TEMP/one" "$RUNNER_TEMP/checkpoint" --part ${{ matrix.part }} --workers 3 --binary "$RUNNER_TEMP/reference-k17" --out "$RUNNER_TEMP/out" --commit "$GITHUB_SHA" 2>&1 | tee "$RUNNER_TEMP/part.log"
+          rc=${PIPESTATUS[0]}
+          set -e
+          mkdir -p "$RUNNER_TEMP/out"
+          mv "$RUNNER_TEMP/part.log" "$RUNNER_TEMP/out/part.log"
+          printf '%s\n' "$rc" > "$RUNNER_TEMP/out/process-exit.txt"
+          g++ --version > "$RUNNER_TEMP/out/compiler.txt"
+          exit "$rc"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: target35-independent-part-${{ matrix.part }}
+          path: ${{ runner.temp }}/out/
+          retention-days: 30
+  union:
+    needs: [prepare, fresh]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: review35/closure22
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: target35-independent-domain
+          path: ${{ runner.temp }}/profile-inputs
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: target35-independent-part-*
+          path: ${{ runner.temp }}/results
+      - name: Check exact disjoint union, require every branch excluded
+        shell: bash
+        run: |
+          set -euo pipefail
+          R=review35/closure22
+          F="$RUNNER_TEMP/profile-inputs"
+          (cd "$F"; sha256sum -c SHA256SUMS)
+          for p in "$RUNNER_TEMP/results"/target35-independent-part-*; do test "$(cat "$p/process-exit.txt")" = 0; done
+          python3 "$R/pack_reference.py" unpack "$R/evidence/unconditioned-one" "$RUNNER_TEMP/one"
+          python3 "$R/pack_reference.py" unpack "$R/next/checkpoint" "$RUNNER_TEMP/checkpoint"
+          mkdir "$RUNNER_TEMP/union-evidence"
+          set +e
+          python3 "$R/next/distributed.py" merge "$F" "$RUNNER_TEMP/one" "$RUNNER_TEMP/checkpoint" --results "$RUNNER_TEMP/results" --out "$RUNNER_TEMP/combined" --commit "$GITHUB_SHA" 2>&1 | tee "$RUNNER_TEMP/union-evidence/union.log"
+          rc=${PIPESTATUS[0]}
+          set -e
+          printf '%s\n' "$rc" > "$RUNNER_TEMP/union-evidence/exit.txt"
+          test "$rc" = 0
+          grep -Fx 'TARGET35 INDEPENDENT UNCONDITIONED PROFILE COVERAGE PASSED' "$RUNNER_TEMP/union-evidence/union.log"
+          python3 "$R/pack_reference.py" pack "$RUNNER_TEMP/combined" "$RUNNER_TEMP/union-evidence/completed"
+          cp "$RUNNER_TEMP/combined/worker-provenance.json" "$RUNNER_TEMP/union-evidence/"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: target35-independent-union
+          path: ${{ runner.temp }}/union-evidence/
+          retention-days: 30

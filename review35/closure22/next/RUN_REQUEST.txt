@@ -1,0 +1,6 @@
+22 Dec 2026 — exact independent mode-2 continuation, not full replay.
+The complete original full replay remains unchanged and passed.
+Local independent mode-2 checkpoint: 52,419/105,797, all positive.
+Only the 53,378 uncomputed mode-2 branch identities are assigned to 20
+disjoint Actions workers. The workflow must not substitute archived positive
+outputs for new tests. The final union gate checks all 506,202 identities.
